@@ -4,6 +4,15 @@ This document outlines the planned gameplay systems, events, and modular feature
 
 ---
 
+## Progress Overview
+
+- [x] **Phase 1 — Foundation: Reputation, Alignment, Presets & UI** *(Completed)*
+- [ ] **Phase 2 — Specializations, Room Tiers, Blood Transfusions & Niche Events** *(Next)*
+- [ ] **Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode**
+- [ ] **Phase 4 — Medical Academy, Staff Training & Faction Contracts**
+
+---
+
 ## Core Design Principles
 
 1. **100% Modular & Opt-In:** The mod must remain fully playable in its current simple/classic form. Every new major system will be toggleable in Mod Settings.
@@ -32,31 +41,12 @@ Settings will offer two groups of one-click presets:
 
 ---
 
-## Phase 1 — Foundation: Reputation, Alignment, Presets & UI
+## Phase 1 — Foundation: Reputation, Alignment, Presets & UI ✅ Completed
 
-### 1.1 Hospital Reputation (XP → Stars → Tiers)
-- **Progression Loop:** Treating patients, completing surgeries, maintaining clean/comfortable rooms, and surviving crises award **Reputation XP**.
-- **Stars & Tiers:** Accumulating XP fills **Stars** (e.g., `0★` to `5★` per tier). Completing 5 stars promotes the hospital to the next **Prestige Tier** (e.g., *Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*).
-- **Impact:** Higher tiers unlock specialization points, wealthier/VIP patients, allied protection features, and large-scale world events.
-
-### 1.2 Hospital Overview UI
-- Add an overview panel/tab inside `MainTabWindow_Hospital` displaying:
-  - Current Prestige Tier, Star rating, and XP progress bar.
-  - Current Hospital Alignment and active modifiers.
-  - Recent Reputation Ledger (e.g., `+12 VIP surgery succeeded`, `-25 Patient died`, `+5 Low infection rate`).
-  - Performance breakdown (survival rate, average tend quality, room comfort/cleanliness, queue wait time).
-
-### 1.3 Hospital Alignment
-The hospital's reputation also tracks *how* it operates, shifting across three distinct identities:
-- **Altruistic / Philanthropic:** Built through low fees, accepting charity requests (free treatment), and saving factionless refugees.
-  - *Effects:* Unexpected charity payoffs (e.g., a penniless patient later returns as a grateful trader with rare/archotech items), spontaneous supply gifts from friendly factions, and positive mood buffs for staff.
-- **Corporate / Profit-Driven:** Built through high-value surgeries, luxury accommodations, consultation/stay fees, and VIP care.
-  - *Effects:* Attracts wealthy nobles, high-margin surgical clients, and lucrative faction contracts; reduced free goodwill from poorer factions.
-- **Clandestine / Black-Market:** Built when mortality is suspiciously high, questionable procedures are performed, or fugitives/outlaws are harbored.
-  - *Effects:* Civilized factions avoid the hospital, while pirates, mercenaries, and shady buyers seek it out — offering huge sums for illicit transplants, secret surgeries, or hiding wanted wounded targets.
-
-### 1.4 Mod Settings Presets
-- Implement the Simple Mode and Full Overhaul preset buttons in Mod Settings.
+- [x] **1.1 Hospital Reputation (XP → Stars → Tiers)** (`HospitalReputation.cs`): 5 Prestige Tiers (*Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*), 5 stars per tier, star-gain messages, promotion letters, and progressive bonuses (+5% silver, goodwill, and gift chance per tier).
+- [x] **1.2 Hospital Overview UI** (`MainTabWindow_Hospital.cs`): Tabbed Patients / Overview & Reputation window (only shown when Reputation is enabled), Prestige card with star bar & effective combined multipliers (Settings + Prestige + Alignment + Chaos), Alignment bars, Performance Pillars, and scrollable Recent Reputation Ledger.
+- [x] **1.3 Hospital Alignment & Charity Care** (`HospitalReputation.cs`, `HospitalMapComponent.cs`, `PatientUtility.cs`, `Dialog_MapSettings.cs`): Altruistic, Corporate, and Clandestine axes with gameplay modifiers, plus Charity Care (free treatment) toggle in Hospital Policies.
+- [x] **1.4 Mod Settings Presets & Dev Tools** (`Settings.cs`, `HospitalDebugActions.cs`): 4 Simple Mode presets + 4 Full Overhaul presets, opt-in module toggles (off by default), Dev Mode `Hospital` debug actions category, and full `English` + `PortugueseBrazilian` translations for 1.6 and 1.7.
 
 ---
 
