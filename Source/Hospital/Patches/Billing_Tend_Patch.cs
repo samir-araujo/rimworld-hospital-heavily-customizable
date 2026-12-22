@@ -20,9 +20,14 @@ public class Billing_Tend_Patch
             HospitalMapComponent hospitalMapComponent = null;
             if (patient.health.HasHediffsNeedingTend() && doctor != null && doctor.Faction == Faction.OfPlayer &&
                 doctor != patient
-                && medicine != null && patient.IsPatient(out hospitalMapComponent))
+                && patient.IsPatient(out hospitalMapComponent))
             {
-                patient.AddToBill(hospitalMapComponent, Mathf.Clamp(medicine.MarketValue * 1.2f, 0, 70));
+                if (medicine != null)
+                {
+                    float markup = 1f + HospitalMod.Settings.SupplyMarkupPercent;
+                    patient.AddToBill(hospitalMapComponent, Mathf.Clamp(medicine.MarketValue * 1.2f, 0f, 70f) * markup);
+                }
+                PatientUtility.ApplyChaosDoctorFatigue(doctor, 0.06f);
             }
         }
     }

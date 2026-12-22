@@ -18,6 +18,7 @@
     <HospitalSurgeryFailed>{0} failed: -{1} {2}</HospitalSurgeryFailed>
     <HospitalPatientDismissed>{0} dismissed.</HospitalPatientDismissed>
     <HospitalBlacklisted>{0} blacklisted.</HospitalBlacklisted>
+    <HospitalPatientGift>{0} left a thank-you gift: {1}.</HospitalPatientGift>
     <!-- blacklists -->
     <Blacklists>Blacklists</Blacklists>
     <BlacklistHint>Checked entries are blacklisted and will not appear.</BlacklistHint>
@@ -36,8 +37,36 @@
     <AcceptSurgeryTooltip>uncheck this if you do not want to get surgery events</AcceptSurgeryTooltip>
     <AcceptDanger>Allow patients during danger</AcceptDanger>
     <AcceptDangerTooltip>check this if you want to override the check if the map if safe for patients to arrive</AcceptDangerTooltip>
-    <SilverMultiplier>Silver multiplier</SilverMultiplier>
-    <SilverMultiplierTooltip>Changes the patients bill by this percentage. (recommended: 100%)</SilverMultiplierTooltip>
+    <SilverMultiplier>Global silver multiplier</SilverMultiplier>
+    <SilverMultiplierTooltip>Global multiplier applied to the patient's entire final bill. (default: 100%, up to 5000%)</SilverMultiplierTooltip>
+    <!-- economy -->
+    <EconomySettings>Economy &amp; Billing</EconomySettings>
+    <SurgerySilverMultiplier>Surgery silver multiplier</SurgerySilverMultiplier>
+    <SurgerySilverMultiplierTooltip>Extra multiplier applied specifically to surgery bills. (default: 100%, up to 5000%)</SurgerySilverMultiplierTooltip>
+    <StandardCareSilverMultiplier>Standard care silver multiplier</StandardCareSilverMultiplier>
+    <StandardCareSilverMultiplierTooltip>Extra multiplier applied to standard care (tending wounds/diseases and feeding). (default: 100%, up to 5000%)</StandardCareSilverMultiplierTooltip>
+    <SupplyMarkupPercent>Supply price markup</SupplyMarkupPercent>
+    <SupplyMarkupPercentTooltip>Inflates the price of basic supplies (medicine, meals, and surgery materials) by this percentage. (default: 0%, up to 1000%)</SupplyMarkupPercentTooltip>
+    <BaseConsultationFee>Base consultation fee (silver)</BaseConsultationFee>
+    <BaseConsultationFeeTooltip>Fixed consultation fee added to every cured patient's bill. (default: 0, up to 10000)</BaseConsultationFeeTooltip>
+    <BedCostPerDay>Bed cost per day (silver)</BedCostPerDay>
+    <BedCostPerDayTooltip>Daily hospital stay fee charged per day spent in your hospital. (default: 0, up to 10000)</BedCostPerDayTooltip>
+    <PatientGiftChance>Patient thank-you gift chance</PatientGiftChance>
+    <PatientGiftChanceTooltip>Chance for a leaving patient to drop a thank-you gift. Values above 100% guarantee multiple gifts (e.g. 250% = 2 guaranteed gifts + 50% chance of a 3rd). (default: 0%, up to 500%)</PatientGiftChanceTooltip>
+    <!-- chaos mode -->
+    <ChaosModeSettings>Chaos Mode</ChaosModeSettings>
+    <ChaosModeEnabled>Enable Chaos Mode</ChaosModeEnabled>
+    <ChaosModeEnabledTooltip>Pushes your hospital to the limit: aggressively fills beds and allows overbooking queues, with configurable bonuses, penalties, and doctor exhaustion.</ChaosModeEnabledTooltip>
+    <ChaosOverbookingPercent>Overbooking capacity (% of hospital beds)</ChaosOverbookingPercent>
+    <ChaosOverbookingPercentTooltip>Allows extra patients to arrive and queue beyond your total hospital beds (e.g. 100% doubles capacity, 1000% allows 10x extra). (default: 50%)</ChaosOverbookingPercentTooltip>
+    <ChaosPaymentBonus>Chaos payment bonus</ChaosPaymentBonus>
+    <ChaosPaymentBonusTooltip>Bonus percentage added to patient silver payments while Chaos Mode is active. (default: 50%)</ChaosPaymentBonusTooltip>
+    <ChaosGoodwillGainBonus>Chaos goodwill gain bonus</ChaosGoodwillGainBonus>
+    <ChaosGoodwillGainBonusTooltip>Bonus percentage added to goodwill earned from happy patients while Chaos Mode is active. (default: 50%)</ChaosGoodwillGainBonusTooltip>
+    <ChaosGoodwillLossPenalty>Chaos goodwill loss penalty</ChaosGoodwillLossPenalty>
+    <ChaosGoodwillLossPenaltyTooltip>Extra percentage penalty applied to goodwill lost on patient deaths or failed surgeries while Chaos Mode is active. (default: 50%)</ChaosGoodwillLossPenaltyTooltip>
+    <ChaosDoctorFatiguePercent>Chaos doctor exhaustion</ChaosDoctorFatiguePercent>
+    <ChaosDoctorFatiguePercentTooltip>Extra rest drain on doctors after each treatment or surgery in Chaos Mode, limiting how many patients a doctor can treat per day. (default: 50%)</ChaosDoctorFatiguePercentTooltip>
     <!-- patient arrivals -->
     <PatientArrivalSettings>Patient Arrivals</PatientArrivalSettings>
     <PatientArrivalFrequencyMultiplier>Patient arrival frequency</PatientArrivalFrequencyMultiplier>

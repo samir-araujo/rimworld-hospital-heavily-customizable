@@ -47,7 +47,7 @@ public static class IncidentHelper
         }
         if (hospital.IsFull())
         {
-            if (HospitalMod.Settings.EnableDebugLogging) Log.Message($"[Hospital] CanSpawnPatient=False: hospital is full (freeBeds={hospital.FreeMedicalBeds()}, totalBeds={hospital.BedCount()}).");
+            if (HospitalMod.Settings.EnableDebugLogging) Log.Message($"[Hospital] CanSpawnPatient=False: hospital is full (freeSlots={hospital.FreePatientSlots()}, active={hospital.ActivePatientCount()}, maxCapacity={hospital.MaxPatientCapacity()}, beds={hospital.BedCount()}).");
             return false;
         }
         if (map.GameConditionManager.ConditionIsActive(GameConditionDefOf.ToxicFallout) && !hospital.AcceptDanger)

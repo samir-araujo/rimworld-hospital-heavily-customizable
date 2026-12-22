@@ -93,17 +93,17 @@ namespace Hospital
                 return false;
             }
 
-            int freeBeds = hospital.FreeMedicalBeds();
-            if (freeBeds <= 0)
+            int freeSlots = hospital.FreePatientSlots();
+            if (freeSlots <= 0)
             {
                 if (HospitalMod.Settings.EnableDebugLogging)
                 {
-                    Log.Message("[Hospital] PatientArrives aborted: 0 free medical beds.");
+                    Log.Message($"[Hospital] PatientArrives aborted: 0 free patient slots (beds={hospital.BedCount()}, maxCapacity={hospital.MaxPatientCapacity()}).");
                 }
                 return false;
             }
 
-            int patientsToSpawn = CalculatePatientCount(freeBeds);
+            int patientsToSpawn = CalculatePatientCount(freeSlots);
             List<Pawn> spawnedPawns = new List<Pawn>(patientsToSpawn);
             List<PatientData> spawnedData = new List<PatientData>(patientsToSpawn);
 
@@ -138,7 +138,7 @@ namespace Hospital
 
             if (HospitalMod.Settings.EnableDebugLogging)
             {
-                Log.Message($"[Hospital] PatientArrives spawned {spawnedPawns.Count} patient(s) (target={patientsToSpawn}, freeBeds={freeBeds}).");
+                Log.Message($"[Hospital] PatientArrives spawned {spawnedPawns.Count} patient(s) (target={patientsToSpawn}, freeSlots={freeSlots}).");
             }
 
             if (spawnedPawns.Count == 1)

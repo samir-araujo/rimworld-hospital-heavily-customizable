@@ -118,8 +118,6 @@ namespace Hospital
             if (Patients.TryGetValue(pawn, out var patientData) && !patientData.Dismissed)
             {
                 float silver = PatientUtility.CalculateSilverToReceive(pawn, patientData);
-                float maxSilver = 4000f * Mathf.Max(1f, HospitalMod.Settings.SilverMultiplier);
-                silver = Mathf.Clamp(silver, 0f, maxSilver);
 
                 // Goodwill and the departure message are not conditional on the bill. A patient
                 // can legitimately owe nothing - an implant install inflicts no wound, so nothing
@@ -139,12 +137,18 @@ namespace Hospital
                         MessageTypeDefOf.NeutralEvent);
                 }
 
-                if (silver > 0)
+                int remainingSilver = Mathf.RoundToInt(silver);
+                int stackLimit = Mathf.Max(1, ThingDefOf.Silver.stackLimit);
+                while (remainingSilver > 0)
                 {
+                    int stack = Mathf.Min(remainingSilver, stackLimit);
                     var silverThing = ThingMaker.MakeThing(ThingDefOf.Silver);
-                    silverThing.stackCount = (int)silver;
+                    silverThing.stackCount = stack;
                     GenPlace.TryPlaceThing(silverThing, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                    remainingSilver -= stack;
                 }
+
+                PatientUtility.GivePatientGifts(pawn);
 
                 RemoveFromPatientList(pawn);
             }
@@ -161,6 +165,10 @@ namespace Hospital
                 if (pawn.Faction != null)
                 {
                     int penalty = HospitalMod.Settings.DeathGoodwillPenalty;
+                    if (HospitalMod.Settings.ChaosModeEnabled)
+                    {
+                        penalty = Mathf.RoundToInt(penalty * (1f + HospitalMod.Settings.ChaosGoodwillLossPenalty));
+                    }
                     Messages.Message("HospitalPatientDied".Translate(pawn.NameFullColored, penalty, pawn.Faction.name),
                         MessageTypeDefOf.PawnDeath);
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
@@ -178,11 +186,16 @@ namespace Hospital
                 if (pawn.Faction != null)
                 {
                     int penalty = HospitalMod.Settings.SurgeryFailGoodwillPenalty;
+                    if (HospitalMod.Settings.ChaosModeEnabled)
+                    {
+                        penalty = Mathf.RoundToInt(penalty * (1f + HospitalMod.Settings.ChaosGoodwillLossPenalty));
+                    }
                     Messages.Message("HospitalSurgeryFailed".Translate(pawn.NameFullColored, penalty, pawn.Faction.name),
                         MessageTypeDefOf.PawnDeath);
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
                 }
                 patientData.Bill = 0f;
+                patientData.SurgeryBill = 0f;
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }
@@ -294,11 +307,11 @@ namespace Hospital
 
         public bool IsFull()
         {
-            // check if we have enough beds left for colonists
-            return FreeMedicalBeds() <= 0;
+            // In normal mode, respects free hospital beds; in Chaos Mode, includes configured overbooking slots.
+            return FreePatientSlots() <= 0;
         }
 
-        public int FreeMedicalBeds()
+        public int ActivePatientCount()
         {
             int activePatients = 0;
             foreach (var pair in Patients)
@@ -308,7 +321,25 @@ namespace Hospital
                     activePatients++;
                 }
             }
-            return BedCount() - activePatients;
+            return activePatients;
+        }
+
+        public int MaxPatientCapacity()
+        {
+            int beds = BedCount();
+            if (beds <= 0) return 0;
+            if (!HospitalMod.Settings.ChaosModeEnabled) return beds;
+            return beds + Mathf.RoundToInt(beds * HospitalMod.Settings.ChaosOverbookingPercent);
+        }
+
+        public int FreePatientSlots()
+        {
+            return MaxPatientCapacity() - ActivePatientCount();
+        }
+
+        public int FreeMedicalBeds()
+        {
+            return BedCount() - ActivePatientCount();
         }
 
         public int BedCount()
@@ -343,8 +374,7 @@ namespace Hospital
         {
             if (pawn == null) return;
             if (!Patients.TryGetValue(pawn, out var patientData)) return;
-            patientData.Bill += amount;
-            patientData.Bill = Mathf.Clamp(patientData.Bill, 0, 4000);
+            patientData.SurgeryBill = Mathf.Max(0f, patientData.SurgeryBill + amount);
         }
     }
 

@@ -29,6 +29,7 @@ public class PatientData : IExposable
     public float InitialMood;
     public PatientType Type;
     public float Bill;
+    public float SurgeryBill;
     public string Cure;
     public string Diagnosis;
     public RecipeDef CureRecipe;
@@ -41,6 +42,7 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref InitialMarketValue, "InitialMarketValue");
         Scribe_Values.Look(ref InitialMood, "InitialMood");
         Scribe_Values.Look(ref Bill, "Bill");
+        Scribe_Values.Look(ref SurgeryBill, "SurgeryBill", 0f);
         Scribe_Values.Look(ref Cure, "Cure");
         Scribe_Values.Look(ref Diagnosis, "Diagnosis");
         Scribe_Values.Look(ref Dismissed, "Dismissed");

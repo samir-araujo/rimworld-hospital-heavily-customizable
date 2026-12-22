@@ -20,9 +20,10 @@ public class Billing_Feed_Patch
             (x) =>
             {
                 HospitalMapComponent hospital;
-                if (__instance.Deliveree.IsPatient(out hospital))
+                if (__instance.Deliveree.IsPatient(out hospital) && __instance.Food != null)
                 {
-                    __instance.Deliveree.AddToBill(hospital, Mathf.Clamp(__instance.Food.MarketValue * 1.1f, 0, 70));
+                    float markup = 1f + HospitalMod.Settings.SupplyMarkupPercent;
+                    __instance.Deliveree.AddToBill(hospital, Mathf.Clamp(__instance.Food.MarketValue * 1.1f, 0f, 70f) * markup);
                 }
             });
         }

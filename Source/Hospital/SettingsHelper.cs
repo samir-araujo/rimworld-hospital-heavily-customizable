@@ -19,9 +19,9 @@ internal static class SettingsHelper
     public static void SliderLabeled(this Listing_Standard ls, string label, ref float val, string format, float min = 0f, float max = 1f, string tooltip = null)
     {
         Rect fullRect = ls.GetRect(height: Text.LineHeight);
-        Rect descLabelRect = fullRect.LeftPart(pct: .50f).Rounded();
-        Rect sliderRect = fullRect.RightPart(pct: .50f).Rounded().LeftPart(pct: .90f).Rounded();
-        Rect percentLabelRect = fullRect.RightPart(pct: .10f).Rounded();
+        Rect descLabelRect = fullRect.LeftPart(pct: .46f).Rounded();
+        Rect sliderRect = fullRect.RightPart(pct: .54f).Rounded().LeftPart(pct: .78f).Rounded();
+        Rect percentLabelRect = fullRect.RightPart(pct: .12f).Rounded();
 
         TextAnchor anchor = Text.Anchor;
         Text.Anchor = TextAnchor.MiddleLeft;

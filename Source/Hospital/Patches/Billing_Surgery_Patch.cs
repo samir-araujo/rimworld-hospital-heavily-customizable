@@ -49,11 +49,15 @@ public class Billing_Surgery_Patch
         }
 
         [HarmonyPostfix]
-        public static void Postfix(Bill __instance, Pawn __state)
+        public static void Postfix(Bill __instance, Pawn __state, Pawn billDoer)
         {
             // BillForSurgery no-ops for non-patients, so a failed surgery (whose patient was
             // already removed from the roster) is naturally not billed.
-            if (__state != null) BillingHelper.BillForSurgery(__state, __instance);
+            if (__state != null)
+            {
+                BillingHelper.BillForSurgery(__state, __instance);
+                PatientUtility.ApplyChaosDoctorFatigue(billDoer, 0.15f);
+            }
         }
     }
 
@@ -86,7 +90,8 @@ public class Billing_Surgery_Patch
                 }
             }
 
-            float surgeryBill = Mathf.Clamp(timeCost, 0, 100) + Mathf.Clamp(materialCost, 0, 3000);
+            float markup = 1f + HospitalMod.Settings.SupplyMarkupPercent;
+            float surgeryBill = Mathf.Clamp(timeCost, 0f, 100f) + (Mathf.Clamp(materialCost, 0f, 3000f) * markup);
 
             // A completed surgery is never free. A recipe that asks for no medicine skill and
             // no priced ingredient - which happens with modded surgeries - used to bill 0, and

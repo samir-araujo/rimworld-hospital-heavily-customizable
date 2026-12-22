@@ -21,8 +21,7 @@ namespace Hospital.Utilities
         {
             if (pawn == null) return;
             if (!hospital.GetPatientData(pawn, out var patientData)) return;
-            patientData.Bill += silver;
-            patientData.Bill = Mathf.Clamp(patientData.Bill, 0, 4000);
+            patientData.Bill = Mathf.Max(0f, patientData.Bill + silver);
         }
         
         public static bool GetPatientRating(this Pawn pawn, out float score, HospitalMapComponent hospital)
@@ -106,7 +105,16 @@ namespace Hospital.Utilities
         
         public static float CalculateSilverToReceive(Pawn pawn, PatientData patientData)
         {
-            return patientData.Bill * HospitalMod.Settings.SilverMultiplier;
+            float daysSpent = Mathf.Max(0f, (GenDate.TicksGame - patientData.ArrivedAtTick) / 60000f);
+            float baseFees = HospitalMod.Settings.BaseConsultationFee + (daysSpent * HospitalMod.Settings.BedCostPerDay);
+            float careTotal = (patientData.Bill * HospitalMod.Settings.StandardCareSilverMultiplier)
+                            + (patientData.SurgeryBill * HospitalMod.Settings.SurgerySilverMultiplier);
+            float total = (baseFees + careTotal) * HospitalMod.Settings.SilverMultiplier;
+            if (HospitalMod.Settings.ChaosModeEnabled)
+            {
+                total *= 1f + HospitalMod.Settings.ChaosPaymentBonus;
+            }
+            return Mathf.Max(0f, total);
         }
 
         public static int CalculateGoodwillToGain(Pawn pawn, PatientData patientData)
@@ -119,10 +127,82 @@ namespace Hospital.Utilities
             else if (score > 0.7f) baseGoodwill = 3;
             else if (score > 0.6f) baseGoodwill = 2;
             else if (pawn.needs.mood.curLevelInt > pawn.mindState.mentalBreaker.BreakThresholdMinor) baseGoodwill = 1; // ok stay
-            else if (pawn.needs.mood.curLevelInt < pawn.mindState.mentalBreaker.BreakThresholdMajor) return -1; // very unhappy stay
+            else if (pawn.needs.mood.curLevelInt < pawn.mindState.mentalBreaker.BreakThresholdMajor)
+            {
+                float lossMult = HospitalMod.Settings.ChaosModeEnabled ? (1f + HospitalMod.Settings.ChaosGoodwillLossPenalty) : 1f;
+                return -Mathf.Max(1, Mathf.RoundToInt(1f * lossMult)); // very unhappy stay
+            }
             else return 0;
-            // scale positive goodwill by the configurable difficulty multiplier
-            return Mathf.RoundToInt(baseGoodwill * HospitalMod.Settings.GoodwillGainMultiplier);
+
+            float gainMult = HospitalMod.Settings.GoodwillGainMultiplier;
+            if (HospitalMod.Settings.ChaosModeEnabled)
+            {
+                gainMult *= 1f + HospitalMod.Settings.ChaosGoodwillGainBonus;
+            }
+            return Mathf.RoundToInt(baseGoodwill * gainMult);
+        }
+
+        public static void ApplyChaosDoctorFatigue(Pawn doctor, float baseDrain)
+        {
+            if (!HospitalMod.Settings.ChaosModeEnabled || doctor?.needs?.rest == null) return;
+            float fatigueScale = HospitalMod.Settings.ChaosDoctorFatiguePercent;
+            if (fatigueScale <= 0f) return;
+            doctor.needs.rest.CurLevel = Mathf.Max(0f, doctor.needs.rest.CurLevel - (baseDrain * fatigueScale));
+        }
+
+        private static readonly (string defName, int minCount, int maxCount)[] GiftPool =
+        {
+            ("MedicineHerbal", 3, 8),
+            ("MedicineIndustrial", 2, 5),
+            ("MedicineUltratech", 1, 2),
+            ("Chocolate", 5, 15),
+            ("Beer", 3, 8),
+            ("Ambrosia", 2, 5),
+            ("Pemmican", 15, 35),
+            ("MealLavish", 1, 3),
+            ("Gold", 5, 15),
+            ("Jade", 8, 20),
+            ("ComponentIndustrial", 1, 3),
+            ("ComponentSpacer", 1, 1),
+            ("Neutroamine", 4, 10),
+            ("Plasteel", 8, 20),
+            ("Cloth", 15, 35),
+            ("DevilstrandCloth", 8, 18),
+            ("Hyperweave", 4, 10)
+        };
+
+        public static void GivePatientGifts(Pawn pawn)
+        {
+            if (pawn == null || pawn.Map == null) return;
+            float chance = HospitalMod.Settings.PatientGiftChance;
+            if (chance <= 0f) return;
+
+            int guaranteed = Mathf.FloorToInt(chance);
+            float remainder = chance - guaranteed;
+            int giftCount = guaranteed + (remainder > 0f && Rand.Chance(remainder) ? 1 : 0);
+            if (giftCount <= 0) return;
+
+            List<string> giftedLabels = new List<string>(giftCount);
+            for (int i = 0; i < giftCount; i++)
+            {
+                var entry = GiftPool[Rand.Range(0, GiftPool.Length)];
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.defName);
+                if (def == null) continue;
+
+                Thing gift = ThingMaker.MakeThing(def);
+                int count = Rand.RangeInclusive(entry.minCount, entry.maxCount);
+                gift.stackCount = Mathf.Min(count, def.stackLimit);
+                GenPlace.TryPlaceThing(gift, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                giftedLabels.Add(gift.LabelCap);
+            }
+
+            if (giftedLabels.Count > 0)
+            {
+                Messages.Message(
+                    "HospitalPatientGift".Translate(pawn.NameFullColored, string.Join(", ", giftedLabels)),
+                    pawn,
+                    MessageTypeDefOf.PositiveEvent);
+            }
         }
 
         private static float Score(Pawn pawn, PatientData patientData)

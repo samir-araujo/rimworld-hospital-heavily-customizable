@@ -53,14 +53,19 @@ public class IncidentScheduler : MapComponent
             return;
         }
 
-        int freebeds = cachedHospital.FreeMedicalBeds();
-        if (freebeds > 0)
+        int freeSlots = cachedHospital.FreePatientSlots();
+        if (freeSlots > 0)
         {
             // every ingame minute there is a chance of patients arriving
             float baseChance = (daysPassed % 2 == 0) ? 0.008f : 0.004f;
-            if (HospitalMod.Settings.ScaleFrequencyWithFreeBeds)
+            if (HospitalMod.Settings.ChaosModeEnabled)
             {
-                baseChance *= Mathf.InverseLerp(0f, 20f, freebeds); // the more free beds, the higher the chance of patients
+                // Chaos Mode keeps beds packed and builds up the overbooking queue aggressively.
+                baseChance = Mathf.Max(baseChance, 0.04f);
+            }
+            else if (HospitalMod.Settings.ScaleFrequencyWithFreeBeds)
+            {
+                baseChance *= Mathf.InverseLerp(0f, 20f, freeSlots); // the more free beds, the higher the chance of patients
             }
             baseChance *= HospitalMod.Settings.PatientArrivalFrequencyMultiplier;
 
@@ -71,7 +76,7 @@ public class IncidentScheduler : MapComponent
                 bool executed = patientArrivesDef.Worker.TryExecuteWorker(parms);
                 if (HospitalMod.Settings.EnableDebugLogging)
                 {
-                    Log.Message($"[Hospital] Arrival roll succeeded (chance={baseChance:P2}, freeBeds={freebeds}, freq={HospitalMod.Settings.PatientArrivalFrequencyMultiplier:P0}, avg={HospitalMod.Settings.AveragePatientsPerArrival:0.0}) -> executed={executed}");
+                    Log.Message($"[Hospital] Arrival roll succeeded (chance={baseChance:P2}, freeSlots={freeSlots}, chaos={HospitalMod.Settings.ChaosModeEnabled}, freq={HospitalMod.Settings.PatientArrivalFrequencyMultiplier:P0}, avg={HospitalMod.Settings.AveragePatientsPerArrival:0.0}) -> executed={executed}");
                 }
             }
         }
