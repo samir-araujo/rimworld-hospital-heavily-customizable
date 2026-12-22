@@ -14,6 +14,7 @@ public class Settings : ModSettings
     public float PatientArrivalFrequencyMultiplier = 1f;
     public float AveragePatientsPerArrival = 1f;
     public bool ScaleFrequencyWithFreeBeds = true;
+    public bool AllowHiddenNeutralFactions = false;
     public int MassCasualtyIntervalDays = 7;
     public bool EnableDebugLogging = false;
 
@@ -34,6 +35,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref PatientArrivalFrequencyMultiplier, "patientArrivalFrequencyMultiplier", 1f);
         Scribe_Values.Look(ref AveragePatientsPerArrival, "averagePatientsPerArrival", 1f);
         Scribe_Values.Look(ref ScaleFrequencyWithFreeBeds, "scaleFrequencyWithFreeBeds", true);
+        Scribe_Values.Look(ref AllowHiddenNeutralFactions, "allowHiddenNeutralFactions", false);
         Scribe_Values.Look(ref MassCasualtyIntervalDays, "massCasualtyIntervalDays", 7);
         Scribe_Values.Look(ref EnableDebugLogging, "enableDebugLogging", false);
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
@@ -46,7 +48,7 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, 640f);
+        Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, 680f);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
         Listing_Standard listingStandard = new Listing_Standard();
@@ -84,6 +86,11 @@ public class Settings : ModSettings
             ref ScaleFrequencyWithFreeBeds,
             "ScaleFrequencyWithFreeBedsTooltip".Translate());
 
+        listingStandard.CheckboxLabeled(
+            "AllowHiddenNeutralFactions".Translate(),
+            ref AllowHiddenNeutralFactions,
+            "AllowHiddenNeutralFactionsTooltip".Translate());
+
         float mceDays = MassCasualtyIntervalDays;
         listingStandard.SliderLabeled(
             "MassCasualtyIntervalDays".Translate(),
@@ -99,8 +106,9 @@ public class Settings : ModSettings
         listingStandard.Label("DifficultySettings".Translate());
         Text.Font = GameFont.Small;
 
-        listingStandard.SliderLabeled("SilverMultiplier".Translate(), ref SilverMultiplier, SilverMultiplier.ToString("0%"), 0f, 2f,
+        listingStandard.SliderLabeled("SilverMultiplier".Translate(), ref SilverMultiplier, SilverMultiplier.ToString("0%"), 0f, 10f,
             "SilverMultiplierTooltip".Translate());
+        SilverMultiplier = Mathf.Round(SilverMultiplier * 20f) / 20f;
         listingStandard.SliderLabeled("GoodwillGainMultiplier".Translate(), ref GoodwillGainMultiplier, GoodwillGainMultiplier.ToString("0%"), 0f, 3f,
             "GoodwillGainMultiplierTooltip".Translate());
 
@@ -135,6 +143,7 @@ public class Settings : ModSettings
         PatientArrivalFrequencyMultiplier = 1f;
         AveragePatientsPerArrival = 1f;
         ScaleFrequencyWithFreeBeds = true;
+        AllowHiddenNeutralFactions = false;
         MassCasualtyIntervalDays = 7;
         EnableDebugLogging = false;
         SilverMultiplier = 1f;

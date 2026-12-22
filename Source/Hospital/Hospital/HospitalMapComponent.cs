@@ -118,7 +118,8 @@ namespace Hospital
             if (Patients.TryGetValue(pawn, out var patientData) && !patientData.Dismissed)
             {
                 float silver = PatientUtility.CalculateSilverToReceive(pawn, patientData);
-                silver = Mathf.Clamp(silver, 0, 4000);
+                float maxSilver = 4000f * Mathf.Max(1f, HospitalMod.Settings.SilverMultiplier);
+                silver = Mathf.Clamp(silver, 0f, maxSilver);
 
                 // Goodwill and the departure message are not conditional on the bill. A patient
                 // can legitimately owe nothing - an implant install inflicts no wound, so nothing

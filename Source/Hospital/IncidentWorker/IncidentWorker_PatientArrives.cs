@@ -36,8 +36,24 @@ namespace Hospital
                 return false;
             }
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
-            List<Faction> potentialPatientFactions = Find.FactionManager.AllFactions.Where(f => !f.IsPlayer && !f.defeated && !f.def.hidden && f.AllyOrNeutralTo(Faction.OfPlayer) && f.def.humanlikeFaction && !f.def.defName.ToUpper().Contains("VREA") && hospital.IsFactionAllowed(f.def)).ToList();
-            if (potentialPatientFactions.Count == 0) return false;
+            bool allowHidden = HospitalMod.Settings.AllowHiddenNeutralFactions;
+            List<Faction> potentialPatientFactions = Find.FactionManager.AllFactions
+                .Where(f => !f.IsPlayer
+                    && !f.defeated
+                    && (!f.Hidden || allowHidden)
+                    && f.AllyOrNeutralTo(Faction.OfPlayer)
+                    && f.def.humanlikeFaction
+                    && !f.def.defName.ToUpper().Contains("VREA")
+                    && hospital.IsFactionAllowed(f.def))
+                .ToList();
+            if (potentialPatientFactions.Count == 0)
+            {
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message($"[Hospital] PatientArrives aborted: 0 eligible neutral/allied humanlike factions (allowHidden={allowHidden}).");
+                }
+                return false;
+            }
 
             HashSet<Faction> activeFactions = new HashSet<Faction>();
             foreach (Pawn p in map.mapPawns.AllPawnsSpawned)
@@ -48,6 +64,10 @@ namespace Hospital
                 }
                 if (p.InAggroMentalState && !hospital.AcceptDanger)
                 {
+                    if (HospitalMod.Settings.EnableDebugLogging)
+                    {
+                        Log.Message($"[Hospital] PatientArrives aborted: pawn '{p.LabelShort}' is in aggro mental state ({p.MentalStateDef?.defName}) and AcceptDanger=false.");
+                    }
                     return false; // not a good idea to visit now :)
                 }
                 if (p.Faction != null)
@@ -68,13 +88,20 @@ namespace Hospital
             {
                 if (HospitalMod.Settings.EnableDebugLogging)
                 {
-                    Log.Message("[Hospital] PatientArrives aborted: no eligible non-hostile factions (hostile pawn on map or all factions blacklisted).");
+                    Log.Message("[Hospital] PatientArrives aborted: all eligible factions filtered out because a hostile faction is currently on the map (AcceptDanger=false).");
                 }
                 return false;
             }
 
             int freeBeds = hospital.FreeMedicalBeds();
-            if (freeBeds <= 0) return false;
+            if (freeBeds <= 0)
+            {
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message("[Hospital] PatientArrives aborted: 0 free medical beds.");
+                }
+                return false;
+            }
 
             int patientsToSpawn = CalculatePatientCount(freeBeds);
             List<Pawn> spawnedPawns = new List<Pawn>(patientsToSpawn);
@@ -85,6 +112,10 @@ namespace Hospital
                 Pawn pawn = TryGenerateValidPatient(potentialPatientFactions, out Faction chosenFaction);
                 if (pawn == null)
                 {
+                    if (HospitalMod.Settings.EnableDebugLogging)
+                    {
+                        Log.Message("[Hospital] PatientArrives: failed to generate a bleeding non-VREA pawn after max attempts.");
+                    }
                     continue;
                 }
 
@@ -98,7 +129,16 @@ namespace Hospital
 
             if (spawnedPawns.Count == 0)
             {
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message("[Hospital] PatientArrives aborted: 0 valid pawns could be generated.");
+                }
                 return false;
+            }
+
+            if (HospitalMod.Settings.EnableDebugLogging)
+            {
+                Log.Message($"[Hospital] PatientArrives spawned {spawnedPawns.Count} patient(s) (target={patientsToSpawn}, freeBeds={freeBeds}).");
             }
 
             if (spawnedPawns.Count == 1)

@@ -46,6 +46,8 @@
     <AveragePatientsPerArrivalTooltip>Average number of patients that arrive per event, capped by available hospital beds. (default: 1.0)</AveragePatientsPerArrivalTooltip>
     <ScaleFrequencyWithFreeBeds>Scale arrival frequency with free beds</ScaleFrequencyWithFreeBeds>
     <ScaleFrequencyWithFreeBedsTooltip>Original behavior: scales arrival chance down when you have fewer than 20 free hospital beds. Uncheck to use the full arrival frequency as long as at least 1 hospital bed is free.</ScaleFrequencyWithFreeBedsTooltip>
+    <AllowHiddenNeutralFactions>Allow hidden neutral factions</AllowHiddenNeutralFactions>
+    <AllowHiddenNeutralFactionsTooltip>Allows neutral or allied hidden humanlike factions (such as refugees or ancients) to send patients, even if all regular factions are hostile.</AllowHiddenNeutralFactionsTooltip>
     <MassCasualtyIntervalDays>Mass casualty event interval (days)</MassCasualtyIntervalDays>
     <MassCasualtyIntervalDaysTooltip>How many days between Mass Casualty Event checks when MCE is enabled in Hospital Policies. (default: 7)</MassCasualtyIntervalDaysTooltip>
     <EnableDebugLogging>Enable debug logging</EnableDebugLogging>

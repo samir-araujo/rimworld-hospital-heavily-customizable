@@ -56,8 +56,24 @@ namespace Hospital
             {
                 parms.pawnCount = hospital.BedCount() + Rand.Range(-hospital.BedCount() / 5, 1); // a bit more than the hospital can handle.
             }
-            List<Faction> factions = Find.FactionManager.AllFactions.Where(f => !f.IsPlayer && !f.defeated && !f.def.hidden && !f.HostileTo(Faction.OfPlayer) && f.def.humanlikeFaction && !f.def.defName.ToUpper().Contains("VREA")).ToList();
-            if (factions.Count == 0) return false;
+            bool allowHidden = HospitalMod.Settings.AllowHiddenNeutralFactions;
+            List<Faction> factions = Find.FactionManager.AllFactions
+                .Where(f => !f.IsPlayer
+                    && !f.defeated
+                    && (!f.Hidden || allowHidden)
+                    && !f.HostileTo(Faction.OfPlayer)
+                    && f.def.humanlikeFaction
+                    && !f.def.defName.ToUpper().Contains("VREA")
+                    && hospital.IsFactionAllowed(f.def))
+                .ToList();
+            if (factions.Count == 0)
+            {
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message($"[Hospital] MassCasualtyEvent aborted: 0 eligible non-hostile humanlike factions (allowHidden={allowHidden}).");
+                }
+                return false;
+            }
             parms.faction = factions.RandomElement();
             /*foreach (Faction def in factions)
             {

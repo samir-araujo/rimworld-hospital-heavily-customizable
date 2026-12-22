@@ -40,13 +40,33 @@ public static class IncidentHelper
     public static bool CanSpawnPatient(Map map)
     {
         var hospital = map.GetComponent<HospitalMapComponent>();
-        if (!hospital.IsOpen()) return false;
-        if (hospital.IsFull()) return false;
-        if (map.GameConditionManager.ConditionIsActive(GameConditionDefOf.ToxicFallout) && !hospital.AcceptDanger) return false;
-        if (map.GameConditionManager.ConditionIsActive(GameConditionDefOf.VolcanicWinter) && !hospital.AcceptDanger) return false;
-        //Log.Message((int)HospitalMod.Settings.PatientLimit + " - " + map.GetComponent<HospitalMapComponent>().Patients.Count);
+        if (!hospital.IsOpen())
+        {
+            if (HospitalMod.Settings.EnableDebugLogging) Log.Message("[Hospital] CanSpawnPatient=False: hospital is closed (openForBusiness=false or outside openingHours).");
+            return false;
+        }
+        if (hospital.IsFull())
+        {
+            if (HospitalMod.Settings.EnableDebugLogging) Log.Message($"[Hospital] CanSpawnPatient=False: hospital is full (freeBeds={hospital.FreeMedicalBeds()}, totalBeds={hospital.BedCount()}).");
+            return false;
+        }
+        if (map.GameConditionManager.ConditionIsActive(GameConditionDefOf.ToxicFallout) && !hospital.AcceptDanger)
+        {
+            if (HospitalMod.Settings.EnableDebugLogging) Log.Message("[Hospital] CanSpawnPatient=False: ToxicFallout active and AcceptDanger=false.");
+            return false;
+        }
+        if (map.GameConditionManager.ConditionIsActive(GameConditionDefOf.VolcanicWinter) && !hospital.AcceptDanger)
+        {
+            if (HospitalMod.Settings.EnableDebugLogging) Log.Message("[Hospital] CanSpawnPatient=False: VolcanicWinter active and AcceptDanger=false.");
+            return false;
+        }
         IntVec3 cell;
-        return TryFindEntryCell(map, out cell);
+        bool hasEntry = TryFindEntryCell(map, out cell);
+        if (!hasEntry && HospitalMod.Settings.EnableDebugLogging)
+        {
+            Log.Message("[Hospital] CanSpawnPatient=False: could not find reachable non-fogged map edge entry cell.");
+        }
+        return hasEntry;
     }
             
     private static bool TryFindEntryCell(Map map, out IntVec3 cell)
