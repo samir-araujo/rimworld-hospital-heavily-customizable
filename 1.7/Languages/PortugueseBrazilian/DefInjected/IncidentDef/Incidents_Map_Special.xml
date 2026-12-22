@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <PatientArrives.label>chegada de paciente</PatientArrives.label>
+  <PatientArrives.letterLabel>Novo paciente chegou</PatientArrives.letterLabel>
+  <PatientArrives.letterText>O nome dele(a) é {0}. Diagnóstico: {1}</PatientArrives.letterText>
+
+  <MassCasualtyEvent.label>evento de emergência em massa</MassCasualtyEvent.label>
+  <MassCasualtyEvent.letterLabel>Emergência em massa</MassCasualtyEvent.letterLabel>
+  <MassCasualtyEvent.letterText>{0} aconteceu por perto. {1} pacientes estão a caminho do seu hospital.</MassCasualtyEvent.letterText>
+</LanguageData>

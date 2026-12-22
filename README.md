@@ -10,6 +10,16 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 
 ## Features & Settings (`Options → Mod Settings → Hospital (Heavily Customizable)`)
 
+### Quick Presets & Modular Overhaul
+- **One-Click Simple Mode Presets**: *Vanilla Classic*, *Steady & Profitable* (tuned for steady 50%–100% occupancy and rewarding standard care payouts), *Relaxed Clinic*, and *Busy ER* — keep all overhaul modules disabled.
+- **One-Click Overhaul Presets**: *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, and *Total Chaos* — enable Reputation & Alignment modules with themed tuning.
+- **Hospital Reputation & Prestige (opt-in, default `OFF`)**: Tracks Hospital XP → Stars (`0★`–`5★`) → Prestige Tiers (*Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*), unlocking the **Overview & Reputation** tab in the Patients window, a recent reputation ledger, performance pillars, and progressive bonuses (`+5%` silver, goodwill, and gift chance per tier).
+- **Hospital Alignment (opt-in, default `OFF`)**: Organically shapes your hospital into **Altruistic**, **Corporate**, or **Clandestine** based on policies and outcomes, each with distinct bonuses and trade-offs.
+- **Charity Care Policy**: Optional toggle in Hospital Policies (when Reputation is enabled) that waives patient silver bills in exchange for bonus goodwill, extra Reputation XP, Altruistic alignment, and higher thank-you gift chances.
+- **Reputation XP multiplier (`25%` – `500%`, default `100%`)**: Tune how quickly your hospital gains or loses Reputation XP.
+- **Full Brazilian Portuguese (`PortugueseBrazilian`) translation** alongside English (for both RimWorld 1.6 and 1.7).
+- **Dev Mode Debug Actions (`Hospital` category)**: Quick actions to spawn patients/MCE, cure & discharge patients, and adjust Reputation XP or Alignment for testing.
+
 ### Patient Arrivals
 - **Patient arrival frequency (`10%` – `2000%`, default `100%`)**: Multiplier for how frequently patients arrive at your hospital.
 - **Average patients per arrival (`1.0` – `10.0`, default `1.0`)**: Average number of patients arriving per event (Gaussian distribution around the average, capped by available capacity). Multiple arriving patients get individual Lords so they leave independently when healed, and a single grouped arrival letter/message.

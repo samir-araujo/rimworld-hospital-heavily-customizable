@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <PatientRating.label>avaliação</PatientRating.label>
+  <PatientRating.headerTip>Quão satisfeito o paciente está. Acima de 70 gera mais boa vontade.</PatientRating.headerTip>
+
+  <PatientTimeSpent.label>tempo</PatientTimeSpent.label>
+  <PatientTimeSpent.headerTip>Quantas horas o paciente passou no seu hospital.</PatientTimeSpent.headerTip>
+
+  <PatientDiagnosis.label>diagnóstico</PatientDiagnosis.label>
+  <PatientDiagnosis.headerTip>Qual é o problema deste paciente?</PatientDiagnosis.headerTip>
+
+  <PatientCure.label>tratamento</PatientCure.label>
+  <PatientCure.headerTip>Como vamos ajudar este paciente?</PatientCure.headerTip>
+
+  <PatientBill.label>conta</PatientBill.label>
+  <PatientBill.headerTip>Quanto o paciente vai pagar ao receber alta.</PatientBill.headerTip>
+</LanguageData>

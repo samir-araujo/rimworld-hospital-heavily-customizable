@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -33,6 +34,11 @@ public class Settings : ModSettings
     public float ChaosGoodwillGainBonus = 0.5f;
     public float ChaosGoodwillLossPenalty = 0.5f;
     public float ChaosDoctorFatiguePercent = 0.5f;
+
+    // Modular Overhaul Systems (opt-in so classic Simple Mode remains untouched by default)
+    public bool EnableReputationSystem = false;
+    public bool EnableAlignmentSystem = false;
+    public float ReputationXpMultiplier = 1f;
 
     // Difficulty tuning - all defaults reproduce the original hardcoded behaviour.
     public float GoodwillGainMultiplier = 1f;
@@ -69,6 +75,10 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref ChaosGoodwillLossPenalty, "chaosGoodwillLossPenalty", 0.5f);
         Scribe_Values.Look(ref ChaosDoctorFatiguePercent, "chaosDoctorFatiguePercent", 0.5f);
 
+        Scribe_Values.Look(ref EnableReputationSystem, "enableReputationSystem", false);
+        Scribe_Values.Look(ref EnableAlignmentSystem, "enableAlignmentSystem", false);
+        Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
+
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
         Scribe_Values.Look(ref DeathGoodwillPenalty, "deathGoodwillPenalty", 10);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
@@ -79,13 +89,68 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = ChaosModeEnabled ? 1120f : 920f;
+        float contentHeight = 1140f
+            + (ChaosModeEnabled ? 200f : 0f)
+            + (EnableReputationSystem ? 80f : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
         Listing_Standard listingStandard = new Listing_Standard();
         listingStandard.Begin(viewRect);
 
+        // --- Quick Presets ---
+        Text.Font = GameFont.Medium;
+        listingStandard.Label("HospitalPresetsTitle".Translate());
+        Text.Font = GameFont.Small;
+
+        listingStandard.Label("HospitalPresetsSimpleHeader".Translate());
+        DrawPresetRow(listingStandard, new (string labelKey, string tooltipKey, System.Action apply)[]
+        {
+            ("Preset_VanillaClassic", "Preset_VanillaClassicTooltip", ApplyPreset_VanillaClassic),
+            ("Preset_SteadyProfitable", "Preset_SteadyProfitableTooltip", ApplyPreset_SteadyProfitable),
+            ("Preset_RelaxedClinic", "Preset_RelaxedClinicTooltip", ApplyPreset_RelaxedClinic),
+            ("Preset_BusyER", "Preset_BusyERTooltip", ApplyPreset_BusyER)
+        });
+
+        listingStandard.Gap(4f);
+        listingStandard.Label("HospitalPresetsOverhaulHeader".Translate());
+        DrawPresetRow(listingStandard, new (string labelKey, string tooltipKey, System.Action apply)[]
+        {
+            ("Preset_CozyHaven", "Preset_CozyHavenTooltip", ApplyPreset_CozyHaven),
+            ("Preset_WarHospital", "Preset_WarHospitalTooltip", ApplyPreset_WarHospital),
+            ("Preset_UndergroundClinic", "Preset_UndergroundClinicTooltip", ApplyPreset_UndergroundClinic),
+            ("Preset_TotalChaos", "Preset_TotalChaosTooltip", ApplyPreset_TotalChaos)
+        });
+
+        // --- Overhaul Modules ---
+        listingStandard.GapLine();
+        Text.Font = GameFont.Medium;
+        listingStandard.Label("OverhaulModulesSettings".Translate());
+        Text.Font = GameFont.Small;
+
+        listingStandard.CheckboxLabeled(
+            "EnableReputationSystem".Translate(),
+            ref EnableReputationSystem,
+            "EnableReputationSystemTooltip".Translate());
+
+        if (EnableReputationSystem)
+        {
+            listingStandard.CheckboxLabeled(
+                "EnableAlignmentSystem".Translate(),
+                ref EnableAlignmentSystem,
+                "EnableAlignmentSystemTooltip".Translate());
+
+            listingStandard.SliderLabeled(
+                "ReputationXpMultiplier".Translate(),
+                ref ReputationXpMultiplier,
+                ReputationXpMultiplier.ToString("0%"),
+                0.25f,
+                5f,
+                "ReputationXpMultiplierTooltip".Translate());
+            ReputationXpMultiplier = Mathf.Round(ReputationXpMultiplier * 20f) / 20f;
+        }
+
+        listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
         listingStandard.CheckboxLabeled("PreventIncapacitatedArrivals".Translate(), ref PreventIncapacitatedArrivals, "PreventIncapacitatedArrivalsTooltip".Translate());
         listingStandard.CheckboxLabeled("EnableDebugLogging".Translate(), ref EnableDebugLogging, "EnableDebugLoggingTooltip".Translate());
@@ -323,10 +388,155 @@ public class Settings : ModSettings
         ChaosGoodwillLossPenalty = 0.5f;
         ChaosDoctorFatiguePercent = 0.5f;
 
+        EnableReputationSystem = false;
+        EnableAlignmentSystem = false;
+        ReputationXpMultiplier = 1f;
+
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         SurgeryFailGoodwillPenalty = 1;
         DiseaseSeverityMultiplier = 1f;
         WoundSeverityMultiplier = 1f;
+    }
+
+    private static void DrawPresetRow(Listing_Standard listing, (string labelKey, string tooltipKey, System.Action apply)[] buttons)
+    {
+        Rect row = listing.GetRect(30f);
+        float gap = 6f;
+        float btnWidth = (row.width - gap * (buttons.Length - 1)) / buttons.Length;
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            Rect btnRect = new Rect(row.x + i * (btnWidth + gap), row.y, btnWidth, row.height);
+            string label = buttons[i].labelKey.Translate();
+            TooltipHandler.TipRegion(btnRect, buttons[i].tooltipKey.Translate());
+            if (Widgets.ButtonText(btnRect, label))
+            {
+                buttons[i].apply();
+                Messages.Message("HospitalPresetApplied".Translate(label), MessageTypeDefOf.NeutralEvent, false);
+            }
+        }
+    }
+
+    // --- Simple Mode Presets ---
+
+    private void ApplyPreset_VanillaClassic()
+    {
+        ResetToDefaults();
+    }
+
+    private void ApplyPreset_SteadyProfitable()
+    {
+        ResetToDefaults();
+        PatientArrivalFrequencyMultiplier = 2.5f;
+        AveragePatientsPerArrival = 2.0f;
+        ScaleFrequencyWithFreeBeds = false;
+        SilverMultiplier = 1.5f;
+        StandardCareSilverMultiplier = 3.5f;
+        SurgerySilverMultiplier = 2.5f;
+        BaseConsultationFee = 400;
+        BedCostPerDay = 200;
+        PatientGiftChance = 0.25f;
+    }
+
+    private void ApplyPreset_RelaxedClinic()
+    {
+        ResetToDefaults();
+        PatientArrivalFrequencyMultiplier = 1.2f;
+        AveragePatientsPerArrival = 1.0f;
+        SilverMultiplier = 2.0f;
+        BaseConsultationFee = 250;
+        PatientGiftChance = 0.30f;
+        DeathGoodwillPenalty = 5;
+        SurgeryFailGoodwillPenalty = 1;
+        DiseaseSeverityMultiplier = 0.85f;
+        WoundSeverityMultiplier = 0.85f;
+    }
+
+    private void ApplyPreset_BusyER()
+    {
+        ResetToDefaults();
+        PatientArrivalFrequencyMultiplier = 4.0f;
+        AveragePatientsPerArrival = 3.0f;
+        ScaleFrequencyWithFreeBeds = false;
+        MassCasualtyIntervalDays = 5;
+        SilverMultiplier = 1.5f;
+        BaseConsultationFee = 150;
+    }
+
+    // --- Full Overhaul Presets ---
+
+    private void ApplyPreset_CozyHaven()
+    {
+        ResetToDefaults();
+        EnableReputationSystem = true;
+        EnableAlignmentSystem = true;
+        ReputationXpMultiplier = 1.25f;
+        PatientArrivalFrequencyMultiplier = 1.8f;
+        AveragePatientsPerArrival = 1.5f;
+        ScaleFrequencyWithFreeBeds = false;
+        SilverMultiplier = 2.0f;
+        BaseConsultationFee = 200;
+        PatientGiftChance = 0.35f;
+        DeathGoodwillPenalty = 5;
+        DiseaseSeverityMultiplier = 0.9f;
+        WoundSeverityMultiplier = 0.9f;
+    }
+
+    private void ApplyPreset_WarHospital()
+    {
+        ResetToDefaults();
+        EnableReputationSystem = true;
+        EnableAlignmentSystem = true;
+        ReputationXpMultiplier = 1.25f;
+        PreventIncapacitatedArrivals = false;
+        PatientArrivalFrequencyMultiplier = 3.0f;
+        AveragePatientsPerArrival = 2.5f;
+        ScaleFrequencyWithFreeBeds = false;
+        MassCasualtyIntervalDays = 4;
+        SilverMultiplier = 1.5f;
+        ChaosModeEnabled = true;
+        ChaosOverbookingPercent = 0.75f;
+        ChaosPaymentBonus = 0.75f;
+        ChaosGoodwillGainBonus = 0.5f;
+        ChaosGoodwillLossPenalty = 0.5f;
+        ChaosDoctorFatiguePercent = 0.5f;
+    }
+
+    private void ApplyPreset_UndergroundClinic()
+    {
+        ResetToDefaults();
+        EnableReputationSystem = true;
+        EnableAlignmentSystem = true;
+        AllowHiddenNeutralFactions = true;
+        PatientArrivalFrequencyMultiplier = 2.0f;
+        AveragePatientsPerArrival = 1.5f;
+        ScaleFrequencyWithFreeBeds = false;
+        SurgerySilverMultiplier = 4.0f;
+        SupplyMarkupPercent = 1.5f;
+        BaseConsultationFee = 300;
+        PatientGiftChance = 0.40f;
+        GoodwillGainMultiplier = 0.5f;
+    }
+
+    private void ApplyPreset_TotalChaos()
+    {
+        ResetToDefaults();
+        EnableReputationSystem = true;
+        EnableAlignmentSystem = true;
+        ReputationXpMultiplier = 1.5f;
+        PreventIncapacitatedArrivals = false;
+        PatientArrivalFrequencyMultiplier = 5.0f;
+        AveragePatientsPerArrival = 3.5f;
+        ScaleFrequencyWithFreeBeds = false;
+        MassCasualtyIntervalDays = 3;
+        SilverMultiplier = 2.0f;
+        ChaosModeEnabled = true;
+        ChaosOverbookingPercent = 1.5f;
+        ChaosPaymentBonus = 1.0f;
+        ChaosGoodwillGainBonus = 0.75f;
+        ChaosGoodwillLossPenalty = 1.0f;
+        ChaosDoctorFatiguePercent = 0.75f;
+        DiseaseSeverityMultiplier = 1.35f;
+        WoundSeverityMultiplier = 1.35f;
     }
 }

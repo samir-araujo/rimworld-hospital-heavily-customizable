@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <PatientLandingSpot.label>local de pouso de pacientes</PatientLandingSpot.label>
+  <PatientLandingSpot.description>Define o local onde as cápsulas de pacientes irão pousar.</PatientLandingSpot.description>
+  <PatientLandingSpot_Blueprint.label>local de pouso de pacientes (planta)</PatientLandingSpot_Blueprint.label>
+  <PatientLandingSpot_Frame.label>local de pouso de pacientes (construção)</PatientLandingSpot_Frame.label>
+  <PatientLandingSpot_Frame.description>Define o local onde as cápsulas de pacientes irão pousar.</PatientLandingSpot_Frame.description>
+</LanguageData>

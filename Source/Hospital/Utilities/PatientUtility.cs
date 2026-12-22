@@ -103,13 +103,23 @@ namespace Hospital.Utilities
             }
         }
         
-        public static float CalculateSilverToReceive(Pawn pawn, PatientData patientData)
+        public static float CalculateSilverToReceive(Pawn pawn, PatientData patientData, HospitalMapComponent hospital = null)
         {
+            if (hospital != null && HospitalMod.Settings.EnableReputationSystem && hospital.CharityMode)
+            {
+                return 0f;
+            }
+
             float daysSpent = Mathf.Max(0f, (GenDate.TicksGame - patientData.ArrivedAtTick) / 60000f);
             float baseFees = HospitalMod.Settings.BaseConsultationFee + (daysSpent * HospitalMod.Settings.BedCostPerDay);
+            float surgeryRepMult = hospital?.Reputation != null ? hospital.Reputation.GetSurgerySilverMultiplier() : 1f;
             float careTotal = (patientData.Bill * HospitalMod.Settings.StandardCareSilverMultiplier)
-                            + (patientData.SurgeryBill * HospitalMod.Settings.SurgerySilverMultiplier);
+                            + (patientData.SurgeryBill * HospitalMod.Settings.SurgerySilverMultiplier * surgeryRepMult);
             float total = (baseFees + careTotal) * HospitalMod.Settings.SilverMultiplier;
+            if (hospital?.Reputation != null)
+            {
+                total *= hospital.Reputation.GetSilverMultiplier();
+            }
             if (HospitalMod.Settings.ChaosModeEnabled)
             {
                 total *= 1f + HospitalMod.Settings.ChaosPaymentBonus;
@@ -117,7 +127,7 @@ namespace Hospital.Utilities
             return Mathf.Max(0f, total);
         }
 
-        public static int CalculateGoodwillToGain(Pawn pawn, PatientData patientData)
+        public static int CalculateGoodwillToGain(Pawn pawn, PatientData patientData, HospitalMapComponent hospital = null, bool charityCare = false)
         {
             if (pawn.needs?.mood == null) return 0;
             float score = Score(pawn, patientData);
@@ -132,9 +142,19 @@ namespace Hospital.Utilities
                 float lossMult = HospitalMod.Settings.ChaosModeEnabled ? (1f + HospitalMod.Settings.ChaosGoodwillLossPenalty) : 1f;
                 return -Mathf.Max(1, Mathf.RoundToInt(1f * lossMult)); // very unhappy stay
             }
-            else return 0;
+            else baseGoodwill = 0;
+
+            if (charityCare)
+            {
+                baseGoodwill += 3;
+            }
+            if (baseGoodwill <= 0) return 0;
 
             float gainMult = HospitalMod.Settings.GoodwillGainMultiplier;
+            if (hospital?.Reputation != null)
+            {
+                gainMult *= hospital.Reputation.GetGoodwillMultiplier();
+            }
             if (HospitalMod.Settings.ChaosModeEnabled)
             {
                 gainMult *= 1f + HospitalMod.Settings.ChaosGoodwillGainBonus;
@@ -171,10 +191,14 @@ namespace Hospital.Utilities
             ("Hyperweave", 4, 10)
         };
 
-        public static void GivePatientGifts(Pawn pawn)
+        public static void GivePatientGifts(Pawn pawn, HospitalMapComponent hospital = null, bool charityCare = false)
         {
             if (pawn == null || pawn.Map == null) return;
             float chance = HospitalMod.Settings.PatientGiftChance;
+            if (hospital?.Reputation != null)
+            {
+                chance += hospital.Reputation.GetBonusGiftChance(charityCare);
+            }
             if (chance <= 0f) return;
 
             int guaranteed = Mathf.FloorToInt(chance);

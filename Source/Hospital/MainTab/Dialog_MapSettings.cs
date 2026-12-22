@@ -24,7 +24,7 @@ namespace Hospital.MainTab
             absorbInputAroundWindow = true;
         }
 
-        public override Vector2 InitialSize => new Vector2(450f, 600f);
+        public override Vector2 InitialSize => new Vector2(450f, HospitalMod.Settings.EnableReputationSystem ? 635f : 600f);
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -46,8 +46,12 @@ namespace Hospital.MainTab
             listingStandard.CheckboxLabeled("MassCasualties".Translate(), ref hospital.MassCasualties, "MassCasualtiesTooltip".Translate());
             listingStandard.CheckboxLabeled("AcceptSurgery".Translate(), ref hospital.AcceptSurgery, "AcceptSurgeryTooltip".Translate());
             listingStandard.CheckboxLabeled("AcceptDanger".Translate(), ref hospital.AcceptDanger, "AcceptDangerTooltip".Translate());
+            if (HospitalMod.Settings.EnableReputationSystem)
+            {
+                listingStandard.CheckboxLabeled("CharityMode".Translate(), ref hospital.CharityMode, "CharityModeTooltip".Translate());
+            }
             listingStandard.End();
-            int y = 120;
+            int y = HospitalMod.Settings.EnableReputationSystem ? 148 : 120;
             TimetableUtility.DoHeader(new Rect(0, y, inRect.width, 50));
             y += 60;
             TimetableUtility.DoCell(new Rect(0, y, inRect.width, 20), hospital.openingHours, map);

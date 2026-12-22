@@ -30,11 +30,14 @@ namespace Hospital
         public bool MassCasualties;
         public bool AcceptSurgery;
         public bool AcceptDanger;
+        public bool CharityMode;
+        public HospitalReputation Reputation;
         
         public HospitalMapComponent(Map map) : base(map)
         {
             Patients = new Dictionary<Pawn, PatientData>();
             PatientFoodPolicy = Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
+            Reputation = new HospitalReputation();
         }
         
         public override void ExposeData()
@@ -70,6 +73,9 @@ namespace Hospital
             Scribe_Values.Look(ref MassCasualties, "massCasualties", false);
             Scribe_Values.Look(ref AcceptSurgery, "acceptSurgery", true);
             Scribe_Values.Look(ref AcceptDanger, "AcceptDanger", false);
+            Scribe_Values.Look(ref CharityMode, "charityMode", false);
+            Scribe_Deep.Look(ref Reputation, "reputation");
+            Reputation ??= new HospitalReputation();
         }
 
         public override void MapComponentTick()
@@ -117,7 +123,9 @@ namespace Hospital
         {
             if (Patients.TryGetValue(pawn, out var patientData) && !patientData.Dismissed)
             {
-                float silver = PatientUtility.CalculateSilverToReceive(pawn, patientData);
+                bool charityCare = HospitalMod.Settings.EnableReputationSystem && CharityMode;
+                float silver = charityCare ? 0f : PatientUtility.CalculateSilverToReceive(pawn, patientData, this);
+                pawn.GetPatientRating(out float rating, this);
 
                 // Goodwill and the departure message are not conditional on the bill. A patient
                 // can legitimately owe nothing - an implant install inflicts no wound, so nothing
@@ -125,7 +133,7 @@ namespace Hospital
                 // goodwill and no message at all, which reads as the mod doing nothing.
                 if (pawn.Faction != null)
                 {
-                    int goodwill = PatientUtility.CalculateGoodwillToGain(pawn, patientData);
+                    int goodwill = PatientUtility.CalculateGoodwillToGain(pawn, patientData, this, charityCare);
                     Messages.Message(
                         "HospitalPatientLeaves".Translate(pawn.NameFullColored, silver.ToStringMoney(), goodwill,
                             pawn.Faction.name), MessageTypeDefOf.NeutralEvent);
@@ -148,7 +156,8 @@ namespace Hospital
                     remainingSilver -= stack;
                 }
 
-                PatientUtility.GivePatientGifts(pawn);
+                Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare);
+                PatientUtility.GivePatientGifts(pawn, this, charityCare);
 
                 RemoveFromPatientList(pawn);
             }
@@ -173,6 +182,7 @@ namespace Hospital
                         MessageTypeDefOf.PawnDeath);
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
                 }
+                Reputation?.RecordPatientDied(pawn);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }
@@ -196,6 +206,7 @@ namespace Hospital
                 }
                 patientData.Bill = 0f;
                 patientData.SurgeryBill = 0f;
+                Reputation?.RecordSurgeryFailed(pawn);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }
@@ -210,6 +221,7 @@ namespace Hospital
                 // (handles case where user removed surgery bill but patient is stuck)
                 patientData.HasPendingSurgeryBill = false;
 
+                Reputation?.RecordPatientDismissed(pawn);
                 Messages.Message("HospitalPatientDismissed".Translate(pawn.NameFullColored), MessageTypeDefOf.NeutralEvent);
                 RemoveFromPatientList(pawn);
             }
@@ -240,6 +252,10 @@ namespace Hospital
         {
             if (pawn == null) return;
             bool wasKnown = Patients.Remove(pawn);
+            if (wasKnown && (pawn.IsPrisoner || pawn.IsSlave))
+            {
+                Reputation?.RecordPatientCaptured(pawn);
+            }
             if (pawn.mindState?.duty?.def != null && pawn.mindState.duty.def.defName == "Patient")
             {
                 pawn.mindState.duty = null;

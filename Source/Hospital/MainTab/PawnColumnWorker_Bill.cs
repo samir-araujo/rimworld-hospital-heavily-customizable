@@ -21,7 +21,7 @@ namespace Hospital.MainTab
             PatientData patientData;
             if (hospital.GetPatientData(pawn, out patientData))
             {
-                return PatientUtility.CalculateSilverToReceive(pawn, patientData).ToStringMoney();
+                return PatientUtility.CalculateSilverToReceive(pawn, patientData, hospital).ToStringMoney();
             }
             return string.Empty;
         }

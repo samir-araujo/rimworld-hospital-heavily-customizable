@@ -114,4 +114,86 @@
     <MCE_Raid>A big raid</MCE_Raid>
     <MCE_Crash>A large plane crash</MCE_Crash>
     <MCE_Fire>A large building fire</MCE_Fire>
+
+    <!-- presets & overhaul modules -->
+    <HospitalPresetsTitle>Quick Presets</HospitalPresetsTitle>
+    <HospitalPresetsSimpleHeader>Simple Mode Presets (classic hospital, overhaul modules off):</HospitalPresetsSimpleHeader>
+    <HospitalPresetsOverhaulHeader>Overhaul Presets (enables Reputation &amp; Alignment modules):</HospitalPresetsOverhaulHeader>
+    <HospitalPresetApplied>Applied Hospital preset: {0}</HospitalPresetApplied>
+    <Preset_VanillaClassic>Vanilla Classic</Preset_VanillaClassic>
+    <Preset_VanillaClassicTooltip>Restores the original default Hospital pacing and economy with all overhaul modules disabled.</Preset_VanillaClassicTooltip>
+    <Preset_SteadyProfitable>Steady &amp; Profitable</Preset_SteadyProfitable>
+    <Preset_SteadyProfitableTooltip>Simple mode tuned for steady 50%-100% bed occupancy and rewarding payouts (up to ~2,000 silver on standard care) without feeling broken.</Preset_SteadyProfitableTooltip>
+    <Preset_RelaxedClinic>Relaxed Clinic</Preset_RelaxedClinic>
+    <Preset_RelaxedClinicTooltip>Gentle arrival frequency, generous silver payouts, milder injuries, and forgiving goodwill penalties.</Preset_RelaxedClinicTooltip>
+    <Preset_BusyER>Busy ER</Preset_BusyER>
+    <Preset_BusyERTooltip>High patient throughput and frequent surges with tighter margins, keeping simple mode active.</Preset_BusyERTooltip>
+    <Preset_CozyHaven>Cozy Medical Haven</Preset_CozyHaven>
+    <Preset_CozyHavenTooltip>Enables Reputation and Alignment with steady friendly arrivals, generous gifts, and no Chaos Mode.</Preset_CozyHavenTooltip>
+    <Preset_WarHospital>War Hospital</Preset_WarHospital>
+    <Preset_WarHospitalTooltip>Enables Reputation, Alignment, and Chaos Mode with heavy arrivals, downed casualties, and frequent Mass Casualty events.</Preset_WarHospitalTooltip>
+    <Preset_UndergroundClinic>Underground Clinic</Preset_UndergroundClinic>
+    <Preset_UndergroundClinicTooltip>Enables Reputation and Alignment tuned for lucrative high-margin surgeries, hidden factions, and high supply markups.</Preset_UndergroundClinicTooltip>
+    <Preset_TotalChaos>Total Chaos</Preset_TotalChaos>
+    <Preset_TotalChaosTooltip>Enables Reputation, Alignment, and extreme Chaos Mode with heavy overbooking, severe injuries, and doctor fatigue.</Preset_TotalChaosTooltip>
+
+    <OverhaulModulesSettings>Overhaul Modules</OverhaulModulesSettings>
+    <EnableReputationSystem>Enable Hospital Reputation &amp; Prestige</EnableReputationSystem>
+    <EnableReputationSystemTooltip>Tracks hospital XP, Stars, and Prestige Tiers, unlocks the Overview tab in the Patients window, and grants progressive bonuses. Disable to play the classic simple hospital.</EnableReputationSystemTooltip>
+    <EnableAlignmentSystem>Enable Hospital Alignment</EnableAlignmentSystem>
+    <EnableAlignmentSystemTooltip>Tracks whether your hospital becomes Altruistic, Corporate, or Clandestine based on your policies and outcomes, applying distinct trade-offs.</EnableAlignmentSystemTooltip>
+    <ReputationXpMultiplier>Reputation XP multiplier</ReputationXpMultiplier>
+    <ReputationXpMultiplierTooltip>Scales how quickly your hospital gains (or loses) Reputation XP. (default: 100%)</ReputationXpMultiplierTooltip>
+    <CharityMode>Charity Care (Free Treatment)</CharityMode>
+    <CharityModeTooltip>Waives silver bills for all cured patients in exchange for bonus Goodwill, extra Reputation XP, Altruistic alignment, and a higher chance of grateful thank-you gifts.</CharityModeTooltip>
+
+    <!-- overview & reputation UI -->
+    <HospitalTabPatients>Patients</HospitalTabPatients>
+    <HospitalTabOverview>Overview &amp; Reputation</HospitalTabOverview>
+    <HospitalCharityBadge>Charity Mode</HospitalCharityBadge>
+    <HospitalTier_MedicalPost>Medical Post</HospitalTier_MedicalPost>
+    <HospitalTier_LocalClinic>Local Clinic</HospitalTier_LocalClinic>
+    <HospitalTier_RegionalHospital>Regional Hospital</HospitalTier_RegionalHospital>
+    <HospitalTier_TraumaCenter>Trauma Center</HospitalTier_TraumaCenter>
+    <HospitalTier_WorldMedicalSanctuary>World Medical Sanctuary</HospitalTier_WorldMedicalSanctuary>
+
+    <HospitalAlignment_Balanced>Balanced</HospitalAlignment_Balanced>
+    <HospitalAlignment_Altruistic>Altruistic</HospitalAlignment_Altruistic>
+    <HospitalAlignment_Corporate>Corporate</HospitalAlignment_Corporate>
+    <HospitalAlignment_Clandestine>Clandestine</HospitalAlignment_Clandestine>
+    <HospitalAlignmentDesc_Balanced>No dominant philosophy yet. Keep treating patients to shape your hospital's reputation.</HospitalAlignmentDesc_Balanced>
+    <HospitalAlignmentDesc_Altruistic>Known for compassion: +25% goodwill gain, +15% reputation XP, and +20% thank-you gift chance.</HospitalAlignmentDesc_Altruistic>
+    <HospitalAlignmentDesc_Corporate>Known for high-end paid care: +20% silver payouts and +10% surgery fees, but -15% goodwill gain.</HospitalAlignmentDesc_Corporate>
+    <HospitalAlignmentDesc_Clandestine>Known for risky, no-questions-asked ops: +35% surgery payouts and +25% gift chance, but -30% goodwill gain.</HospitalAlignmentDesc_Clandestine>
+
+    <HospitalTotalXpLabel>Total XP: {0}</HospitalTotalXpLabel>
+    <HospitalMaxPrestigeReached>Maximum Prestige Reached!</HospitalMaxPrestigeReached>
+    <HospitalNextStarProgress>Next star: {0} / {1} XP</HospitalNextStarProgress>
+    <HospitalPrestigeBonuses>Prestige Tier Bonus: +{0}% silver, +{1}% goodwill, +{2}% gift chance.</HospitalPrestigeBonuses>
+    <HospitalEffectiveTotals>Effective Totals (Settings + Prestige + Alignment + Chaos): Care {0} | Surgery {1} | Goodwill {2} | Gifts {3}</HospitalEffectiveTotals>
+    <HospitalAlignmentTitle>Hospital Alignment</HospitalAlignmentTitle>
+    <HospitalAlignmentDisabledHint>Hospital Alignment is currently disabled in Mod Settings. Enable it to track Altruistic, Corporate, and Clandestine reputations.</HospitalAlignmentDisabledHint>
+    <HospitalPerformanceTitle>Performance Pillars</HospitalPerformanceTitle>
+    <HospitalStatSurvivalRate>Survival rate: {0}</HospitalStatSurvivalRate>
+    <HospitalStatAvgRating>Avg satisfaction: {0}</HospitalStatAvgRating>
+    <HospitalStatCuredDied>Cured / Died: {0} / {1}</HospitalStatCuredDied>
+    <HospitalStatAvgStay>Avg stay: {0} h</HospitalStatAvgStay>
+    <HospitalStatSurgeries>Surgeries (ok / fail): {0} / {1}</HospitalStatSurgeries>
+    <HospitalStatAvgRoom>Avg room score: {0}</HospitalStatAvgRoom>
+    <HospitalStatCharityCount>Charity patients treated: {0}</HospitalStatCharityCount>
+    <HospitalStatBedsOverview>Occupied hospital beds: {0} / {1}</HospitalStatBedsOverview>
+    <HospitalRecentLedgerTitle>Recent Reputation Ledger</HospitalRecentLedgerTitle>
+    <HospitalRecentLedgerEmpty>No hospital outcomes recorded yet. Treat patients to build your reputation.</HospitalRecentLedgerEmpty>
+
+    <HospitalRepLogCharity>Charity care completed for {0}</HospitalRepLogCharity>
+    <HospitalRepLogSurgeryCured>Surgery completed for {0}</HospitalRepLogSurgeryCured>
+    <HospitalRepLogPatientCured>{0} cured and discharged</HospitalRepLogPatientCured>
+    <HospitalRepLogPatientDied>{0} died under hospital care</HospitalRepLogPatientDied>
+    <HospitalRepLogSurgeryFailed>Surgery failed on {0}</HospitalRepLogSurgeryFailed>
+    <HospitalRepLogPatientDismissed>{0} dismissed early</HospitalRepLogPatientDismissed>
+    <HospitalRepLogPatientCaptured>{0} was captured while under care</HospitalRepLogPatientCaptured>
+
+    <HospitalTierPromotedLabel>Hospital Promoted: {0}</HospitalTierPromotedLabel>
+    <HospitalTierPromotedText>Word of your medical center has spread across the region! Your hospital has achieved the Prestige Tier of {0}, increasing patient payouts, goodwill gains, and gift chances.</HospitalTierPromotedText>
+    <HospitalStarGained>Hospital earned a star! ({0}/{1} in {2})</HospitalStarGained>
 </LanguageData>

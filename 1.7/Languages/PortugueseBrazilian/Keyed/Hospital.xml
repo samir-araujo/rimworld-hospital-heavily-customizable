@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+    <PatientsTab>Pacientes</PatientsTab>
+    <BedsFilled>Leitos em uso: {0}/{1}</BedsFilled>
+    <DiagnosisWounds>ferimentos</DiagnosisWounds>
+    <CureWounds>tratar ferimentos</CureWounds>
+    <CureDisease>aplicar medicamento</CureDisease>
+    <DiagnosisSurgeryOnPart>problema em {0}</DiagnosisSurgeryOnPart>
+    <DiagnosisSurgeryNoPart>precisa de cirurgia</DiagnosisSurgeryNoPart>
+    <DiagnosisArtificialBodyPart>quer um(a) {0}</DiagnosisArtificialBodyPart>
+    <Dismiss>Dispensar</Dismiss>
+    <Disallow>Recusar cirurgia</Disallow>
+    <RefusedOperations>Cirurgias recusadas:</RefusedOperations>
+    <!-- messages -->
+    <HospitalPatientLeaves>{0} recebeu alta: +{1}, boa vontade: {2} ({3})</HospitalPatientLeaves>
+    <HospitalPatientLeavesNoFaction>{0} recebeu alta: +{1}</HospitalPatientLeavesNoFaction>
+    <HospitalPatientDied>{0} morreu: -{1} ({2})</HospitalPatientDied>
+    <HospitalSurgeryFailed>Cirurgia de {0} falhou: -{1} ({2})</HospitalSurgeryFailed>
+    <HospitalPatientDismissed>{0} foi dispensado(a).</HospitalPatientDismissed>
+    <HospitalBlacklisted>{0} adicionado(a) à lista de bloqueio.</HospitalBlacklisted>
+    <HospitalPatientGift>{0} deixou um presente de agradecimento: {1}.</HospitalPatientGift>
+    <!-- blacklists -->
+    <Blacklists>Listas de Bloqueio</Blacklists>
+    <BlacklistHint>Itens marcados ficam bloqueados e não aparecerão.</BlacklistHint>
+    <BlacklistSurgeries>Cirurgias bloqueadas ({0})...</BlacklistSurgeries>
+    <BlacklistDiseases>Doenças bloqueadas ({0})...</BlacklistDiseases>
+    <BlacklistFactions>Facções bloqueadas ({0})...</BlacklistFactions>
+    <BlacklistSurgeriesTitle>Cirurgias bloqueadas</BlacklistSurgeriesTitle>
+    <BlacklistDiseasesTitle>Doenças bloqueadas</BlacklistDiseasesTitle>
+    <BlacklistFactionsTitle>Facções bloqueadas</BlacklistFactionsTitle>
+    <!-- settings -->
+    <HospitalMapSettings>Políticas do Hospital...</HospitalMapSettings>
+    <HospitalSettings>Políticas do Hospital</HospitalSettings>
+    <AcceptPatients>Aceitar pacientes</AcceptPatients>
+    <AcceptPatientsTooltip>Desmarque para pausar a chegada de novos pacientes.</AcceptPatientsTooltip>
+    <AcceptSurgery>Aceitar cirurgias</AcceptSurgery>
+    <AcceptSurgeryTooltip>Desmarque se não quiser receber pacientes pedindo cirurgias.</AcceptSurgeryTooltip>
+    <AcceptDanger>Aceitar pacientes durante perigo</AcceptDanger>
+    <AcceptDangerTooltip>Marque para ignorar a verificação de segurança do mapa na chegada de pacientes.</AcceptDangerTooltip>
+    <SilverMultiplier>Multiplicador global de prata</SilverMultiplier>
+    <SilverMultiplierTooltip>Multiplicador global aplicado à conta final inteira do paciente. (padrão: 100%, até 5000%)</SilverMultiplierTooltip>
+    <!-- economy -->
+    <EconomySettings>Economia &amp; Cobrança</EconomySettings>
+    <SurgerySilverMultiplier>Multiplicador de prata em cirurgias</SurgerySilverMultiplier>
+    <SurgerySilverMultiplierTooltip>Multiplicador extra aplicado especificamente às contas de cirurgia. (padrão: 100%, até 5000%)</SurgerySilverMultiplierTooltip>
+    <StandardCareSilverMultiplier>Multiplicador de prata em atendimento comum</StandardCareSilverMultiplier>
+    <StandardCareSilverMultiplierTooltip>Multiplicador extra aplicado ao atendimento comum (tratamento de ferimentos/doenças e alimentação). (padrão: 100%, até 5000%)</StandardCareSilverMultiplierTooltip>
+    <SupplyMarkupPercent>Margem sobre suprimentos</SupplyMarkupPercent>
+    <SupplyMarkupPercentTooltip>Inflaciona o preço cobrado por suprimentos básicos (remédios, refeições e materiais cirúrgicos) nesta porcentagem. (padrão: 0%, até 1000%)</SupplyMarkupPercentTooltip>
+    <BaseConsultationFee>Taxa fixa de consulta (prata)</BaseConsultationFee>
+    <BaseConsultationFeeTooltip>Taxa fixa adicionada à conta de todo paciente curado. (padrão: 0, até 10000)</BaseConsultationFeeTooltip>
+    <BedCostPerDay>Diária do leito (prata)</BedCostPerDay>
+    <BedCostPerDayTooltip>Taxa diária cobrada proporcionalmente ao tempo que o paciente passa internado. (padrão: 0, até 10000)</BedCostPerDayTooltip>
+    <PatientGiftChance>Chance de presente de agradecimento</PatientGiftChance>
+    <PatientGiftChanceTooltip>Chance de um paciente deixar um presente ao receber alta. Valores acima de 100% garantem múltiplos presentes (ex: 250% = 2 garantidos + 50% de chance de um 3º). (padrão: 0%, até 500%)</PatientGiftChanceTooltip>
+    <!-- chaos mode -->
+    <ChaosModeSettings>Modo Caos</ChaosModeSettings>
+    <ChaosModeEnabled>Ativar Modo Caos</ChaosModeEnabled>
+    <ChaosModeEnabledTooltip>Leva o hospital ao limite: preenche leitos agressivamente e libera fila de overbooking, com bônus, penalidades e exaustão médica configuráveis.</ChaosModeEnabledTooltip>
+    <ChaosOverbookingPercent>Capacidade de overbooking (% dos leitos)</ChaosOverbookingPercent>
+    <ChaosOverbookingPercentTooltip>Permite que pacientes extras cheguem e aguardem na fila além do total de leitos (ex: 100% dobra a capacidade, 1000% libera 10x extra). (padrão: 50%)</ChaosOverbookingPercentTooltip>
+    <ChaosPaymentBonus>Bônus de pagamento do Modo Caos</ChaosPaymentBonus>
+    <ChaosPaymentBonusTooltip>Porcentagem extra adicionada aos pagamentos em prata enquanto o Modo Caos estiver ativo. (padrão: 50%)</ChaosPaymentBonusTooltip>
+    <ChaosGoodwillGainBonus>Bônus de boa vontade do Modo Caos</ChaosGoodwillGainBonus>
+    <ChaosGoodwillGainBonusTooltip>Porcentagem extra adicionada à boa vontade ganha com pacientes satisfeitos no Modo Caos. (padrão: 50%)</ChaosGoodwillGainBonusTooltip>
+    <ChaosGoodwillLossPenalty>Penalidade de boa vontade do Modo Caos</ChaosGoodwillLossPenalty>
+    <ChaosGoodwillLossPenaltyTooltip>Penalidade extra aplicada à perda de boa vontade em mortes ou falhas cirúrgicas no Modo Caos. (padrão: 50%)</ChaosGoodwillLossPenaltyTooltip>
+    <ChaosDoctorFatiguePercent>Exaustão médica do Modo Caos</ChaosDoctorFatiguePercent>
+    <ChaosDoctorFatiguePercentTooltip>Dreno extra de descanso nos médicos após cada tratamento ou cirurgia no Modo Caos, limitando quantos pacientes um médico aguenta atender por dia. (padrão: 50%)</ChaosDoctorFatiguePercentTooltip>
+    <!-- patient arrivals -->
+    <PatientArrivalSettings>Chegada de Pacientes</PatientArrivalSettings>
+    <PatientArrivalFrequencyMultiplier>Frequência de chegada de pacientes</PatientArrivalFrequencyMultiplier>
+    <PatientArrivalFrequencyMultiplierTooltip>Multiplicador da frequência com que novos pacientes chegam ao hospital. Valores maiores trazem pacientes mais rápido. (padrão: 100%)</PatientArrivalFrequencyMultiplierTooltip>
+    <AveragePatientsPerArrival>Média de pacientes por chegada</AveragePatientsPerArrival>
+    <AveragePatientsPerArrivalTooltip>Número médio de pacientes que chegam por evento, limitado pelos leitos disponíveis. (padrão: 1.0)</AveragePatientsPerArrivalTooltip>
+    <ScaleFrequencyWithFreeBeds>Escalar frequência pelos leitos livres</ScaleFrequencyWithFreeBeds>
+    <ScaleFrequencyWithFreeBedsTooltip>Comportamento original: reduz a chance de chegada quando há menos de 20 leitos livres. Desmarque para usar a frequência cheia sempre que houver pelo menos 1 leito livre.</ScaleFrequencyWithFreeBedsTooltip>
+    <AllowHiddenNeutralFactions>Permitir facções neutras ocultas</AllowHiddenNeutralFactions>
+    <AllowHiddenNeutralFactionsTooltip>Permite que facções humanoides neutras/aliadas ocultas (como refugiados ou antigos) enviem pacientes, mesmo se todas as facções regulares forem hostis.</AllowHiddenNeutralFactionsTooltip>
+    <MassCasualtyIntervalDays>Intervalo de emergência em massa (dias)</MassCasualtyIntervalDays>
+    <MassCasualtyIntervalDaysTooltip>Quantos dias entre checagens de Eventos de Emergência em Massa (MCE) quando ativados nas Políticas do Hospital. (padrão: 7)</MassCasualtyIntervalDaysTooltip>
+    <EnableDebugLogging>Ativar logs de depuração</EnableDebugLogging>
+    <EnableDebugLoggingTooltip>Registra no console de debug do RimWorld as checagens de chegada, motivos de cancelamento e variações de reputação.</EnableDebugLoggingTooltip>
+    <MultiplePatientsArrivedLabel>{0} novos pacientes chegaram</MultiplePatientsArrivedLabel>
+    <MultiplePatientsArrivedText>{0} pacientes chegaram buscando atendimento médico:\n{1}</MultiplePatientsArrivedText>
+    <!-- difficulty -->
+    <DifficultySettings>Dificuldade</DifficultySettings>
+    <GoodwillGainMultiplier>Multiplicador de ganho de boa vontade</GoodwillGainMultiplier>
+    <GoodwillGainMultiplierTooltip>Escala a boa vontade ganha quando pacientes satisfeitos recebem alta. (padrão: 100%)</GoodwillGainMultiplierTooltip>
+    <DeathGoodwillPenalty>Perda de boa vontade por morte de paciente</DeathGoodwillPenalty>
+    <DeathGoodwillPenaltyTooltip>Boa vontade perdida com a facção quando um de seus pacientes morre. (padrão: 10)</DeathGoodwillPenaltyTooltip>
+    <SurgeryFailGoodwillPenalty>Perda de boa vontade por falha cirúrgica</SurgeryFailGoodwillPenalty>
+    <SurgeryFailGoodwillPenaltyTooltip>Boa vontade perdida com a facção quando uma cirurgia em seu paciente falha. (padrão: 1)</SurgeryFailGoodwillPenaltyTooltip>
+    <DiseaseSeverityMultiplier>Multiplicador de gravidade de doenças</DiseaseSeverityMultiplier>
+    <DiseaseSeverityMultiplierTooltip>Escala o quão graves chegam as doenças dos pacientes. Valores maiores são mais difíceis. (padrão: 100%)</DiseaseSeverityMultiplierTooltip>
+    <WoundSeverityMultiplier>Multiplicador de gravidade de ferimentos</WoundSeverityMultiplier>
+    <WoundSeverityMultiplierTooltip>Escala o quão gravemente feridos os pacientes chegam. Valores maiores são mais difíceis. (padrão: 100%)</WoundSeverityMultiplierTooltip>
+    <ResetToDefaults>Restaurar padrões</ResetToDefaults>
+    <BedsReserved>Leitos reservados para colonos</BedsReserved>
+    <BedsReservedTooltip>Garante que nem todas as camas fiquem ocupadas por pacientes.</BedsReservedTooltip>
+    <ShowMessageAtArrival>Mostrar mensagem em vez de carta</ShowMessageAtArrival>
+    <ShowMessageAtArrivalTooltip>Exibe uma mensagem discreta em vez de uma carta quando um novo paciente chega.</ShowMessageAtArrivalTooltip>
+    <PreventIncapacitatedArrivals>Impedir chegadas incapacitadas</PreventIncapacitatedArrivals>
+    <PreventIncapacitatedArrivalsTooltip>Os pacientes param de receber ferimentos pouco antes de desmaiar, chegando feridos mas andando. Desative para emergências mais difíceis com pacientes caídos que precisam de resgate.</PreventIncapacitatedArrivalsTooltip>
+    <MassCasualties>Ativar emergências em massa (MCE)</MassCasualties>
+    <MassCasualtiesTooltip>Eventos de emergência em massa podem sobrecarregar seu hospital esporadicamente com vários feridos.</MassCasualtiesTooltip>
+    <!-- button -->
+    <CommandBedSetAsHospitalLabel>Leito Hospitalar</CommandBedSetAsHospitalLabel>
+    <CommandBedSetAsHospitalDesc>Define se esta cama é usada por pacientes do hospital.</CommandBedSetAsHospitalDesc>
+    <CommandBedSetAsSurgeryLabel>Leito Cirúrgico</CommandBedSetAsSurgeryLabel>
+    <CommandBedSetAsSurgeryDesc>Define se esta cama é usada por pacientes de cirurgia.</CommandBedSetAsSurgeryDesc>
+
+    <MCE_Pandemic>Uma pandemia</MCE_Pandemic>
+    <MCE_Raid>Um grande ataque</MCE_Raid>
+    <MCE_Crash>Uma grande queda de aeronave</MCE_Crash>
+    <MCE_Fire>Um grande incêndio</MCE_Fire>
+
+    <!-- presets & overhaul modules -->
+    <HospitalPresetsTitle>Presets Rápidos</HospitalPresetsTitle>
+    <HospitalPresetsSimpleHeader>Presets Modo Simples (hospital clássico, módulos avançados desligados):</HospitalPresetsSimpleHeader>
+    <HospitalPresetsOverhaulHeader>Presets Overhaul (ativa módulos de Reputação &amp; Alinhamento):</HospitalPresetsOverhaulHeader>
+    <HospitalPresetApplied>Preset do Hospital aplicado: {0}</HospitalPresetApplied>
+    <Preset_VanillaClassic>Clássico Vanilla</Preset_VanillaClassic>
+    <Preset_VanillaClassicTooltip>Restaura o ritmo e economia padrão originais do Hospital com todos os módulos avançados desativados.</Preset_VanillaClassicTooltip>
+    <Preset_SteadyProfitable>Constante &amp; Lucrativo</Preset_SteadyProfitable>
+    <Preset_SteadyProfitableTooltip>Modo simples ajustado para ocupação constante entre 50% e 100% e lucros generosos (até ~2.000 de prata em tratamentos simples) sem perder a graça.</Preset_SteadyProfitableTooltip>
+    <Preset_RelaxedClinic>Clínica Tranquila</Preset_RelaxedClinic>
+    <Preset_RelaxedClinicTooltip>Chegadas suaves, pagamentos generosos, ferimentos mais leves e penalidades de boa vontade brandas.</Preset_RelaxedClinicTooltip>
+    <Preset_BusyER>Pronto-Socorro Cheio</Preset_BusyER>
+    <Preset_BusyERTooltip>Alto fluxo de pacientes e picos frequentes com margens mais apertadas, mantendo o modo simples.</Preset_BusyERTooltip>
+    <Preset_CozyHaven>Santuário Aconchegante</Preset_CozyHaven>
+    <Preset_CozyHavenTooltip>Ativa Reputação e Alinhamento com chegadas constantes amigáveis, presentes generosos e sem Modo Caos.</Preset_CozyHavenTooltip>
+    <Preset_WarHospital>Hospital de Guerra</Preset_WarHospital>
+    <Preset_WarHospitalTooltip>Ativa Reputação, Alinhamento e Modo Caos com fluxo intenso, feridos caídos e emergências em massa frequentes.</Preset_WarHospitalTooltip>
+    <Preset_UndergroundClinic>Clínica Clandestina</Preset_UndergroundClinic>
+    <Preset_UndergroundClinicTooltip>Ativa Reputação e Alinhamento focado em cirurgias altamente lucrativas, facções ocultas e margem alta em suprimentos.</Preset_UndergroundClinicTooltip>
+    <Preset_TotalChaos>Caos Total</Preset_TotalChaos>
+    <Preset_TotalChaosTooltip>Ativa Reputação, Alinhamento e Modo Caos extremo com overbooking pesado, ferimentos graves e exaustão médica.</Preset_TotalChaosTooltip>
+
+    <OverhaulModulesSettings>Módulos Avançados (Overhaul)</OverhaulModulesSettings>
+    <EnableReputationSystem>Ativar Reputação &amp; Prestígio do Hospital</EnableReputationSystem>
+    <EnableReputationSystemTooltip>Rastreia XP, Estrelas e Níveis de Prestígio do hospital, libera a aba Visão Geral na janela de Pacientes e concede bônus progressivos. Desative para jogar o hospital clássico simples.</EnableReputationSystemTooltip>
+    <EnableAlignmentSystem>Ativar Alinhamento do Hospital</EnableAlignmentSystem>
+    <EnableAlignmentSystemTooltip>Define se o hospital fica conhecido como Altruísta, Corporativo ou Clandestino conforme suas políticas e resultados, aplicando bônus e trocas distintos.</EnableAlignmentSystemTooltip>
+    <ReputationXpMultiplier>Multiplicador de XP de Reputação</ReputationXpMultiplier>
+    <ReputationXpMultiplierTooltip>Escala a velocidade com que o hospital ganha (ou perde) XP de Reputação. (padrão: 100%)</ReputationXpMultiplierTooltip>
+    <CharityMode>Atendimento Beneficente (Gratuito)</CharityMode>
+    <CharityModeTooltip>Zera a conta em prata de todos os pacientes curados em troca de bônus de boa vontade, XP extra de reputação, alinhamento Altruísta e maior chance de presentes de agradecimento.</CharityModeTooltip>
+
+    <!-- overview & reputation UI -->
+    <HospitalTabPatients>Pacientes</HospitalTabPatients>
+    <HospitalTabOverview>Visão Geral &amp; Reputação</HospitalTabOverview>
+    <HospitalCharityBadge>Modo Beneficente</HospitalCharityBadge>
+    <HospitalTier_MedicalPost>Posto de Saúde</HospitalTier_MedicalPost>
+    <HospitalTier_LocalClinic>Clínica Local</HospitalTier_LocalClinic>
+    <HospitalTier_RegionalHospital>Hospital Regional</HospitalTier_RegionalHospital>
+    <HospitalTier_TraumaCenter>Centro de Trauma</HospitalTier_TraumaCenter>
+    <HospitalTier_WorldMedicalSanctuary>Santuário Médico Mundial</HospitalTier_WorldMedicalSanctuary>
+
+    <HospitalAlignment_Balanced>Balanceado</HospitalAlignment_Balanced>
+    <HospitalAlignment_Altruistic>Altruísta</HospitalAlignment_Altruistic>
+    <HospitalAlignment_Corporate>Corporativo</HospitalAlignment_Corporate>
+    <HospitalAlignment_Clandestine>Clandestino</HospitalAlignment_Clandestine>
+    <HospitalAlignmentDesc_Balanced>Ainda sem filosofia dominante. Continue atendendo pacientes para moldar a reputação do hospital.</HospitalAlignmentDesc_Balanced>
+    <HospitalAlignmentDesc_Altruistic>Conhecido pela compaixão: +25% boa vontade, +15% XP de reputação e +20% chance de presentes.</HospitalAlignmentDesc_Altruistic>
+    <HospitalAlignmentDesc_Corporate>Conhecido pelo alto padrão pago: +20% em pagamentos de prata e +10% em cirurgias, mas -15% boa vontade.</HospitalAlignmentDesc_Corporate>
+    <HospitalAlignmentDesc_Clandestine>Conhecido por operações arriscadas sem perguntas: +35% em cirurgias e +25% chance de presentes, mas -30% boa vontade.</HospitalAlignmentDesc_Clandestine>
+
+    <HospitalTotalXpLabel>XP Total: {0}</HospitalTotalXpLabel>
+    <HospitalMaxPrestigeReached>Prestígio Máximo Alcançado!</HospitalMaxPrestigeReached>
+    <HospitalNextStarProgress>Próxima estrela: {0} / {1} XP</HospitalNextStarProgress>
+    <HospitalPrestigeBonuses>Bônus de Prestígio: +{0}% prata, +{1}% boa vontade, +{2}% chance de presentes.</HospitalPrestigeBonuses>
+    <HospitalEffectiveTotals>Totais Efetivos (Config + Prestígio + Alinhamento + Caos): Comum {0} | Cirurgia {1} | Boa vontade {2} | Presentes {3}</HospitalEffectiveTotals>
+    <HospitalAlignmentTitle>Alinhamento do Hospital</HospitalAlignmentTitle>
+    <HospitalAlignmentDisabledHint>O Alinhamento do Hospital está desativado nas Configurações do Mod. Ative para acompanhar as tendências Altruísta, Corporativa e Clandestina.</HospitalAlignmentDisabledHint>
+    <HospitalPerformanceTitle>Pilares de Desempenho</HospitalPerformanceTitle>
+    <HospitalStatSurvivalRate>Taxa de sobrevivência: {0}</HospitalStatSurvivalRate>
+    <HospitalStatAvgRating>Satisfação média: {0}</HospitalStatAvgRating>
+    <HospitalStatCuredDied>Curados / Mortes: {0} / {1}</HospitalStatCuredDied>
+    <HospitalStatAvgStay>Estadia média: {0} h</HospitalStatAvgStay>
+    <HospitalStatSurgeries>Cirurgias (ok / falha): {0} / {1}</HospitalStatSurgeries>
+    <HospitalStatAvgRoom>Nota média dos quartos: {0}</HospitalStatAvgRoom>
+    <HospitalStatCharityCount>Pacientes beneficentes: {0}</HospitalStatCharityCount>
+    <HospitalStatBedsOverview>Leitos hospitalares ocupados: {0} / {1}</HospitalStatBedsOverview>
+    <HospitalRecentLedgerTitle>Extrato Recente de Reputação</HospitalRecentLedgerTitle>
+    <HospitalRecentLedgerEmpty>Nenhum resultado registrado ainda. Atenda pacientes para construir sua reputação.</HospitalRecentLedgerEmpty>
+
+    <HospitalRepLogCharity>Atendimento beneficente concluído para {0}</HospitalRepLogCharity>
+    <HospitalRepLogSurgeryCured>Cirurgia concluída para {0}</HospitalRepLogSurgeryCured>
+    <HospitalRepLogPatientCured>{0} curado(a) e recebeu alta</HospitalRepLogPatientCured>
+    <HospitalRepLogPatientDied>{0} morreu sob cuidados do hospital</HospitalRepLogPatientDied>
+    <HospitalRepLogSurgeryFailed>Cirurgia falhou em {0}</HospitalRepLogSurgeryFailed>
+    <HospitalRepLogPatientDismissed>{0} dispensado(a) antecipadamente</HospitalRepLogPatientDismissed>
+    <HospitalRepLogPatientCaptured>{0} foi capturado(a) durante internação</HospitalRepLogPatientCaptured>
+
+    <HospitalTierPromotedLabel>Hospital Promovido: {0}</HospitalTierPromotedLabel>
+    <HospitalTierPromotedText>A fama do seu centro médico se espalhou pela região! Seu hospital alcançou o Nível de Prestígio {0}, aumentando pagamentos, ganho de boa vontade e chances de presentes.</HospitalTierPromotedText>
+    <HospitalStarGained>O hospital ganhou uma estrela! ({0}/{1} em {2})</HospitalStarGained>
+</LanguageData>
