@@ -2,7 +2,9 @@
 
 A RimWorld mod fork of [Hospital](https://github.com/tomvd/Hospital) by **Adamas** (Steam Workshop ID `2992224079`), licensed under **GNU GPL v3**.
 
-Run a full hospital in RimWorld — now with deep customization over patient arrivals, hospital economics, thank-you gifts, and an optional high-pressure **Chaos Mode**.
+## Why this fork?
+
+I love playing RimWorld colonies that act as the world's hospital — where instead of focusing on wars or raids, the story revolves around running and managing a busy medical center. That's why this fork adds so many customization options: so you can tune the experience to be as relaxed or as chaotic and brutal as you want. At the end of the day, what matters most is having fun!
 
 ---
 
