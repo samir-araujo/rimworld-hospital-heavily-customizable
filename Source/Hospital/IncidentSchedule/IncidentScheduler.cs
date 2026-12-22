@@ -11,51 +11,76 @@ namespace Hospital;
 public class IncidentScheduler : MapComponent
 {
     private bool MCEtriggered;
-    
+    private HospitalMapComponent cachedHospital;
+    private static IncidentDef patientArrivesDef;
+    private static IncidentDef massCasualtyEventDef;
+
     public IncidentScheduler(Map map) : base(map)
     {
     }
-    
+
     public override void ExposeData()
     {
         base.ExposeData();
         Scribe_Values.Look(ref MCEtriggered, "MCEtriggered");
     }
-    
+
     public override void MapComponentTick()
     {
         base.MapComponentTick();
-        if (GenTicks.TicksGame % 42 == 0) // every ingame minute
+        if (GenTicks.TicksGame % 42 != 0) // every ingame minute
         {
-            int freebeds = map.GetComponent<HospitalMapComponent>().FreeMedicalBeds();
-            // every ingame minute there is a chance of patients arriving minute
-            float baseChance = 0.004f; // 1% every minute, gives about a patient per 100 minutes  
-            if (GenDate.DaysPassed % 2 == 0)
-                baseChance = 0.008f; // 2% every minute, gives about a patient per 50 minutes  
+            return;
+        }
 
-            baseChance *= Mathf.InverseLerp(0, 20, freebeds); // the more free beds, the higher the chance of patients
-            
-            if (Rand.Chance(baseChance))
+        cachedHospital ??= map.GetComponent<HospitalMapComponent>();
+        if (cachedHospital == null)
+        {
+            return;
+        }
+
+        int daysPassed = GenDate.DaysPassed;
+        int mceInterval = Math.Max(1, HospitalMod.Settings.MassCasualtyIntervalDays);
+        bool isMceDay = daysPassed % mceInterval == 0 && daysPassed > 0;
+        if (!isMceDay)
+        {
+            MCEtriggered = false;
+        }
+
+        // Skip bed scans and RNG rolls completely when the hospital is closed
+        if (!cachedHospital.IsOpen())
+        {
+            return;
+        }
+
+        int freebeds = cachedHospital.FreeMedicalBeds();
+        if (freebeds > 0)
+        {
+            // every ingame minute there is a chance of patients arriving
+            float baseChance = (daysPassed % 2 == 0) ? 0.008f : 0.004f;
+            if (HospitalMod.Settings.ScaleFrequencyWithFreeBeds)
             {
-                IncidentParms parms = new IncidentParms();
-                parms.target = map;
-                DefDatabase<IncidentDef>.GetNamed("PatientArrives").Worker.TryExecuteWorker(parms);
+                baseChance *= Mathf.InverseLerp(0f, 20f, freebeds); // the more free beds, the higher the chance of patients
             }
+            baseChance *= HospitalMod.Settings.PatientArrivalFrequencyMultiplier;
 
-            if (GenDate.DaysPassed % 7 == 0 && GenDate.DaysPassed > 0)
+            if (Rand.Chance(Mathf.Clamp01(baseChance)))
             {
-                if (!MCEtriggered)
+                patientArrivesDef ??= DefDatabase<IncidentDef>.GetNamed("PatientArrives");
+                IncidentParms parms = new IncidentParms { target = map };
+                bool executed = patientArrivesDef.Worker.TryExecuteWorker(parms);
+                if (HospitalMod.Settings.EnableDebugLogging)
                 {
-                    IncidentParms parms = new IncidentParms();
-                    parms.target = map;
-                    MCEtriggered = DefDatabase<IncidentDef>.GetNamed("MassCasualtyEvent").Worker
-                        .TryExecuteWorker(parms);
+                    Log.Message($"[Hospital] Arrival roll succeeded (chance={baseChance:P2}, freeBeds={freebeds}, freq={HospitalMod.Settings.PatientArrivalFrequencyMultiplier:P0}, avg={HospitalMod.Settings.AveragePatientsPerArrival:0.0}) -> executed={executed}");
                 }
             }
-            else
-            {
-                MCEtriggered = false;
-            }
-        }        
+        }
+
+        if (isMceDay && !MCEtriggered && cachedHospital.MassCasualties)
+        {
+            massCasualtyEventDef ??= DefDatabase<IncidentDef>.GetNamed("MassCasualtyEvent");
+            IncidentParms parms = new IncidentParms { target = map };
+            MCEtriggered = massCasualtyEventDef.Worker.TryExecuteWorker(parms);
+        }
     }
 }

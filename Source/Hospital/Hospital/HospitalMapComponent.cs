@@ -299,19 +299,33 @@ namespace Hospital
 
         public int FreeMedicalBeds()
         {
-            return BedCount() - Patients.Count(pair => !pair.Value.Dismissed);            
+            int activePatients = 0;
+            foreach (var pair in Patients)
+            {
+                if (!pair.Value.Dismissed)
+                {
+                    activePatients++;
+                }
+            }
+            return BedCount() - activePatients;
         }
 
         public int BedCount()
         {
-            return map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Count(bed => bed.Medical
-                && !bed.ForPrisoners
-                && bed.def.building.bed_humanlike
-                && !bed.IsBurning()
-                && bed.Spawned
-                && bed.TryGetComp<CompHospitalBed>() != null
-                && bed.TryGetComp<CompHospitalBed>().Hospital
-                && bed.Map == map);
+            int count = 0;
+            foreach (Building_Bed bed in map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                if (!bed.Medical || bed.ForPrisoners || !bed.def.building.bed_humanlike || bed.IsBurning() || !bed.Spawned || bed.Map != map)
+                {
+                    continue;
+                }
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp != null && comp.Hospital)
+                {
+                    count++;
+                }
+            }
+            return count;
         }
 
         public IEnumerable<Pawn> ActivePatientsList()

@@ -15,7 +15,7 @@ namespace Hospital
 		{
 			Settings = GetSettings<Settings>();
 
-			harmonyInstance = new Harmony("Adamas.Hospital");
+			harmonyInstance = new Harmony("SamirAraujo.HospitalHeavilyCustomizable");
             harmonyInstance.PatchAll();
         }
         /// <summary>
@@ -34,7 +34,7 @@ namespace Hospital
         /// <returns>The (translated) mod name.</returns>
         public override string SettingsCategory()
         {
-	        return "Hospital";
+	        return "Hospital (Heavily Customizable)";
         }
 	}
 }

@@ -38,6 +38,20 @@
     <AcceptDangerTooltip>check this if you want to override the check if the map if safe for patients to arrive</AcceptDangerTooltip>
     <SilverMultiplier>Silver multiplier</SilverMultiplier>
     <SilverMultiplierTooltip>Changes the patients bill by this percentage. (recommended: 100%)</SilverMultiplierTooltip>
+    <!-- patient arrivals -->
+    <PatientArrivalSettings>Patient Arrivals</PatientArrivalSettings>
+    <PatientArrivalFrequencyMultiplier>Patient arrival frequency</PatientArrivalFrequencyMultiplier>
+    <PatientArrivalFrequencyMultiplierTooltip>Multiplier for how frequently patients arrive at your hospital. Higher values mean more frequent arrivals. (default: 100%)</PatientArrivalFrequencyMultiplierTooltip>
+    <AveragePatientsPerArrival>Average patients per arrival</AveragePatientsPerArrival>
+    <AveragePatientsPerArrivalTooltip>Average number of patients that arrive per event, capped by available hospital beds. (default: 1.0)</AveragePatientsPerArrivalTooltip>
+    <ScaleFrequencyWithFreeBeds>Scale arrival frequency with free beds</ScaleFrequencyWithFreeBeds>
+    <ScaleFrequencyWithFreeBedsTooltip>Original behavior: scales arrival chance down when you have fewer than 20 free hospital beds. Uncheck to use the full arrival frequency as long as at least 1 hospital bed is free.</ScaleFrequencyWithFreeBedsTooltip>
+    <MassCasualtyIntervalDays>Mass casualty event interval (days)</MassCasualtyIntervalDays>
+    <MassCasualtyIntervalDaysTooltip>How many days between Mass Casualty Event checks when MCE is enabled in Hospital Policies. (default: 7)</MassCasualtyIntervalDaysTooltip>
+    <EnableDebugLogging>Enable debug logging</EnableDebugLogging>
+    <EnableDebugLoggingTooltip>Logs patient arrival checks and skip reasons to the RimWorld debug log.</EnableDebugLoggingTooltip>
+    <MultiplePatientsArrivedLabel>{0} new patients arrived</MultiplePatientsArrivedLabel>
+    <MultiplePatientsArrivedText>{0} patients have arrived seeking medical care:\n{1}</MultiplePatientsArrivedText>
     <!-- difficulty -->
     <DifficultySettings>Difficulty</DifficultySettings>
     <GoodwillGainMultiplier>Goodwill gain multiplier</GoodwillGainMultiplier>

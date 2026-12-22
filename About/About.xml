@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-	<name>Hospital</name>
-	<author>Adamas</author>
-	<packageId>Adamas.Hospital</packageId>
-	<url>https://steamcommunity.com/sharedfiles/filedetails/?id=2992224079</url>
+	<name>Hospital (Heavily Customizable)</name>
+	<author>Samir Araujo (fork), Adamas (original)</author>
+	<packageId>SamirAraujo.HospitalHeavilyCustomizable</packageId>
+	<url>https://github.com/samir-araujo/rimworld-hospital-heavily-customizable</url>
 	<supportedVersions>
-		<li>1.4</li>
-		<li>1.5</li>
 		<li>1.6</li>
 		<li>1.7</li>
 	</supportedVersions>
 	<description>
-		Run a hospital: if you have this mod enabled (and settings allow you to receive patients) and you have plenty of medical beds
-		patients will knock on your door asking for help with their disease, wounds or a surgery.
+		A heavily customizable fork of Adamas's Hospital mod (GPL v3).
+		Run a hospital and receive patients needing treatment for diseases, wounds, or surgeries — now with configurable patient arrival frequency, average patients per arrival, optional free-bed scaling, configurable Mass Casualty Event interval, and performance optimizations.
+
+		Original mod by Adamas: https://steamcommunity.com/sharedfiles/filedetails/?id=2992224079
+		Source code: https://github.com/samir-araujo/rimworld-hospital-heavily-customizable
 	</description>
 	<modIconPath IgnoreIfNoMatchingField="True">HospitalModIcon</modIconPath>
 	<modDependencies>
@@ -23,4 +24,7 @@
 		<downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
 	</li>
 	</modDependencies>
+	<incompatibleWith>
+		<li>Adamas.Hospital</li>
+	</incompatibleWith>
 </ModMetaData>

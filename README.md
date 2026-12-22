@@ -1,9 +1,23 @@
-# Hospital
-A rimworld mod that triggers events to receive patients you have to care for
+# Hospital (Heavily Customizable)
 
-Compatibility:
-EPOE: mostly compatible
-Diseases Overhauled: mostly compatible
-Rah's Bionics and Surgery Expansion: mostly compatible
-Hospitality: compatible (visitors should not rescue patients out of your hospital)
-Multiplayer: mostly compatible
+A RimWorld mod fork of [Hospital](https://github.com/tomvd/Hospital) by **Adamas** (Steam Workshop ID `2992224079`), licensed under **GNU GPL v3**.
+
+## What's new in this fork
+
+### Patient Arrival Settings (`Options → Mod Settings → Hospital (Heavily Customizable)`)
+- **Patient arrival frequency (`10%` – `2000%`, default `100%`)**: Multiplier for how often patients arrive at your hospital.
+- **Average patients per arrival (`1.0` – `10.0`, default `1.0`)**: Average number of patients arriving per event (Gaussian distribution around the average, automatically capped by available free hospital beds). Multiple arriving patients receive individual Lords so they leave independently when healed, and a single grouped arrival letter/message.
+- **Scale arrival frequency with free beds (default `ON`)**: Toggle the original `freeBeds / 20` scaling. Uncheck to apply the full arrival frequency whenever at least 1 hospital bed is free.
+- **Mass casualty event interval (`1` – `30` days, default `7`)**: Configure how often Mass Casualty Events are checked when enabled in Hospital Policies.
+- **Enable debug logging (default `OFF`)**: Logs arrival rolls and skip reasons to RimWorld's debug console.
+
+### Optimizations & Fixes
+- Cached `HospitalMapComponent` and `IncidentDef` lookups in `IncidentScheduler`, skipping bed scans completely when the hospital is closed.
+- Allocation-free `BedCount()` and `FreeMedicalBeds()` loops calling `TryGetComp<CompHospitalBed>()` once per bed instead of twice.
+- Single-pass bed finder in `Patients_BedFinder_Patch` with early exit on preferred surgery/non-surgery bed match.
+- `AcceptDanger` now also bypasses the hostile-faction-on-map blocker in `IncidentWorker_PatientArrives`.
+- Added retry cap (`maxAttempts = 20`) during patient generation to prevent potential infinite loops with non-bleeding factions.
+
+## Credits & License
+- Original mod created by **Adamas**: [tomvd/Hospital](https://github.com/tomvd/Hospital) / [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2992224079).
+- Distributed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).

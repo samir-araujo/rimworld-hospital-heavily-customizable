@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Hospital.Utilities;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI.Group;
 #if RW15
@@ -34,55 +37,147 @@ namespace Hospital
             }
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
             List<Faction> potentialPatientFactions = Find.FactionManager.AllFactions.Where(f => !f.IsPlayer && !f.defeated && !f.def.hidden && f.AllyOrNeutralTo(Faction.OfPlayer) && f.def.humanlikeFaction && !f.def.defName.ToUpper().Contains("VREA") && hospital.IsFactionAllowed(f.def)).ToList();
-            
-            var activePawns = map.mapPawns.AllPawnsSpawned.Where(p => !p.Dead && !p.IsPrisoner && !p.Downed && !PatientUtility.IsFogged(p) && !p.InContainerEnclosed).ToArray();
-            var manhunters = activePawns.Where(p => p.InAggroMentalState);
-            if (manhunters.Any() && !map.GetComponent<HospitalMapComponent>().AcceptDanger) return false; // not a good idea to visit now :)
-            
-            // remove all factions that could get hostile with a pawn on the map - or if the player is currently has hostile pawns visiting
-            potentialPatientFactions.RemoveAll(faction => 
-                activePawns.Where(p => p.Faction != null).Select(p => p.Faction).Any(f => f.HostileTo(Faction.OfPlayer) || f.HostileTo(faction)));
-            
             if (potentialPatientFactions.Count == 0) return false;
 
-            bool goodPawnFound = false;
-            Pawn pawn = null;
-            do
+            HashSet<Faction> activeFactions = new HashSet<Faction>();
+            foreach (Pawn p in map.mapPawns.AllPawnsSpawned)
             {
-                goodPawnFound = true;
-                parms.faction = potentialPatientFactions.RandomElement();
-                pawn = IncidentHelper.GeneratePawn(parms.faction);
-                if (pawn.kindDef.defName.Contains("VREA") || !pawn.health.CanBleed)
+                if (p.Dead || p.IsPrisoner || p.Downed || p.InContainerEnclosed || PatientUtility.IsFogged(p))
                 {
-                    goodPawnFound = false; // if for some reason we got an android or any other weird creature
+                    continue;
                 }
-            } while (!goodPawnFound);
+                if (p.InAggroMentalState && !hospital.AcceptDanger)
+                {
+                    return false; // not a good idea to visit now :)
+                }
+                if (p.Faction != null)
+                {
+                    activeFactions.Add(p.Faction);
+                }
+            }
 
-            PatientData patient = SpawnPatient(map, pawn);
-            var list = new List<Pawn> { pawn };
-            LordMaker.MakeNewLord(parms.faction, CreateLordJob(parms, list), map, list);
-            //pawn.mindState.duty = new PawnDuty(DefDatabase<DutyDef>.GetNamed("Patient"), pawn.Position, 1000);
-            var diagnosis = patient.Diagnosis;
-            TaggedString text = def.letterText.Formatted(pawn.Named("PAWN"), diagnosis).AdjustedFor(pawn);
-            //text += " " + patient.baseCost.ToStringMoney();
-            TaggedString title = def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn);
-            if (HospitalMod.Settings.ShowMessageAtArrival)
+            // remove all factions that could get hostile with a pawn on the map - or if the player currently has hostile pawns visiting
+            // (skipped when AcceptDanger is enabled, since the player explicitly opted in to arrivals during danger)
+            if (!hospital.AcceptDanger)
             {
-                Messages.Message(title + ": " + text, MessageTypeDefOf.PositiveEvent);                
+                potentialPatientFactions.RemoveAll(faction =>
+                    activeFactions.Any(f => f.HostileTo(Faction.OfPlayer) || f.HostileTo(faction)));
+            }
+
+            if (potentialPatientFactions.Count == 0)
+            {
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message("[Hospital] PatientArrives aborted: no eligible non-hostile factions (hostile pawn on map or all factions blacklisted).");
+                }
+                return false;
+            }
+
+            int freeBeds = hospital.FreeMedicalBeds();
+            if (freeBeds <= 0) return false;
+
+            int patientsToSpawn = CalculatePatientCount(freeBeds);
+            List<Pawn> spawnedPawns = new List<Pawn>(patientsToSpawn);
+            List<PatientData> spawnedData = new List<PatientData>(patientsToSpawn);
+
+            for (int i = 0; i < patientsToSpawn; i++)
+            {
+                Pawn pawn = TryGenerateValidPatient(potentialPatientFactions, out Faction chosenFaction);
+                if (pawn == null)
+                {
+                    continue;
+                }
+
+                parms.faction = chosenFaction;
+                PatientData patient = SpawnPatient(map, pawn, hospital);
+                var lordPawns = new List<Pawn> { pawn };
+                LordMaker.MakeNewLord(chosenFaction, CreateLordJob(parms, lordPawns), map, lordPawns);
+                spawnedPawns.Add(pawn);
+                spawnedData.Add(patient);
+            }
+
+            if (spawnedPawns.Count == 0)
+            {
+                return false;
+            }
+
+            if (spawnedPawns.Count == 1)
+            {
+                Pawn pawn = spawnedPawns[0];
+                string diagnosis = spawnedData[0].Diagnosis;
+                TaggedString text = def.letterText.Formatted(pawn.Named("PAWN"), diagnosis).AdjustedFor(pawn);
+                TaggedString title = def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn);
+                if (HospitalMod.Settings.ShowMessageAtArrival)
+                {
+                    Messages.Message(title + ": " + text, pawn, MessageTypeDefOf.PositiveEvent);
+                }
+                else
+                {
+                    SendStandardLetter(title, text, LetterDefOf.PositiveEvent, parms, pawn);
+                }
             }
             else
             {
-                SendStandardLetter(title, text, LetterDefOf.PositiveEvent, parms, pawn);
+                StringBuilder details = new StringBuilder();
+                for (int i = 0; i < spawnedPawns.Count; i++)
+                {
+                    if (i > 0) details.AppendLine();
+                    details.Append("- ").Append(spawnedPawns[i].NameFullColored).Append(": ").Append(spawnedData[i].Diagnosis);
+                }
+                TaggedString title = "MultiplePatientsArrivedLabel".Translate(spawnedPawns.Count);
+                TaggedString text = "MultiplePatientsArrivedText".Translate(spawnedPawns.Count, details.ToString());
+                if (HospitalMod.Settings.ShowMessageAtArrival)
+                {
+                    Messages.Message(title, new LookTargets(spawnedPawns), MessageTypeDefOf.PositiveEvent);
+                }
+                else
+                {
+                    SendStandardLetter(title, text, LetterDefOf.PositiveEvent, parms, spawnedPawns);
+                }
             }
 
             return true;
         }
 
+        private static int CalculatePatientCount(int freeBeds)
+        {
+            float avg = HospitalMod.Settings.AveragePatientsPerArrival;
+            if (avg <= 1f || freeBeds <= 1)
+            {
+                return 1;
+            }
+
+            int maxAllowed = Math.Min(freeBeds, Mathf.CeilToInt(avg * 2f));
+            int sampled = Mathf.RoundToInt(Rand.Gaussian(avg, avg * 0.35f));
+            return Mathf.Clamp(sampled, 1, maxAllowed);
+        }
+
+        private static Pawn TryGenerateValidPatient(List<Faction> factions, out Faction chosenFaction)
+        {
+            const int maxAttempts = 20;
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
+            {
+                chosenFaction = factions.RandomElement();
+                Pawn pawn = IncidentHelper.GeneratePawn(chosenFaction);
+                if (!pawn.kindDef.defName.Contains("VREA") && pawn.health.CanBleed)
+                {
+                    return pawn;
+                }
+                // if for some reason we got an android or any other weird creature, retry
+            }
+            chosenFaction = null;
+            return null;
+        }
+
         protected virtual PatientData SpawnPatient(Map map, Pawn pawn)
         {
+            return SpawnPatient(map, pawn, map.GetComponent<HospitalMapComponent>());
+        }
+
+        protected virtual PatientData SpawnPatient(Map map, Pawn pawn, HospitalMapComponent hospital)
+        {
             IncidentHelper.SetUpNewPatient(pawn);
-            HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
-            PatientType type = (PatientType)Rand.Range(1, hospital.AcceptSurgery?4:3);
+            PatientType type = (PatientType)Rand.Range(1, hospital.AcceptSurgery ? 4 : 3);
             //type = PatientType.Surgery; // debug
             //Log.Message(pawn.Label + " -> " +type.ToString());
             PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, type);

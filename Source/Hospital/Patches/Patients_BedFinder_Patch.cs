@@ -19,37 +19,44 @@ public class Patients_BedFinder_Patch
         [HarmonyPostfix]
         public static void Postfix(ref Building_Bed __result, Pawn sleeper, Pawn traveler)
         {
-            if (sleeper.IsPatient(out _) && !sleeper.InBed())
+            if (sleeper == null || sleeper.Map == null || !sleeper.IsPatient(out _) || sleeper.InBed())
             {
-                //Find any hospital bed
-                __result = sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Where(
-                        bed => bed.Medical
-                                && bed.GetComp<CompHospitalBed>() != null
-                                && bed.GetComp<CompHospitalBed>().Hospital
-                                && RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
-                    .FirstOrFallback(__result);
-                // Try to find hospital bed for a patient that does not require surgery
-                if (sleeper.health.surgeryBills.Count <= 0) {
-                    
-                    __result = sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Where(
-                        bed => bed.Medical
-                                && bed.GetComp<CompHospitalBed>() != null
-                                && bed.GetComp<CompHospitalBed>().Hospital
-                                && !bed.GetComp<CompHospitalBed>().Surgery 
-                                && RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
-                    .FirstOrFallback(__result);
-                }
-                // Try to find hospital bed for a patient that does surgery
-                if (sleeper.health.surgeryBills.Count > 0) {
+                return;
+            }
 
-                    __result = sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Where(
-                        bed => bed.Medical
-                                && bed.GetComp<CompHospitalBed>() != null
-                                && bed.GetComp<CompHospitalBed>().Hospital
-                                && bed.GetComp<CompHospitalBed>().Surgery 
-                                && RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
-                    .FirstOrFallback(__result);
+            bool wantsSurgery = sleeper.health.surgeryBills.Count > 0;
+            Building_Bed fallbackBed = null;
+
+            foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                if (!bed.Medical)
+                {
+                    continue;
                 }
+
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp == null || !comp.Hospital)
+                {
+                    continue;
+                }
+
+                if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
+                {
+                    continue;
+                }
+
+                if (comp.Surgery == wantsSurgery)
+                {
+                    __result = bed;
+                    return;
+                }
+
+                fallbackBed ??= bed;
+            }
+
+            if (fallbackBed != null)
+            {
+                __result = fallbackBed;
             }
         }
     }
