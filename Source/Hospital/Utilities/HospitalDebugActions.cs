@@ -9,6 +9,216 @@ namespace Hospital.Utilities
     {
         private const string Category = "Hospital";
 
+        [DebugAction(Category, "Build test hospital complex", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void BuildTestHospitalComplex()
+        {
+            Map map = Find.CurrentMap;
+            if (map == null) return;
+            IntVec3 origin = UI.MouseCell();
+
+            // Layout footprint: 22 wide x 15 tall, anchored from origin (bottom-left)
+            const int width = 22;
+            const int height = 15;
+            if (!origin.InBounds(map) || !(origin + new IntVec3(width, 0, height)).InBounds(map))
+            {
+                Messages.Message("[Hospital Debug] Click further away from the map edge (needs 22x15 space).", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            ThingDef wallDef = ThingDefOf.Wall;
+            ThingDef doorDef = ThingDefOf.Door;
+            ThingDef bedDef = DefDatabase<ThingDef>.GetNamedSilentFail("HospitalBed") ?? ThingDefOf.Bed;
+            ThingDef stoolDef = DefDatabase<ThingDef>.GetNamedSilentFail("Stool");
+            ThingDef lightDef = DefDatabase<ThingDef>.GetNamedSilentFail("StandingLamp");
+            ThingDef vitalsDef = DefDatabase<ThingDef>.GetNamedSilentFail("VitalsMonitor");
+            ThingDef sculptureDef = DefDatabase<ThingDef>.GetNamedSilentFail("SculptureLarge");
+            ThingDef landingDef = DefDatabase<ThingDef>.GetNamedSilentFail("PatientLandingSpot");
+            ThingDef waitingDef = DefDatabase<ThingDef>.GetNamedSilentFail("HospitalWaitingSpot");
+            TerrainDef woodFloor = DefDatabase<TerrainDef>.GetNamedSilentFail("WoodPlankFloor") ?? TerrainDefOf.Concrete;
+            TerrainDef sterileFloor = DefDatabase<TerrainDef>.GetNamedSilentFail("SterileTile") ?? woodFloor;
+            ThingDef stoneStuff = ThingDefOf.BlocksGranite ?? ThingDefOf.WoodLog;
+
+            // Clear area
+            for (int x = 0; x <= width; x++)
+            {
+                for (int z = 0; z <= height; z++)
+                {
+                    IntVec3 c = origin + new IntVec3(x, 0, z);
+                    List<Thing> things = new List<Thing>(c.GetThingList(map));
+                    for (int i = 0; i < things.Count; i++)
+                    {
+                        if (!(things[i] is Pawn) && things[i].def.destroyable)
+                        {
+                            things[i].Destroy();
+                        }
+                    }
+                }
+            }
+
+            // 1. Standard Ward (x: 0..6, z: 7..14)
+            BuildRoom(map, origin, 0, 7, 6, 14, wallDef, stoneStuff, woodFloor, new IntVec3(3, 0, 7), doorDef);
+            PlaceHospitalBed(map, origin + new IntVec3(1, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceHospitalBed(map, origin + new IntVec3(3, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceHospitalBed(map, origin + new IntVec3(5, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceHospitalBed(map, origin + new IntVec3(1, 0, 9), bedDef, Rot4.North, false, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceSimpleThing(map, origin + new IntVec3(5, 0, 8), lightDef);
+
+            // 2. Surgery Room (x: 6..12, z: 7..14) - sterile
+            BuildRoom(map, origin, 6, 7, 12, 14, wallDef, stoneStuff, sterileFloor, new IntVec3(9, 0, 7), doorDef);
+            PlaceHospitalBed(map, origin + new IntVec3(7, 0, 12), bedDef, Rot4.South, true, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceHospitalBed(map, origin + new IntVec3(9, 0, 12), bedDef, Rot4.South, true, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceHospitalBed(map, origin + new IntVec3(11, 0, 12), bedDef, Rot4.South, true, HospitalBedClass.StandardWard, HospitalWardType.General);
+            PlaceSimpleThing(map, origin + new IntVec3(8, 0, 13), vitalsDef);
+            PlaceSimpleThing(map, origin + new IntVec3(10, 0, 13), vitalsDef);
+            PlaceSimpleThing(map, origin + new IntVec3(7, 0, 8), lightDef);
+
+            // 3. ICU / Quarantine (x: 12..17, z: 7..14) - sterile
+            BuildRoom(map, origin, 12, 7, 17, 14, wallDef, stoneStuff, sterileFloor, new IntVec3(14, 0, 7), doorDef);
+            PlaceHospitalBed(map, origin + new IntVec3(13, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.IcuQuarantine);
+            PlaceHospitalBed(map, origin + new IntVec3(15, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.IcuQuarantine);
+            PlaceSimpleThing(map, origin + new IntVec3(16, 0, 8), lightDef);
+
+            // 4. Psychiatric / Rehab (x: 17..22, z: 7..14)
+            BuildRoom(map, origin, 17, 7, 22, 14, wallDef, stoneStuff, woodFloor, new IntVec3(19, 0, 7), doorDef);
+            PlaceHospitalBed(map, origin + new IntVec3(18, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.PsychiatricRehab);
+            PlaceHospitalBed(map, origin + new IntVec3(20, 0, 12), bedDef, Rot4.South, false, HospitalBedClass.StandardWard, HospitalWardType.PsychiatricRehab);
+            PlaceSimpleThing(map, origin + new IntVec3(21, 0, 8), lightDef);
+
+            // 5. VIP Suite #1 (x: 0..5, z: 0..5)
+            BuildRoom(map, origin, 0, 0, 5, 5, wallDef, stoneStuff, woodFloor, new IntVec3(2, 0, 5), doorDef);
+            PlaceHospitalBed(map, origin + new IntVec3(2, 0, 2), bedDef, Rot4.North, false, HospitalBedClass.VipSuite, HospitalWardType.General);
+            PlaceStuffedArt(map, origin + new IntVec3(4, 0, 1), sculptureDef, ThingDefOf.Gold);
+            PlaceSimpleThing(map, origin + new IntVec3(1, 0, 4), lightDef);
+
+            // 6. VIP Suite #2 (x: 5..10, z: 0..5)
+            BuildRoom(map, origin, 5, 0, 10, 5, wallDef, stoneStuff, woodFloor, new IntVec3(7, 0, 5), doorDef);
+            PlaceHospitalBed(map, origin + new IntVec3(7, 0, 2), bedDef, Rot4.North, false, HospitalBedClass.VipSuite, HospitalWardType.General);
+            PlaceStuffedArt(map, origin + new IntVec3(9, 0, 1), sculptureDef, ThingDefOf.Gold);
+            PlaceSimpleThing(map, origin + new IntVec3(6, 0, 4), lightDef);
+
+            // 7. Waiting Room (x: 11..19, z: 0..5)
+            BuildRoom(map, origin, 11, 0, 19, 5, wallDef, stoneStuff, woodFloor, new IntVec3(15, 0, 5), doorDef);
+            PlaceSimpleThing(map, origin + new IntVec3(15, 0, 3), waitingDef);
+            for (int sx = 12; sx <= 18; sx += 2)
+            {
+                PlaceStuffedThing(map, origin + new IntVec3(sx, 0, 1), stoolDef, ThingDefOf.WoodLog);
+                PlaceStuffedThing(map, origin + new IntVec3(sx, 0, 2), stoolDef, ThingDefOf.WoodLog);
+            }
+            PlaceSimpleThing(map, origin + new IntVec3(18, 0, 4), lightDef);
+
+            // Outdoor Landing Spot + test supplies in courtyard (z = 6)
+            PlaceSimpleThing(map, origin + new IntVec3(10, 0, 6), landingDef);
+            SpawnSupplyStack(map, origin + new IntVec3(20, 0, 2), ThingDefOf.MedicineIndustrial, 50);
+            SpawnSupplyStack(map, origin + new IntVec3(21, 0, 2), ThingDefOf.MedicineHerbal, 50);
+            SpawnSupplyStack(map, origin + new IntVec3(20, 0, 3), ThingDefOf.MedicineUltratech, 20);
+            SpawnSupplyStack(map, origin + new IntVec3(21, 0, 3), DefDatabase<ThingDef>.GetNamedSilentFail("MealLavish"), 30);
+            SpawnSupplyStack(map, origin + new IntVec3(20, 0, 4), DefDatabase<ThingDef>.GetNamedSilentFail("MealSimple"), 30);
+
+            // Open hospital 24h for immediate testing
+            HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
+            if (hospital != null)
+            {
+                hospital.openForBusiness = true;
+                hospital.AcceptSurgery = true;
+                hospital.MassCasualties = true;
+                for (int h = 0; h < hospital.openingHours.Count; h++)
+                {
+                    hospital.openingHours[h] = true;
+                }
+            }
+
+            Messages.Message("[Hospital Debug] Built full test hospital complex (Ward, Surgery, ICU, Rehab, 2x VIP Suites, Waiting Room, Landing Spot & supplies) and opened 24h!",
+                new LookTargets(origin + new IntVec3(10, 0, 7), map), MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        private static void BuildRoom(Map map, IntVec3 origin, int x0, int z0, int x1, int z1,
+            ThingDef wallDef, ThingDef wallStuff, TerrainDef floor, IntVec3 doorOffset, ThingDef doorDef)
+        {
+            IntVec3 doorCell = origin + doorOffset;
+            for (int x = x0; x <= x1; x++)
+            {
+                for (int z = z0; z <= z1; z++)
+                {
+                    IntVec3 c = origin + new IntVec3(x, 0, z);
+                    map.terrainGrid.SetTerrain(c, floor);
+                    map.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed);
+
+                    bool isBorder = (x == x0 || x == x1 || z == z0 || z == z1);
+                    if (!isBorder) continue;
+
+                    if (c == doorCell)
+                    {
+                        Thing existing = c.GetEdifice(map);
+                        if (existing != null) existing.Destroy();
+                        Thing door = ThingMaker.MakeThing(doorDef, ThingDefOf.WoodLog);
+                        door.SetFactionDirect(Faction.OfPlayer);
+                        GenSpawn.Spawn(door, c, map);
+                    }
+                    else if (c.GetEdifice(map) == null)
+                    {
+                        Thing wall = ThingMaker.MakeThing(wallDef, wallStuff);
+                        wall.SetFactionDirect(Faction.OfPlayer);
+                        GenSpawn.Spawn(wall, c, map);
+                    }
+                }
+            }
+        }
+
+        private static void PlaceHospitalBed(Map map, IntVec3 cell, ThingDef bedDef, Rot4 rot,
+            bool isSurgery, HospitalBedClass bedClass, HospitalWardType wardType)
+        {
+            if (bedDef == null || !cell.InBounds(map)) return;
+            ThingDef stuff = bedDef.MadeFromStuff ? ThingDefOf.Steel : null;
+            Building_Bed bed = ThingMaker.MakeThing(bedDef, stuff) as Building_Bed;
+            if (bed == null) return;
+            bed.SetFactionDirect(Faction.OfPlayer);
+            GenSpawn.Spawn(bed, cell, map, rot);
+            bed.Medical = true;
+            CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+            if (comp != null)
+            {
+                comp.Hospital = true;
+                comp.Surgery = isSurgery;
+                comp.BedClass = bedClass;
+                comp.WardType = wardType;
+            }
+        }
+
+        private static void PlaceSimpleThing(Map map, IntVec3 cell, ThingDef def)
+        {
+            if (def == null || !cell.InBounds(map)) return;
+            ThingDef stuff = def.MadeFromStuff ? ThingDefOf.Steel : null;
+            Thing t = ThingMaker.MakeThing(def, stuff);
+            if (t.def.CanHaveFaction) t.SetFactionDirect(Faction.OfPlayer);
+            GenSpawn.Spawn(t, cell, map);
+        }
+
+        private static void PlaceStuffedThing(Map map, IntVec3 cell, ThingDef def, ThingDef stuff)
+        {
+            if (def == null || !cell.InBounds(map)) return;
+            Thing t = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff : null);
+            if (t.def.CanHaveFaction) t.SetFactionDirect(Faction.OfPlayer);
+            GenSpawn.Spawn(t, cell, map);
+        }
+
+        private static void PlaceStuffedArt(Map map, IntVec3 cell, ThingDef def, ThingDef stuff)
+        {
+            if (def == null || !cell.InBounds(map)) return;
+            Thing t = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff : null);
+            CompQuality q = t.TryGetComp<CompQuality>();
+            q?.SetQuality(QualityCategory.Masterwork, ArtGenerationContext.Colony);
+            if (t.def.CanHaveFaction) t.SetFactionDirect(Faction.OfPlayer);
+            GenSpawn.Spawn(t, cell, map);
+        }
+
+        private static void SpawnSupplyStack(Map map, IntVec3 cell, ThingDef def, int count)
+        {
+            if (def == null || !cell.InBounds(map)) return;
+            Thing t = ThingMaker.MakeThing(def);
+            t.stackCount = UnityEngine.Mathf.Min(count, def.stackLimit);
+            GenPlace.TryPlaceThing(t, cell, map, ThingPlaceMode.Near);
+        }
+
         [DebugAction(Category, "Spawn patient now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void SpawnPatientNow()
         {
