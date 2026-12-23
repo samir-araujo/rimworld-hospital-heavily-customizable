@@ -155,12 +155,16 @@ namespace Hospital
 
                 int remainingSilver = Mathf.RoundToInt(silver);
                 int stackLimit = Mathf.Max(1, ThingDefOf.Silver.stackLimit);
-                while (remainingSilver > 0)
+                Map dropMap = pawn.Map ?? map;
+                IntVec3 dropPos = (pawn.Spawned && pawn.Map == dropMap)
+                    ? pawn.Position
+                    : DropCellFinder.TradeDropSpot(dropMap);
+                while (remainingSilver > 0 && dropMap != null)
                 {
                     int stack = Mathf.Min(remainingSilver, stackLimit);
                     var silverThing = ThingMaker.MakeThing(ThingDefOf.Silver);
                     silverThing.stackCount = stack;
-                    GenPlace.TryPlaceThing(silverThing, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                    GenPlace.TryPlaceThing(silverThing, dropPos, dropMap, ThingPlaceMode.Near);
                     remainingSilver -= stack;
                 }
 

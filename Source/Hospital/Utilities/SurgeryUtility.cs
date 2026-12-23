@@ -78,7 +78,7 @@ public class SurgeryUtility
 	        //Log.Message($"recipe selected:" + selectedRecipe.defName);
 	        
 	        BodyPartRecord part = null;
-	        if (selectedRecipe.appliedOnFixedBodyParts != null)
+	        if (selectedRecipe.appliedOnFixedBodyParts != null && selectedRecipe.appliedOnFixedBodyParts.Count > 0)
 	        {
 		        BodyPartDef bpd = selectedRecipe.appliedOnFixedBodyParts.RandomElement();
 		        foreach (BodyPartRecord notMissingPart in pawn.health.hediffSet.GetNotMissingParts())
