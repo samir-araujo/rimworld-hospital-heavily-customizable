@@ -58,15 +58,26 @@ namespace Hospital
 
             if (nearestSpot == null) return null;
 
-            // Try to sit in a free chair near the waiting spot
+            // If already seated on a chair near the waiting spot, stay seated there comfortably
+            Building currentEdifice = pawn.Position.GetEdifice(pawn.Map);
+            if (currentEdifice != null
+                && currentEdifice.def?.building != null
+                && currentEdifice.def.building.isSittable
+                && currentEdifice.Position.DistanceToSquared(nearestSpot.Position) <= 100)
+            {
+                return JobMaker.MakeJob(JobDefOf.Wait, 450);
+            }
+
+            // Try to find an UNOCCUPIED & UNTARGETED chair near the waiting spot
             Thing bestChair = null;
             int chairDistSq = int.MaxValue;
-            foreach (IntVec3 cell in GenRadial.RadialCellsAround(nearestSpot.Position, 7f, true))
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(nearestSpot.Position, 10f, true))
             {
                 if (!cell.InBounds(pawn.Map)) continue;
                 Building edifice = cell.GetEdifice(pawn.Map);
                 if (edifice == null || edifice.def?.building == null || !edifice.def.building.isSittable) continue;
-                if (!pawn.CanReserveAndReach(edifice, PathEndMode.OnCell, Danger.Some)) continue;
+                if (IsChairOccupiedOrTargeted(pawn, edifice)) continue;
+                if (!pawn.CanReach(edifice, PathEndMode.OnCell, Danger.Some)) continue;
 
                 int d = edifice.Position.DistanceToSquared(nearestSpot.Position);
                 if (d < chairDistSq)
@@ -78,11 +89,6 @@ namespace Hospital
 
             if (bestChair != null)
             {
-                if (pawn.Position == bestChair.Position)
-                {
-                    Job waitHere = JobMaker.MakeJob(JobDefOf.Wait, 450);
-                    return waitHere;
-                }
                 Job goSit = JobMaker.MakeJob(JobDefOf.Goto, bestChair);
                 goSit.expiryInterval = 600;
                 return goSit;
@@ -101,6 +107,45 @@ namespace Hospital
             }
 
             return JobMaker.MakeJob(JobDefOf.Wait, 300);
+        }
+
+        private static bool IsChairOccupiedOrTargeted(Pawn seeker, Building chair)
+        {
+            Map map = seeker.Map;
+            IntVec3 cell = chair.Position;
+
+            // Check if another pawn is already standing/sitting on this chair
+            List<Thing> thingsAtCell = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < thingsAtCell.Count; i++)
+            {
+                if (thingsAtCell[i] is Pawn other && other != seeker && !other.Dead)
+                {
+                    return true;
+                }
+            }
+
+            // Check if another pawn is already walking to this exact chair
+            if (map.reservationManager.IsReserved(chair))
+            {
+                return true;
+            }
+
+            HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
+            if (hospital?.Patients != null)
+            {
+                foreach (var pair in hospital.Patients)
+                {
+                    Pawn other = pair.Key;
+                    if (other == null || other == seeker || other.Dead || !other.Spawned) continue;
+                    Job curJob = other.CurJob;
+                    if (curJob != null && curJob.targetA.Cell == cell)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
     }
 }
