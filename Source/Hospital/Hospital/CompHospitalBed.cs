@@ -24,6 +24,7 @@ public class CompHospitalBed : ThingComp
 {
     private bool hospitalInt;
     private bool surgeryInt;
+    private bool garrisonInt;
     private HospitalBedClass bedClassInt = HospitalBedClass.StandardWard;
     private HospitalWardType wardTypeInt = HospitalWardType.General;
 
@@ -41,6 +42,7 @@ public class CompHospitalBed : ThingComp
             if (value == hospitalInt) return;
             RemoveAllOwners();
             hospitalInt = value;
+            if (value) garrisonInt = false;
             parent.Notify_ColorChanged();
         }
     }
@@ -54,8 +56,25 @@ public class CompHospitalBed : ThingComp
             if (value)
             {
                 hospitalInt = true; // surgery means hospital as well
+                garrisonInt = false;
             }
             surgeryInt = value;
+            parent.Notify_ColorChanged();
+        }
+    }
+
+    public bool Garrison
+    {
+        get => garrisonInt;
+        set
+        {
+            if (value == garrisonInt) return;
+            garrisonInt = value;
+            if (value)
+            {
+                hospitalInt = false;
+                surgeryInt = false;
+            }
             parent.Notify_ColorChanged();
         }
     }
@@ -107,12 +126,17 @@ public class CompHospitalBed : ThingComp
         base.PostExposeData();
         Scribe_Values.Look(ref hospitalInt, "hospitalInt", true);
         Scribe_Values.Look(ref surgeryInt, "surgeryInt");
+        Scribe_Values.Look(ref garrisonInt, "garrisonInt", false);
         Scribe_Values.Look(ref bedClassInt, "bedClassInt", HospitalBedClass.StandardWard);
         Scribe_Values.Look(ref wardTypeInt, "wardTypeInt", HospitalWardType.General);
     }
 
     public override string CompInspectStringExtra()
     {
+        if (Garrison && AlliedDefenseUtility.IsEnabled)
+        {
+            return "HospitalBedGarrisonInspect".Translate();
+        }
         if (!HospitalMod.Settings.EnableRoomTiersAndWards || !Hospital) return null;
         if (!(parent is Building_Bed { Medical: true, ForPrisoners: false } bed)) return null;
 
@@ -182,6 +206,22 @@ public class CompHospitalBed : ThingComp
                 };
                 yield return wardCycle;
             }
+        }
+
+        if (parent is Building_Bed { ForPrisoners: false, def.building.bed_humanlike: true } bed2
+            && bed2.forOwnerType != BedOwnerType.Slave
+            && !parent.def.defName.Contains("Pod")
+            && AlliedDefenseUtility.IsEnabled)
+        {
+            Command_Toggle garrisonToggle = new Command_Toggle
+            {
+                defaultLabel = "CommandBedSetAsGarrisonLabel".Translate(),
+                defaultDesc = "CommandBedSetAsGarrisonDesc".Translate(),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/AsHospital"),
+                isActive = () => Garrison,
+                toggleAction = delegate { Garrison = !Garrison; }
+            };
+            yield return garrisonToggle;
         }
     }
 }

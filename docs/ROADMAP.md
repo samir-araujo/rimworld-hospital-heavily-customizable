@@ -8,8 +8,8 @@ This document outlines the planned gameplay systems, events, and modular feature
 
 - [x] **Phase 1 — Foundation: Reputation, Alignment, Presets & UI** *(Completed)*
 - [x] **Phase 2 — Specializations, Room Tiers, Blood Transfusions & Niche Events** *(Completed)*
-- [ ] **Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode** *(Next)*
-- [ ] **Phase 4 — Medical Academy, Staff Training & Faction Contracts**
+- [x] **Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode** *(Completed)*
+- [ ] **Phase 4 — Medical Academy, Staff Training & Faction Contracts** *(Next)*
 
 ---
 
@@ -98,10 +98,9 @@ Selectable in Hospital Map Policies (`Dialog_MapSettings.cs`, `HospitalCharter.c
 - [x] **Automatic Raid Response** (`AlliedDefenseUtility.cs`, `AlliedDefense_Patches.cs`): Allied factions automatically dispatch defense squads (edge walk-in or center drop pods at Prestige Tier 2+) when raids strike, scaling chance and strength with Hospital Prestige and Charter (configurable cooldown, default 3 days).
 - [x] **Self-Reinforcing Loop** (`AdmitWoundedAlliedDefenders`): Wounded/downed allied soldiers who fought to defend the hospital are automatically admitted as hospital patients (`FromMassCasualty = true`), turning raids into authentic Mass Casualty surges.
 
-### 3.3 Stationed Allied Garrison & Dedicated Garrison Beds
-- At sufficient reputation/goodwill, players can request a **Stationed Security Garrison** (e.g., 2–6 allied guards) to patrol the hospital perimeter and wards.
-- **Dedicated Garrison Beds:** Add a bed designation toggle (alongside `Hospital` and `Surgery`) for **Allied Garrison Quarters**. Stationed allies exclusively sleep in garrison beds, preventing them from taking colonist or patient beds. The number of designated garrison beds also caps how many guards can be hosted.
-- **Upkeep & Limits:** Guards are non-controllable allied NPCs who consume colony food and require ongoing reputation/goodwill. If reputation drops or too many patients from their faction die, the garrison withdraws.
+### 3.3 Stationed Allied Garrison & Dedicated Garrison Beds ✅ Completed
+- [x] **Stationed Security Garrison** (`AlliedGarrisonUtility.cs`, `MainTabWindow_Hospital.cs`): Request up to 6 allied guards directly from the Hospital Overview tab to patrol and defend the hospital perimeter; automatically withdraws if faction relations drop below 0.
+- [x] **Dedicated Garrison Beds** (`CompHospitalBed.cs`, `BedColorPatch.cs`, `Patients_BedFinder_Patch.cs`): New **Garrison Quarters** toggle on humanlike beds (olive-green sheets); stationed guards sleep exclusively in Garrison beds without taking colonist or patient beds, and Garrison bed count caps hosted guards.
 
 ---
 

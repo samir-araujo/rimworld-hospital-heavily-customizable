@@ -17,7 +17,44 @@ public class Patients_BedFinder_Patch
         [HarmonyPostfix]
         public static void Postfix(ref Building_Bed __result, Pawn sleeper, Pawn traveler)
         {
-            if (sleeper == null || sleeper.Map == null || !sleeper.IsPatient(out HospitalMapComponent hospital) || sleeper.InBed())
+            if (sleeper == null || sleeper.Map == null || sleeper.InBed())
+            {
+                return;
+            }
+
+            // Dedicated Allied Garrison Beds: guards sleep exclusively in Garrison beds,
+            // and colonists/patients never claim Garrison beds.
+            if (AlliedDefenseUtility.IsEnabled)
+            {
+                HospitalMapComponent mapHospital = sleeper.Map.GetComponent<HospitalMapComponent>();
+                if (mapHospital != null && mapHospital.IsGarrisonGuard(sleeper))
+                {
+                    Building_Bed garrisonBed = null;
+                    foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+                    {
+                        CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                        if (comp == null || !comp.Garrison) continue;
+                        if (RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
+                        {
+                            garrisonBed = bed;
+                            break;
+                        }
+                    }
+                    __result = garrisonBed;
+                    return;
+                }
+
+                if (__result != null)
+                {
+                    CompHospitalBed resComp = __result.TryGetComp<CompHospitalBed>();
+                    if (resComp != null && resComp.Garrison)
+                    {
+                        __result = null;
+                    }
+                }
+            }
+
+            if (!sleeper.IsPatient(out HospitalMapComponent hospital))
             {
                 return;
             }

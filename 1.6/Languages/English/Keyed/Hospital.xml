@@ -441,4 +441,25 @@
     <HospitalAlliedDefenderDiagnosis>Wounded defending the hospital</HospitalAlliedDefenderDiagnosis>
     <HospitalAlliedDefenderCure>Emergency trauma care</HospitalAlliedDefenderCure>
     <HospitalAlliedDefendersAdmitted>{0} wounded allied defender(s) have been automatically admitted as hospital patients!</HospitalAlliedDefendersAdmitted>
+
+    <!-- Phase 3.3: Stationed Allied Garrison & Dedicated Garrison Beds -->
+    <CommandBedSetAsGarrisonLabel>Garrison Quarters</CommandBedSetAsGarrisonLabel>
+    <CommandBedSetAsGarrisonDesc>Designate this bed exclusively for Stationed Allied Garrison guards. Guards sleep only in Garrison beds (never taking colonist or patient beds), and the number of Garrison beds caps how many guards can be hosted (up to 6).</CommandBedSetAsGarrisonDesc>
+    <HospitalBedGarrisonInspect>Allied Garrison Quarters (exclusive to stationed guards)</HospitalBedGarrisonInspect>
+
+    <HospitalGarrisonButton>Garrison ({0}/{1})</HospitalGarrisonButton>
+    <HospitalGarrisonButtonTooltip>Request stationed allied security guards to patrol and defend your hospital. Currently {0} Garrison bed(s) designated (max 6 guards).</HospitalGarrisonButtonTooltip>
+    <HospitalGarrisonDismissButton>Dismiss</HospitalGarrisonDismissButton>
+    <HospitalGarrisonBannerTitle>Stationed Allied Garrison: {0} guard(s) / {1} bed(s)</HospitalGarrisonBannerTitle>
+    <HospitalGarrisonBannerDesc>Designate beds as Garrison Quarters to host up to 6 allied guards patrolling your hospital perimeter.</HospitalGarrisonBannerDesc>
+
+    <HospitalGarrisonDisabled>Enable Allied Defense in Mod Settings first.</HospitalGarrisonDisabled>
+    <HospitalGarrisonNeedBeds>Designate at least 1 bed as Garrison Quarters first.</HospitalGarrisonNeedBeds>
+    <HospitalGarrisonAtCap>Garrison is already at capacity ({0}/{1}). Designate more Garrison beds (up to 6).</HospitalGarrisonAtCap>
+    <HospitalGarrisonNeedAlly>Requires an allied faction (or friendly faction with 45+ goodwill).</HospitalGarrisonNeedAlly>
+
+    <HospitalGarrisonArrivedTitle>Allied Security Garrison Arrived: {0}</HospitalGarrisonArrivedTitle>
+    <HospitalGarrisonArrivedText>{0} guard(s) from {1} have arrived to patrol and defend your hospital! They will sleep exclusively in your designated Garrison Quarters beds.</HospitalGarrisonArrivedText>
+    <HospitalGarrisonDismissed>The stationed allied garrison has been dismissed and is leaving the map.</HospitalGarrisonDismissed>
+    <HospitalGarrisonWithdrewRelations>Due to deteriorating relations with {0}, their stationed security garrison has withdrawn from your hospital.</HospitalGarrisonWithdrewRelations>
 </LanguageData>

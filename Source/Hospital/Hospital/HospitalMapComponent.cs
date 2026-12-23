@@ -38,6 +38,8 @@ namespace Hospital
         public int AssassinationAlertExpiryTick;
         public int LastAlliedReinforcementTick = -1;
         public int AlliedDefenseActiveUntilTick = 0;
+        public List<Pawn> GarrisonGuards = new List<Pawn>();
+        public Faction GarrisonFaction;
         public HospitalReputation Reputation;
         public HospitalSpecializations Specializations;
         
@@ -90,6 +92,9 @@ namespace Hospital
             Scribe_Values.Look(ref AssassinationAlertExpiryTick, "assassinationAlertExpiryTick", 0);
             Scribe_Values.Look(ref LastAlliedReinforcementTick, "lastAlliedReinforcementTick", -1);
             Scribe_Values.Look(ref AlliedDefenseActiveUntilTick, "alliedDefenseActiveUntilTick", 0);
+            Scribe_Collections.Look(ref GarrisonGuards, "garrisonGuards", LookMode.Reference);
+            GarrisonGuards ??= new List<Pawn>();
+            Scribe_References.Look(ref GarrisonFaction, "garrisonFaction");
             Scribe_Deep.Look(ref Reputation, "reputation");
             Reputation ??= new HospitalReputation();
             Scribe_Deep.Look(ref Specializations, "specializations");
@@ -100,7 +105,11 @@ namespace Hospital
         {
             base.MapComponentTick();
             int ticks = Find.TickManager.TicksGame;
-            if (ticks % 2000 == 0) RemoveLostPatients();
+            if (ticks % 2000 == 0)
+            {
+                RemoveLostPatients();
+                AlliedGarrisonUtility.TickGarrisonMaintenance(map, this);
+            }
             if (ticks % 500 == 0 && AlliedDefenseUtility.IsEnabled && ticks <= AlliedDefenseActiveUntilTick)
             {
                 AlliedDefenseUtility.AdmitWoundedAlliedDefenders(map, this);
@@ -401,6 +410,57 @@ namespace Hospital
             {
                 pawn.foodRestriction.CurrentFoodPolicy = policy;
             }
+        }
+
+        public int GarrisonBedCount()
+        {
+            int count = 0;
+            foreach (Building_Bed bed in map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                if (bed.ForPrisoners || bed.forOwnerType == BedOwnerType.Slave || !bed.def.building.bed_humanlike || bed.IsBurning() || !bed.Spawned || bed.IsForbidden(Faction.OfPlayer))
+                {
+                    continue;
+                }
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp != null && comp.Garrison)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public int ActiveGarrisonCount()
+        {
+            if (GarrisonGuards == null) return 0;
+            int count = 0;
+            for (int i = 0; i < GarrisonGuards.Count; i++)
+            {
+                Pawn g = GarrisonGuards[i];
+                if (g != null && !g.Dead && !g.Destroyed && g.MapHeld == map)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public bool IsGarrisonGuard(Pawn pawn)
+        {
+            return pawn != null && GarrisonGuards != null && GarrisonGuards.Contains(pawn);
+        }
+
+        public IntVec3 FindGarrisonPatrolCenter()
+        {
+            foreach (Building_Bed bed in map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp != null && comp.Garrison && bed.Spawned)
+                {
+                    return bed.Position;
+                }
+            }
+            return DropCellFinder.TradeDropSpot(map);
         }
 
         public bool HasBedMatching(HospitalBedClass? requiredClass = null, HospitalWardType? requiredWard = null)

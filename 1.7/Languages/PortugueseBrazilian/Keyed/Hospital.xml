@@ -441,4 +441,25 @@
     <HospitalAlliedDefenderDiagnosis>Ferido defendendo o hospital</HospitalAlliedDefenderDiagnosis>
     <HospitalAlliedDefenderCure>Atendimento de trauma de emergência</HospitalAlliedDefenderCure>
     <HospitalAlliedDefendersAdmitted>{0} defensor(es) aliado(s) ferido(s) foram admitidos automaticamente como pacientes do hospital!</HospitalAlliedDefendersAdmitted>
+
+    <!-- Fase 3.3: Guarnição Aliada Estacionada e Camas de Guarnição -->
+    <CommandBedSetAsGarrisonLabel>Alojamento Guarnição</CommandBedSetAsGarrisonLabel>
+    <CommandBedSetAsGarrisonDesc>Designa esta cama exclusivamente para guardas da Guarnição Aliada Estacionada. Guardas dormem apenas em camas de Guarnição (sem ocupar camas de colonos ou pacientes), e o número de camas define o limite de guardas (até 6).</CommandBedSetAsGarrisonDesc>
+    <HospitalBedGarrisonInspect>Alojamento da Guarnição Aliada (exclusivo para guardas estacionados)</HospitalBedGarrisonInspect>
+
+    <HospitalGarrisonButton>Guarnição ({0}/{1})</HospitalGarrisonButton>
+    <HospitalGarrisonButtonTooltip>Solicita guardas aliados estacionados para patrulhar e defender o hospital. Atualmente {0} cama(s) de Guarnição designada(s) (máximo 6 guardas).</HospitalGarrisonButtonTooltip>
+    <HospitalGarrisonDismissButton>Dispensar</HospitalGarrisonDismissButton>
+    <HospitalGarrisonBannerTitle>Guarnição Aliada Estacionada: {0} guarda(s) / {1} cama(s)</HospitalGarrisonBannerTitle>
+    <HospitalGarrisonBannerDesc>Designe camas como Alojamento Guarnição para hospedar até 6 guardas aliados patrulhando o perímetro do hospital.</HospitalGarrisonBannerDesc>
+
+    <HospitalGarrisonDisabled>Ative a Defesa Aliada nas Configurações do Mod primeiro.</HospitalGarrisonDisabled>
+    <HospitalGarrisonNeedBeds>Designe pelo menos 1 cama como Alojamento Guarnição primeiro.</HospitalGarrisonNeedBeds>
+    <HospitalGarrisonAtCap>A guarnição já está no limite ({0}/{1}). Designe mais camas de Guarnição (até 6).</HospitalGarrisonAtCap>
+    <HospitalGarrisonNeedAlly>Requer uma facção aliada (ou amigável com 45+ de boa vontade).</HospitalGarrisonNeedAlly>
+
+    <HospitalGarrisonArrivedTitle>Guarnição Aliada Chegou: {0}</HospitalGarrisonArrivedTitle>
+    <HospitalGarrisonArrivedText>{0} guarda(s) de {1} chegaram para patrulhar e defender o seu hospital! Eles dormirão exclusivamente nas camas designadas como Alojamento Guarnição.</HospitalGarrisonArrivedText>
+    <HospitalGarrisonDismissed>A guarnição aliada estacionada foi dispensada e está deixando o mapa.</HospitalGarrisonDismissed>
+    <HospitalGarrisonWithdrewRelations>Devido à piora nas relações com {0}, a guarnição aliada estacionada se retirou do hospital.</HospitalGarrisonWithdrewRelations>
 </LanguageData>

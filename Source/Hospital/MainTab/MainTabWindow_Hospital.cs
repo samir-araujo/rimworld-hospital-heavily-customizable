@@ -159,10 +159,10 @@ namespace Hospital.MainTab
             HospitalReputation rep = hospital.Reputation;
 
             float topOffset = 0f;
-            if (HospitalCharterUtility.IsEnabled)
+            if (HospitalCharterUtility.IsEnabled || AlliedDefenseUtility.IsEnabled)
             {
                 float charterCardHeight = 68f;
-                DrawCharterBanner(new Rect(rect.x, rect.y, rect.width, charterCardHeight), hospital);
+                DrawCharterAndGarrisonBanner(new Rect(rect.x, rect.y, rect.width, charterCardHeight), hospital);
                 topOffset = charterCardHeight + 10f;
             }
 
@@ -186,41 +186,90 @@ namespace Hospital.MainTab
             DrawLedgerCard(new Rect(rightCol.x, rightCol.y + pillarsHeight + 12f, rightCol.width, rightCol.height - pillarsHeight - 12f), rep);
         }
 
-        private static void DrawCharterBanner(Rect rect, HospitalMapComponent hospital)
+        private static void DrawCharterAndGarrisonBanner(Rect rect, HospitalMapComponent hospital)
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(10f);
 
-            float btnWidth = 210f;
-            Rect btnRect = new Rect(inner.xMax - btnWidth, inner.y + 8f, btnWidth, 32f);
+            bool showCharter = HospitalCharterUtility.IsEnabled;
+            bool showGarrison = AlliedDefenseUtility.IsEnabled;
 
-            Text.Font = GameFont.Medium;
-            GUI.color = GoldColor;
-            Widgets.Label(new Rect(inner.x, inner.y - 2f, btnRect.x - inner.x - 12f, 26f),
-                "HospitalCharterBannerTitle".Translate(HospitalCharterUtility.GetLabel(hospital.Charter)));
-            GUI.color = Color.white;
-            Text.Font = GameFont.Tiny;
-            GUI.color = new Color(0.84f, 0.88f, 0.94f);
-            Widgets.Label(new Rect(inner.x, inner.y + 24f, btnRect.x - inner.x - 12f, 28f),
-                HospitalCharterUtility.GetDescription(hospital.Charter));
-            GUI.color = Color.white;
-            Text.Font = GameFont.Small;
-
-            if (Widgets.ButtonText(btnRect, "HospitalCharterChangeButton".Translate()))
+            float rightX = inner.xMax;
+            if (showGarrison)
             {
-                List<FloatMenuOption> opts = new List<FloatMenuOption>(4);
-                foreach (HospitalCharter c in System.Enum.GetValues(typeof(HospitalCharter)))
+                int activeGuards = hospital.ActiveGarrisonCount();
+                int garrisonBeds = hospital.GarrisonBedCount();
+                int cap = System.Math.Min(AlliedGarrisonUtility.MaxGarrisonGuards, garrisonBeds);
+
+                if (activeGuards > 0)
                 {
-                    HospitalCharter localCharter = c;
-                    opts.Add(new FloatMenuOption(
-                        HospitalCharterUtility.GetLabel(localCharter),
-                        delegate
-                        {
-                            hospital.Charter = localCharter;
-                            Messages.Message("HospitalCharterChanged".Translate(HospitalCharterUtility.GetLabel(localCharter)), MessageTypeDefOf.NeutralEvent, false);
-                        }));
+                    float dismissW = 105f;
+                    Rect dismissRect = new Rect(rightX - dismissW, inner.y + 8f, dismissW, 32f);
+                    if (Widgets.ButtonText(dismissRect, "HospitalGarrisonDismissButton".Translate()))
+                    {
+                        AlliedGarrisonUtility.DismissGarrison(hospital.map, hospital);
+                    }
+                    rightX = dismissRect.x - 6f;
                 }
-                Find.WindowStack.Add(new FloatMenu(opts));
+
+                float reqW = 185f;
+                Rect reqRect = new Rect(rightX - reqW, inner.y + 8f, reqW, 32f);
+                string reqLabel = "HospitalGarrisonButton".Translate(activeGuards, cap);
+                TooltipHandler.TipRegion(reqRect, "HospitalGarrisonButtonTooltip".Translate(garrisonBeds));
+                if (Widgets.ButtonText(reqRect, reqLabel))
+                {
+                    AlliedGarrisonUtility.TryRequestGarrison(hospital.map, hospital);
+                }
+                rightX = reqRect.x - 8f;
+            }
+
+            if (showCharter)
+            {
+                float btnWidth = 175f;
+                Rect btnRect = new Rect(rightX - btnWidth, inner.y + 8f, btnWidth, 32f);
+                if (Widgets.ButtonText(btnRect, "HospitalCharterChangeButton".Translate()))
+                {
+                    List<FloatMenuOption> opts = new List<FloatMenuOption>(4);
+                    foreach (HospitalCharter c in System.Enum.GetValues(typeof(HospitalCharter)))
+                    {
+                        HospitalCharter localCharter = c;
+                        opts.Add(new FloatMenuOption(
+                            HospitalCharterUtility.GetLabel(localCharter),
+                            delegate
+                            {
+                                hospital.Charter = localCharter;
+                                Messages.Message("HospitalCharterChanged".Translate(HospitalCharterUtility.GetLabel(localCharter)), MessageTypeDefOf.NeutralEvent, false);
+                            }));
+                    }
+                    Find.WindowStack.Add(new FloatMenu(opts));
+                }
+                rightX = btnRect.x - 10f;
+
+                Text.Font = GameFont.Medium;
+                GUI.color = GoldColor;
+                Widgets.Label(new Rect(inner.x, inner.y - 2f, rightX - inner.x, 26f),
+                    "HospitalCharterBannerTitle".Translate(HospitalCharterUtility.GetLabel(hospital.Charter)));
+                GUI.color = Color.white;
+                Text.Font = GameFont.Tiny;
+                GUI.color = new Color(0.84f, 0.88f, 0.94f);
+                Widgets.Label(new Rect(inner.x, inner.y + 24f, rightX - inner.x, 28f),
+                    HospitalCharterUtility.GetDescription(hospital.Charter));
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
+            }
+            else if (showGarrison)
+            {
+                Text.Font = GameFont.Medium;
+                GUI.color = GoldColor;
+                Widgets.Label(new Rect(inner.x, inner.y - 2f, rightX - inner.x, 26f),
+                    "HospitalGarrisonBannerTitle".Translate(hospital.ActiveGarrisonCount(), hospital.GarrisonBedCount()));
+                GUI.color = Color.white;
+                Text.Font = GameFont.Tiny;
+                GUI.color = new Color(0.84f, 0.88f, 0.94f);
+                Widgets.Label(new Rect(inner.x, inner.y + 24f, rightX - inner.x, 28f),
+                    "HospitalGarrisonBannerDesc".Translate());
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
             }
         }
 

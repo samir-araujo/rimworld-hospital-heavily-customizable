@@ -342,6 +342,24 @@ namespace Hospital.Utilities
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
         }
 
+        [DebugAction(Category, "Spawn Allied Garrison now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnAlliedGarrisonNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            AlliedGarrisonUtility.TryRequestGarrison(map, hospital, forced: true);
+        }
+
+        [DebugAction(Category, "Dismiss Allied Garrison", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DismissAlliedGarrisonNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            AlliedGarrisonUtility.DismissGarrison(map, hospital);
+        }
+
         [DebugAction(Category, "Trigger Allied Emergency Reinforcements now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void TriggerAlliedReinforcementsNow()
         {
