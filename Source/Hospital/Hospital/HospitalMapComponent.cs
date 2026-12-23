@@ -36,6 +36,8 @@ namespace Hospital
         public HospitalCharter Charter = HospitalCharter.Standard;
         public Pawn CurrentAssassinationTarget;
         public int AssassinationAlertExpiryTick;
+        public int LastAlliedReinforcementTick = -1;
+        public int AlliedDefenseActiveUntilTick = 0;
         public HospitalReputation Reputation;
         public HospitalSpecializations Specializations;
         
@@ -86,6 +88,8 @@ namespace Hospital
             Scribe_Values.Look(ref Charter, "charter", HospitalCharter.Standard);
             Scribe_References.Look(ref CurrentAssassinationTarget, "currentAssassinationTarget");
             Scribe_Values.Look(ref AssassinationAlertExpiryTick, "assassinationAlertExpiryTick", 0);
+            Scribe_Values.Look(ref LastAlliedReinforcementTick, "lastAlliedReinforcementTick", -1);
+            Scribe_Values.Look(ref AlliedDefenseActiveUntilTick, "alliedDefenseActiveUntilTick", 0);
             Scribe_Deep.Look(ref Reputation, "reputation");
             Reputation ??= new HospitalReputation();
             Scribe_Deep.Look(ref Specializations, "specializations");
@@ -95,7 +99,12 @@ namespace Hospital
         public override void MapComponentTick()
         {
             base.MapComponentTick();
-            if (Find.TickManager.TicksGame % 2000 == 0) RemoveLostPatients();
+            int ticks = Find.TickManager.TicksGame;
+            if (ticks % 2000 == 0) RemoveLostPatients();
+            if (ticks % 500 == 0 && AlliedDefenseUtility.IsEnabled && ticks <= AlliedDefenseActiveUntilTick)
+            {
+                AlliedDefenseUtility.AdmitWoundedAlliedDefenders(map, this);
+            }
         }
 
         // Safety net for patients that left without passing one of our hooks (kidnapped, carried

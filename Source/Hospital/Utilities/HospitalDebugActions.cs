@@ -342,6 +342,18 @@ namespace Hospital.Utilities
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
         }
 
+        [DebugAction(Category, "Trigger Allied Emergency Reinforcements now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerAlliedReinforcementsNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            if (!AlliedDefenseUtility.TryDispatchEmergencyReinforcements(map, hospital, 0f, forced: true))
+            {
+                Messages.Message("[Hospital Debug] No allied or high-goodwill (>=45) faction available.", MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
         [DebugAction(Category, "Trigger Allied Care Package now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void TriggerAlliedCarePackageNow()
         {

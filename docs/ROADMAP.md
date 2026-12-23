@@ -94,10 +94,9 @@ Selectable in Hospital Map Policies (`Dialog_MapSettings.cs`, `HospitalCharter.c
 - [x] **Allied Medical Base:** Periodic allied care packages (medicine, neutroamine, meals) dropped automatically every 5 days.
 - [x] **War Hospital:** Admits rival combatants simultaneously without truce and triggers **Targeted Assassination Raids** where enemy squads specifically hunt an admitted target patient.
 
-### 3.2 Automatic Allied Emergency Reinforcements
-- When a raid targets the colony, allied factions automatically dispatch reinforcements (drop pods or map edge) based on **Hospital Reputation** and faction goodwill — no manual Comms Console call required.
-- Higher reputation improves response speed and squad strength.
-- **Self-Reinforcing Loop:** Allied soldiers injured while defending the hospital automatically enter the hospital as patients afterward, turning raids into authentic Mass Casualty events.
+### 3.2 Automatic Allied Emergency Reinforcements ✅ Completed
+- [x] **Automatic Raid Response** (`AlliedDefenseUtility.cs`, `AlliedDefense_Patches.cs`): Allied factions automatically dispatch defense squads (edge walk-in or center drop pods at Prestige Tier 2+) when raids strike, scaling chance and strength with Hospital Prestige and Charter (configurable cooldown, default 3 days).
+- [x] **Self-Reinforcing Loop** (`AdmitWoundedAlliedDefenders`): Wounded/downed allied soldiers who fought to defend the hospital are automatically admitted as hospital patients (`FromMassCasualty = true`), turning raids into authentic Mass Casualty surges.
 
 ### 3.3 Stationed Allied Garrison & Dedicated Garrison Beds
 - At sufficient reputation/goodwill, players can request a **Stationed Security Garrison** (e.g., 2–6 allied guards) to patrol the hospital perimeter and wards.

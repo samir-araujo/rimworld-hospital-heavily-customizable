@@ -45,6 +45,8 @@ public class Settings : ModSettings
     public bool EnableNicheEvents = false;
     public int NicheEventIntervalDays = 4;
     public bool EnableHospitalCharters = false;
+    public bool EnableAlliedDefense = false;
+    public int AlliedReinforcementCooldownDays = 3;
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
@@ -92,6 +94,8 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EnableNicheEvents, "enableNicheEvents", false);
         Scribe_Values.Look(ref NicheEventIntervalDays, "nicheEventIntervalDays", 4);
         Scribe_Values.Look(ref EnableHospitalCharters, "enableHospitalCharters", false);
+        Scribe_Values.Look(ref EnableAlliedDefense, "enableAlliedDefense", false);
+        Scribe_Values.Look(ref AlliedReinforcementCooldownDays, "alliedReinforcementCooldownDays", 3);
         Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
@@ -105,12 +109,13 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1285f
+        float contentHeight = 1320f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
             + (EnableBloodTransfusions ? 45f : 0f)
-            + (EnableNicheEvents ? 45f : 0f);
+            + (EnableNicheEvents ? 45f : 0f)
+            + (EnableAlliedDefense ? 45f : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
@@ -234,6 +239,24 @@ public class Settings : ModSettings
             "EnableHospitalCharters".Translate(),
             ref EnableHospitalCharters,
             "EnableHospitalChartersTooltip".Translate());
+
+        listingStandard.CheckboxLabeled(
+            "EnableAlliedDefense".Translate(),
+            ref EnableAlliedDefense,
+            "EnableAlliedDefenseTooltip".Translate());
+
+        if (EnableAlliedDefense)
+        {
+            float reinfDays = AlliedReinforcementCooldownDays;
+            listingStandard.SliderLabeled(
+                "AlliedReinforcementCooldownDays".Translate(),
+                ref reinfDays,
+                reinfDays.ToString("0"),
+                1f,
+                15f,
+                "AlliedReinforcementCooldownDaysTooltip".Translate());
+            AlliedReinforcementCooldownDays = Mathf.Clamp(Mathf.RoundToInt(reinfDays), 1, 15);
+        }
 
         listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
@@ -482,6 +505,8 @@ public class Settings : ModSettings
         EnableNicheEvents = false;
         NicheEventIntervalDays = 4;
         EnableHospitalCharters = false;
+        EnableAlliedDefense = false;
+        AlliedReinforcementCooldownDays = 3;
         SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
@@ -568,6 +593,7 @@ public class Settings : ModSettings
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
         EnableHospitalCharters = true;
+        EnableAlliedDefense = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -590,6 +616,7 @@ public class Settings : ModSettings
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
         EnableHospitalCharters = true;
+        EnableAlliedDefense = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -615,6 +642,7 @@ public class Settings : ModSettings
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
         EnableHospitalCharters = true;
+        EnableAlliedDefense = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -636,6 +664,7 @@ public class Settings : ModSettings
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
         EnableHospitalCharters = true;
+        EnableAlliedDefense = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

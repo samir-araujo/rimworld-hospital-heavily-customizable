@@ -426,4 +426,19 @@
 
     <HospitalAssassinationRaidTitle>Targeted Assassination Raid: {0}</HospitalAssassinationRaidTitle>
     <HospitalAssassinationRaidText>A hit squad from {0} has arrived to assassinate your admitted patient {1} (from {2})! Protect the ward or evacuate the target before the assassins reach them!</HospitalAssassinationRaidText>
+
+    <HospitalCharterBannerTitle>Active Hospital Charter: {0}</HospitalCharterBannerTitle>
+    <HospitalCharterChangeButton>Change Charter...</HospitalCharterChangeButton>
+
+    <!-- Phase 3.2: Automatic Allied Emergency Reinforcements -->
+    <EnableAlliedDefense>Enable Automatic Allied Emergency Reinforcements (Opt-In)</EnableAlliedDefense>
+    <EnableAlliedDefenseTooltip>When an enemy raid attacks your hospital, allied factions automatically dispatch emergency defense squads based on Hospital Prestige and Charter — no Comms Console call needed. Wounded allied defenders are automatically admitted as hospital patients afterward!</EnableAlliedDefenseTooltip>
+    <AlliedReinforcementCooldownDays>Allied reinforcement cooldown (days)</AlliedReinforcementCooldownDays>
+    <AlliedReinforcementCooldownDaysTooltip>Minimum days between automatic allied emergency reinforcement deployments.</AlliedReinforcementCooldownDaysTooltip>
+
+    <HospitalAlliedReinforcementsTitle>Allied Emergency Reinforcements: {0}</HospitalAlliedReinforcementsTitle>
+    <HospitalAlliedReinforcementsText>Hearing that your renowned hospital is under attack, {0} has immediately dispatched an emergency defense squad to protect your staff and patients!</HospitalAlliedReinforcementsText>
+    <HospitalAlliedDefenderDiagnosis>Wounded defending the hospital</HospitalAlliedDefenderDiagnosis>
+    <HospitalAlliedDefenderCure>Emergency trauma care</HospitalAlliedDefenderCure>
+    <HospitalAlliedDefendersAdmitted>{0} wounded allied defender(s) have been automatically admitted as hospital patients!</HospitalAlliedDefendersAdmitted>
 </LanguageData>

@@ -40,7 +40,9 @@ namespace Hospital.MainTab
                 Vector2 baseSize = base.RequestedTabSize;
                 if (HospitalMod.Settings.EnableReputationSystem && currentTab != HospitalTab.Patients)
                 {
-                    float desiredHeight = currentTab == HospitalTab.Specializations ? 580f : 520f;
+                    float desiredHeight = currentTab == HospitalTab.Specializations
+                        ? 580f
+                        : (HospitalCharterUtility.IsEnabled ? 590f : 520f);
                     return new Vector2(Mathf.Max(baseSize.x, 980f), Mathf.Max(baseSize.y, desiredHeight));
                 }
                 return baseSize;
@@ -156,12 +158,22 @@ namespace Hospital.MainTab
             if (hospital?.Reputation == null) return;
             HospitalReputation rep = hospital.Reputation;
 
-            float colGap = 14f;
-            float leftWidth = (rect.width - colGap) * 0.46f;
-            float rightWidth = rect.width - colGap - leftWidth;
+            float topOffset = 0f;
+            if (HospitalCharterUtility.IsEnabled)
+            {
+                float charterCardHeight = 68f;
+                DrawCharterBanner(new Rect(rect.x, rect.y, rect.width, charterCardHeight), hospital);
+                topOffset = charterCardHeight + 10f;
+            }
 
-            Rect leftCol = new Rect(rect.x, rect.y, leftWidth, rect.height);
-            Rect rightCol = new Rect(rect.x + leftWidth + colGap, rect.y, rightWidth, rect.height);
+            Rect contentRect = new Rect(rect.x, rect.y + topOffset, rect.width, rect.height - topOffset);
+
+            float colGap = 14f;
+            float leftWidth = (contentRect.width - colGap) * 0.46f;
+            float rightWidth = contentRect.width - colGap - leftWidth;
+
+            Rect leftCol = new Rect(contentRect.x, contentRect.y, leftWidth, contentRect.height);
+            Rect rightCol = new Rect(contentRect.x + leftWidth + colGap, contentRect.y, rightWidth, contentRect.height);
 
             // Left column: Prestige card + Alignment card
             float prestigeHeight = 212f;
@@ -172,6 +184,44 @@ namespace Hospital.MainTab
             float pillarsHeight = 155f;
             DrawPillarsCard(new Rect(rightCol.x, rightCol.y, rightCol.width, pillarsHeight), rep, hospital);
             DrawLedgerCard(new Rect(rightCol.x, rightCol.y + pillarsHeight + 12f, rightCol.width, rightCol.height - pillarsHeight - 12f), rep);
+        }
+
+        private static void DrawCharterBanner(Rect rect, HospitalMapComponent hospital)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(10f);
+
+            float btnWidth = 210f;
+            Rect btnRect = new Rect(inner.xMax - btnWidth, inner.y + 8f, btnWidth, 32f);
+
+            Text.Font = GameFont.Medium;
+            GUI.color = GoldColor;
+            Widgets.Label(new Rect(inner.x, inner.y - 2f, btnRect.x - inner.x - 12f, 26f),
+                "HospitalCharterBannerTitle".Translate(HospitalCharterUtility.GetLabel(hospital.Charter)));
+            GUI.color = Color.white;
+            Text.Font = GameFont.Tiny;
+            GUI.color = new Color(0.84f, 0.88f, 0.94f);
+            Widgets.Label(new Rect(inner.x, inner.y + 24f, btnRect.x - inner.x - 12f, 28f),
+                HospitalCharterUtility.GetDescription(hospital.Charter));
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+
+            if (Widgets.ButtonText(btnRect, "HospitalCharterChangeButton".Translate()))
+            {
+                List<FloatMenuOption> opts = new List<FloatMenuOption>(4);
+                foreach (HospitalCharter c in System.Enum.GetValues(typeof(HospitalCharter)))
+                {
+                    HospitalCharter localCharter = c;
+                    opts.Add(new FloatMenuOption(
+                        HospitalCharterUtility.GetLabel(localCharter),
+                        delegate
+                        {
+                            hospital.Charter = localCharter;
+                            Messages.Message("HospitalCharterChanged".Translate(HospitalCharterUtility.GetLabel(localCharter)), MessageTypeDefOf.NeutralEvent, false);
+                        }));
+                }
+                Find.WindowStack.Add(new FloatMenu(opts));
+            }
         }
 
         private static void DrawPrestigeCard(Rect rect, HospitalReputation rep, HospitalMapComponent hospital)

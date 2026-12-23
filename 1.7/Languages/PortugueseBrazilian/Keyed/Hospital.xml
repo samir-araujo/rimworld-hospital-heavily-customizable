@@ -426,4 +426,19 @@
 
     <HospitalAssassinationRaidTitle>Raid de Assassinato Direcionado: {0}</HospitalAssassinationRaidTitle>
     <HospitalAssassinationRaidText>Um esquadrão de {0} chegou para assassinar seu paciente internado {1} (de {2})! Proteja a enfermaria ou evacue o alvo antes que os assassinos o alcancem!</HospitalAssassinationRaidText>
+
+    <HospitalCharterBannerTitle>Estatuto Ativo do Hospital: {0}</HospitalCharterBannerTitle>
+    <HospitalCharterChangeButton>Alterar Estatuto...</HospitalCharterChangeButton>
+
+    <!-- Fase 3.2: Reforços Aliados de Emergência Automáticos -->
+    <EnableAlliedDefense>Ativar Reforços Aliados Automáticos em Raids (Opcional)</EnableAlliedDefense>
+    <EnableAlliedDefenseTooltip>Quando uma invasão inimiga ataca o hospital, facções aliadas enviam automaticamente esquadrões de defesa com base no Prestígio e Estatuto — sem precisar chamar pelo Console de Comunicações. Soldados aliados feridos na defesa são admitidos automaticamente como pacientes!</EnableAlliedDefenseTooltip>
+    <AlliedReinforcementCooldownDays>Recarga de reforços aliados (dias)</AlliedReinforcementCooldownDays>
+    <AlliedReinforcementCooldownDaysTooltip>Intervalo mínimo em dias entre envios automáticos de reforços aliados de emergência.</AlliedReinforcementCooldownDaysTooltip>
+
+    <HospitalAlliedReinforcementsTitle>Reforços Aliados de Emergência: {0}</HospitalAlliedReinforcementsTitle>
+    <HospitalAlliedReinforcementsText>Ao saber que seu renomado hospital está sob ataque, {0} despachou imediatamente um esquadrão de defesa de emergência para proteger sua equipe e pacientes!</HospitalAlliedReinforcementsText>
+    <HospitalAlliedDefenderDiagnosis>Ferido defendendo o hospital</HospitalAlliedDefenderDiagnosis>
+    <HospitalAlliedDefenderCure>Atendimento de trauma de emergência</HospitalAlliedDefenderCure>
+    <HospitalAlliedDefendersAdmitted>{0} defensor(es) aliado(s) ferido(s) foram admitidos automaticamente como pacientes do hospital!</HospitalAlliedDefendersAdmitted>
 </LanguageData>
