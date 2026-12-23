@@ -40,6 +40,8 @@ public class Settings : ModSettings
     public bool EnableAlignmentSystem = false;
     public bool EnableSpecializations = false;
     public bool EnableRoomTiersAndWards = false;
+    public bool EnableBloodTransfusions = false;
+    public float AutoTransfusionBloodLossThreshold = 0.35f;
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
@@ -82,6 +84,8 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EnableAlignmentSystem, "enableAlignmentSystem", false);
         Scribe_Values.Look(ref EnableSpecializations, "enableSpecializations", false);
         Scribe_Values.Look(ref EnableRoomTiersAndWards, "enableRoomTiersAndWards", false);
+        Scribe_Values.Look(ref EnableBloodTransfusions, "enableBloodTransfusions", false);
+        Scribe_Values.Look(ref AutoTransfusionBloodLossThreshold, "autoTransfusionBloodLossThreshold", 0.35f);
         Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
@@ -95,10 +99,11 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1180f
+        float contentHeight = 1215f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
-            + (EnableReputationSystem && EnableSpecializations ? 45f : 0f);
+            + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
+            + (EnableBloodTransfusions ? 45f : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
@@ -182,6 +187,23 @@ public class Settings : ModSettings
             "EnableRoomTiersAndWards".Translate(),
             ref EnableRoomTiersAndWards,
             "EnableRoomTiersAndWardsTooltip".Translate());
+
+        listingStandard.CheckboxLabeled(
+            "EnableBloodTransfusions".Translate(),
+            ref EnableBloodTransfusions,
+            "EnableBloodTransfusionsTooltip".Translate());
+
+        if (EnableBloodTransfusions)
+        {
+            listingStandard.SliderLabeled(
+                "AutoTransfusionBloodLossThreshold".Translate(),
+                ref AutoTransfusionBloodLossThreshold,
+                AutoTransfusionBloodLossThreshold.ToString("0%"),
+                0.15f,
+                0.80f,
+                "AutoTransfusionBloodLossThresholdTooltip".Translate());
+            AutoTransfusionBloodLossThreshold = Mathf.Round(AutoTransfusionBloodLossThreshold * 20f) / 20f;
+        }
 
         listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
@@ -425,6 +447,8 @@ public class Settings : ModSettings
         EnableAlignmentSystem = false;
         EnableSpecializations = false;
         EnableRoomTiersAndWards = false;
+        EnableBloodTransfusions = false;
+        AutoTransfusionBloodLossThreshold = 0.35f;
         SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
@@ -508,6 +532,7 @@ public class Settings : ModSettings
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
+        EnableBloodTransfusions = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -527,6 +552,7 @@ public class Settings : ModSettings
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
+        EnableBloodTransfusions = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -549,6 +575,7 @@ public class Settings : ModSettings
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
+        EnableBloodTransfusions = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -567,6 +594,7 @@ public class Settings : ModSettings
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
+        EnableBloodTransfusions = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

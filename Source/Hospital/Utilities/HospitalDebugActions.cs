@@ -113,6 +113,7 @@ namespace Hospital.Utilities
             SpawnSupplyStack(map, origin + new IntVec3(20, 0, 3), ThingDefOf.MedicineUltratech, 20);
             SpawnSupplyStack(map, origin + new IntVec3(21, 0, 3), DefDatabase<ThingDef>.GetNamedSilentFail("MealLavish"), 30);
             SpawnSupplyStack(map, origin + new IntVec3(20, 0, 4), DefDatabase<ThingDef>.GetNamedSilentFail("MealSimple"), 30);
+            SpawnSupplyStack(map, origin + new IntVec3(21, 0, 4), BloodTransfusionUtility.GetPreferredBloodPackDef(), 20);
 
             // Open hospital 24h for immediate testing
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
@@ -339,6 +340,24 @@ namespace Hospital.Utilities
         private static void SpawnRehabPatientNow()
         {
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
+        }
+
+        [DebugAction(Category, "Spawn 10 Blood Packs (click)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnBloodPacksAtClick()
+        {
+            Map map = Find.CurrentMap;
+            if (map == null) return;
+            IntVec3 cell = UI.MouseCell();
+            if (!cell.InBounds(map)) return;
+
+            ThingDef packDef = BloodTransfusionUtility.GetPreferredBloodPackDef();
+            if (packDef == null)
+            {
+                Messages.Message("[Hospital Debug] No blood pack ThingDef found.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            SpawnSupplyStack(map, cell, packDef, 10);
+            Messages.Message($"[Hospital Debug] Spawned 10x {packDef.LabelCap}.", new LookTargets(cell, map), MessageTypeDefOf.PositiveEvent, false);
         }
 
         [DebugAction(Category, "Spawn downed patient (click)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]

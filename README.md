@@ -12,13 +12,23 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 
 ### Quick Presets & Modular Overhaul
 - **One-Click Simple Mode Presets**: *Vanilla Classic*, *Steady & Profitable* (tuned for steady 50%–100% occupancy and rewarding standard care payouts), *Relaxed Clinic*, and *Busy ER* — keep all overhaul modules disabled.
-- **One-Click Overhaul Presets**: *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, and *Total Chaos* — enable Reputation & Alignment modules with themed tuning.
+- **One-Click Overhaul Presets**: *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, and *Total Chaos* — enable Reputation, Alignment, Specializations, Room Tiers & Wards, and Blood Transfusions with themed tuning.
 - **Hospital Reputation & Prestige (opt-in, default `OFF`)**: Tracks Hospital XP → Stars (`0★`–`5★`) → Prestige Tiers (*Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*), unlocking the **Overview & Reputation** tab in the Patients window, a recent reputation ledger, performance pillars, and progressive bonuses (`+5%` silver, goodwill, and gift chance per tier).
 - **Hospital Alignment (opt-in, default `OFF`)**: Organically shapes your hospital into **Altruistic**, **Corporate**, or **Clandestine** based on policies and outcomes, each with distinct bonuses and trade-offs.
+- **Hospital Specialization Tree (opt-in, default `OFF`)**: Prestige Tiers award Specialization Points (up to 5 points) across **5 medical tracks** with 3 levels each (*Surgery, Aesthetics & Bionics*; *Trauma & Emergency*; *Epidemiology & Pharmacy*; *Maternity & Fertility* with graceful non-Biotech fallback; *Diplomacy & Sanctuary*), complete with floating map feedback, top-left feed notifications, signature discharge bonuses (tech tips, pharmacy donations, allied medical supply drops, truce patients), and configurable **Respec cooldown** (`15` days default, `0` = free unlimited).
+- **Room Tiers, Bed Classes, VIP Suites & Specialized Wards (opt-in, default `OFF`)**:
+  - Automatic room privacy & quality evaluation (*Basic / Comfortable / Luxury VIP*) shown directly in the bed inspect panel.
+  - Bed Classes (**Standard Ward**, **Private Room**, **VIP Suite**) with distinct sheet colors and per-class **Food Policies** auto-applied when patients claim a bed.
+  - **VIP Patients** who prioritize private VIP Suites (`+75%` silver & rating boost when satisfied; penalty in basic shared wards).
+  - **ICU / Quarantine Ward** (`+20%` immunity gain in clean rooms, prioritized for diseases & severe bleeding), **Psychiatric / Rehab Ward** (multi-day inpatient recovery stays billed per day), and **Waiting Room (`HospitalWaitingSpot`)** where queued/overbooked patients land nearby and spread across available chairs.
+- **Blood Transfusion System (opt-in, default `OFF`)**:
+  - Uses Biotech `HemogenPack` natively when active, and falls back seamlessly to `Hospital_BloodBag` when Biotech is absent (`-35%` Blood Loss per pack).
+  - **4 stabilization scenarios**: automatic bedside & waiting-queue transfusions above a configurable Blood Loss threshold (`35%` default), right-click **Field Blood Transfusion + Rescue** for downed survivors, and **drafted combat transfusions** (pulling packs from the doctor's inventory first).
+  - **Blood Bank**: voluntary `Draw blood bag` medical operation on healthy donors.
 - **Charity Care Policy**: Optional toggle in Hospital Policies (when Reputation is enabled) that waives patient silver bills in exchange for bonus goodwill, extra Reputation XP, Altruistic alignment, and higher thank-you gift chances.
 - **Reputation XP multiplier (`25%` – `500%`, default `100%`)**: Tune how quickly your hospital gains or loses Reputation XP.
 - **Full Brazilian Portuguese (`PortugueseBrazilian`) translation** alongside English (for both RimWorld 1.6 and 1.7).
-- **Dev Mode Debug Actions (`Hospital` category)**: Quick actions to spawn patients/MCE, cure & discharge patients, and adjust Reputation XP or Alignment for testing.
+- **Dev Mode Debug Actions (`Hospital` category)**: One-click `Build test hospital complex`, spawn normal/VIP/Rehab/downed patients, spawn blood packs, cure & discharge single or ALL patients, full-heal any colonist (restoring missing limbs & conditions), and adjust Reputation, Alignment, or Specialization Points.
 
 ### Patient Arrivals
 - **Patient arrival frequency (`10%` – `2000%`, default `100%`)**: Multiplier for how frequently patients arrive at your hospital.
@@ -50,7 +60,8 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - `AcceptDanger` now also bypasses the hostile-faction-on-map blocker in `IncidentWorker_PatientArrives`.
 - Large silver payouts are properly split into valid stacks (`500` silver per stack).
 - Cached `HospitalMapComponent` and `IncidentDef` lookups in `IncidentScheduler`, skipping bed scans when closed.
-- Allocation-free `BedCount()` / `FreeMedicalBeds()` and single-pass `Patients_BedFinder_Patch`.
+- Allocation-free `BedCount()` / `FreeMedicalBeds()` (ignoring forbidden beds and beds occupied by non-patients) and single-pass scored `Patients_BedFinder_Patch`.
+- Automatic rescue of downed active hospital patients by colony doctors (`WorkGiver_RescueDowned` patch).
 - Added retry cap (`maxAttempts = 20`) during patient generation to prevent potential infinite loops with non-bleeding factions.
 
 ---

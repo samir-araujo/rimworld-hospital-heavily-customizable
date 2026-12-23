@@ -70,13 +70,13 @@ Prestige Tiers grant specialization points to shape the hospital's identity and 
   - **Psychiatric / Rehab Ward:** Multi-day recovery stays (`PatientType.Rehab`) billed per day.
   - **Waiting Room / Reception (`HospitalWaitingSpot`):** Queued patients sit in nearby chairs and wait comfortably instead of wandering aimlessly.
 
-### 2.3 Blood Transfusion System (`HemogenPack` / Blood Bags)
-- **Stabilization Everywhere:** Allow medical staff to administer blood transfusions (using Biotech `HemogenPack` when available, or an optional lightweight fallback item) to rapidly reduce `BloodLoss`:
-  - **Bedside care:** Stabilize critical patients in hospital beds before surgery or during Mass Casualty surges.
-  - **Waiting / Pre-bed care:** Keep queued patients alive while waiting for a free bed.
-  - **Field Rescue:** Colonists can hook up a blood transfusion *in the field* before carrying a distant downed survivor back to the hospital.
-  - **Combat Field Tending:** Usable during self-tend or tending downed allies mid-fight to prevent rapid bleed-out.
-- **Blood Bank Supply:** Optional voluntary blood donation from healthy colonists or cured patients.
+### 2.3 Blood Transfusion System (`HemogenPack` / Blood Bags) ✅ Completed
+- [x] **Stabilization Everywhere** (`BloodTransfusionUtility.cs`, `JobDriver_AdministerBloodTransfusion.cs`, `WorkGiver_BloodTransfusion.cs`, `FloatMenuOptionProvider_BloodTransfusion.cs`): Uses Biotech `HemogenPack` natively when active and falls back seamlessly to `Hospital_BloodBag` when Biotech is absent, reducing `BloodLoss` by 35% per pack across all 4 scenarios:
+  - **Bedside care:** Automatic doctor WorkGiver above configurable `BloodLoss` threshold (35% default).
+  - **Waiting / Pre-bed care:** Stabilizes queued/collapsed patients waiting for a bed.
+  - **Field Rescue:** Right-click **"Field blood transfusion + rescue"** stabilizes in the field before immediately carrying to a bed.
+  - **Combat Field Tending:** Works while drafted (`Drafted => true`) and pulls packs from the doctor's inventory first.
+- [x] **Blood Bank Supply** (`Recipe_DonateBlood.cs`, `Recipes_BloodBank.xml`): Voluntary `Hospital_DonateBlood` operation on healthy colonists/volunteers to produce blood packs safely.
 
 ### 2.4 Reputation, Specialization & Rescue Events
 - **Distant Crash / Escape Rescue:** One or several injured survivors crash or flee onto the map *far from the hospital landing zone* and require active rescue (pairing naturally with field blood transfusions).

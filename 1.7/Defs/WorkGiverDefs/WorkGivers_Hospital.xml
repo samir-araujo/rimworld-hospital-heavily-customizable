@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <WorkGiverDef>
+    <defName>Hospital_AutoBloodTransfusion</defName>
+    <label>administer blood transfusions</label>
+    <giverClass>Hospital.WorkGiver_BloodTransfusion</giverClass>
+    <workType>Doctor</workType>
+    <verb>transfuse blood to</verb>
+    <gerund>transfusing blood to</gerund>
+    <priorityInType>115</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+</Defs>

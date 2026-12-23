@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <RecipeDef ParentName="SurgeryFlesh">
+    <defName>Hospital_DonateBlood</defName>
+    <label>draw blood bag (blood bank)</label>
+    <description>Safely draw blood from a healthy volunteer to produce 1 blood pack (Hemogen Pack with Biotech, or Blood Bag without Biotech) for the hospital blood bank.</description>
+    <workerClass>Hospital.Recipe_DonateBlood</workerClass>
+    <jobString>Drawing blood for blood bank.</jobString>
+    <workAmount>450</workAmount>
+    <anesthetize>false</anesthetize>
+    <isViolation>false</isViolation>
+    <surgerySuccessChanceFactor>99999</surgerySuccessChanceFactor>
+    <recipeUsers>
+      <li>Human</li>
+    </recipeUsers>
+  </RecipeDef>
+</Defs>

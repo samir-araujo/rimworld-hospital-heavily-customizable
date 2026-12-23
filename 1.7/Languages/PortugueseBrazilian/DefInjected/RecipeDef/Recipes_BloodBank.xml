@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Hospital_DonateBlood.label>doar bolsa de sangue (banco de sangue)</Hospital_DonateBlood.label>
+  <Hospital_DonateBlood.description>Coleta sangue de forma segura de um voluntário saudável para produzir 1 bolsa de sangue (Pacote de Hemógeno com Biotech, ou Bolsa de Sangue sem Biotech).</Hospital_DonateBlood.description>
+  <Hospital_DonateBlood.jobString>Coletando sangue para o banco de sangue.</Hospital_DonateBlood.jobString>
+</LanguageData>

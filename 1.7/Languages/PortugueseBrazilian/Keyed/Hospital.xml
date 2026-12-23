@@ -300,4 +300,18 @@
     <HospitalVipArrivalNote>[Paciente VIP] Espera uma Suíte VIP privada e comida de alto padrão. VIPs satisfeitos pagam +75% de prata e elevam a nota; colocá-los em enfermaria básica reduz o pagamento e a avaliação.</HospitalVipArrivalNote>
     <HospitalRehabDiagnosis>Esgotamento mental e reabilitação</HospitalRehabDiagnosis>
     <HospitalRehabCure>Repouso supervisionado (Ala Rehab)</HospitalRehabCure>
+
+    <!-- Fase 2.3: Sistema de Transfusão de Sangue -->
+    <EnableBloodTransfusions>Ativar Sistema de Transfusão de Sangue (Opcional)</EnableBloodTransfusions>
+    <EnableBloodTransfusionsTooltip>Permite que médicos e colonos convocados apliquem transfusões de sangue (usando Pacotes de Hemógeno do Biotech nativamente, ou Bolsas de Sangue sem Biotech) em leitos, filas de espera, resgates em campo e combate. Também desbloqueia doação voluntária para o banco de sangue.</EnableBloodTransfusionsTooltip>
+    <AutoTransfusionBloodLossThreshold>Limite de Perda de Sangue para transfusão automática</AutoTransfusionBloodLossThreshold>
+    <AutoTransfusionBloodLossThresholdTooltip>Médicos aplicarão transfusões automaticamente em pacientes (no leito ou na fila) e colonos caídos/em repouso assim que a perda de sangue atingir este nível.</AutoTransfusionBloodLossThresholdTooltip>
+
+    <HospitalFloatTransfusion>Transfusão! -35% perda de sangue</HospitalFloatTransfusion>
+    <HospitalTransfusionDoneMessage>[Transfusão] {0} estabilizou {1} com {2} (-35% perda de sangue).</HospitalTransfusionDoneMessage>
+    <HospitalBloodDonatedMessage>[Banco de Sangue] {0} doou 1x {1}.</HospitalBloodDonatedMessage>
+
+    <HospitalFloatMenuNoBloodPack>Transfusão em {0} ({1} perda de sangue): sem bolsa de sangue disponível</HospitalFloatMenuNoBloodPack>
+    <HospitalFloatMenuTransfuseNow>Aplicar transfusão de sangue em {0} ({1} perda de sangue, usa {2})</HospitalFloatMenuTransfuseNow>
+    <HospitalFloatMenuFieldTransfuseAndRescue>Transfusão em campo + resgatar {0} ({1} perda de sangue)</HospitalFloatMenuFieldTransfuseAndRescue>
 </LanguageData>

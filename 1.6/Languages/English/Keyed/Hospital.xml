@@ -300,4 +300,18 @@
     <HospitalVipArrivalNote>[VIP Patient] Expects a private VIP Suite and high-quality food. Satisfied VIPs pay +75% silver and boost ratings; placing them in a basic shared ward reduces payout and rating.</HospitalVipArrivalNote>
     <HospitalRehabDiagnosis>Mental exhaustion &amp; rehabilitation</HospitalRehabDiagnosis>
     <HospitalRehabCure>Inpatient rest (Rehab Ward)</HospitalRehabCure>
+
+    <!-- Phase 2.3: Blood Transfusion System -->
+    <EnableBloodTransfusions>Enable Blood Transfusion System (Opt-In)</EnableBloodTransfusions>
+    <EnableBloodTransfusionsTooltip>Allows doctors and drafted colonists to administer blood transfusions (using Biotech Hemogen Packs natively, or Hospital Blood Bags when Biotech is not active) in beds, waiting queues, field rescues, and combat. Also unlocks voluntary blood bank donations.</EnableBloodTransfusionsTooltip>
+    <AutoTransfusionBloodLossThreshold>Auto-transfusion Blood Loss threshold</AutoTransfusionBloodLossThreshold>
+    <AutoTransfusionBloodLossThresholdTooltip>Doctors will automatically administer blood transfusions to patients (in bed or waiting queue) and resting/downed colonists once their Blood Loss reaches this level.</AutoTransfusionBloodLossThresholdTooltip>
+
+    <HospitalFloatTransfusion>Transfusion! -35% blood loss</HospitalFloatTransfusion>
+    <HospitalTransfusionDoneMessage>[Transfusion] {0} stabilized {1} using {2} (-35% blood loss).</HospitalTransfusionDoneMessage>
+    <HospitalBloodDonatedMessage>[Blood Bank] {0} donated 1x {1}.</HospitalBloodDonatedMessage>
+
+    <HospitalFloatMenuNoBloodPack>Blood transfusion for {0} ({1} blood loss): no blood pack available</HospitalFloatMenuNoBloodPack>
+    <HospitalFloatMenuTransfuseNow>Administer blood transfusion to {0} ({1} blood loss, uses {2})</HospitalFloatMenuTransfuseNow>
+    <HospitalFloatMenuFieldTransfuseAndRescue>Field blood transfusion + rescue {0} ({1} blood loss)</HospitalFloatMenuFieldTransfuseAndRescue>
 </LanguageData>
