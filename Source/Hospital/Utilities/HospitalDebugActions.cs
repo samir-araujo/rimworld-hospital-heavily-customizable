@@ -341,6 +341,58 @@ namespace Hospital.Utilities
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
         }
 
+        [DebugAction(Category, "Spawn downed patient (click)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnDownedPatientAtClick()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+
+            IntVec3 cell = UI.MouseCell();
+            if (!cell.InBounds(map) || !cell.Standable(map))
+            {
+                Messages.Message("[Hospital Debug] Click a valid standable cell on the map.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Faction faction = null;
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (!f.IsPlayer && !f.defeated && !f.Hidden && f.AllyOrNeutralTo(Faction.OfPlayer) && f.def.humanlikeFaction)
+                {
+                    faction = f;
+                    break;
+                }
+            }
+            if (faction == null)
+            {
+                Messages.Message("[Hospital Debug] No eligible neutral/allied faction found.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Pawn pawn = IncidentHelper.GeneratePawn(faction);
+            IncidentHelper.SetUpNewPatient(pawn);
+            PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, PatientType.Wounds);
+
+            GenSpawn.Spawn(pawn, cell, map);
+            PatientUtility.DamagePawn(pawn, data, hospital);
+
+            // Guarantee downed state with significant BloodLoss for rescue & field transfusion testing
+            Hediff bloodLoss = HediffMaker.MakeHediff(HediffDefOf.BloodLoss, pawn);
+            bloodLoss.Severity = 0.65f;
+            pawn.health.AddHediff(bloodLoss);
+            pawn.health.CheckForStateChange(null, bloodLoss);
+
+            hospital.PatientArrived(pawn, data);
+            pawn.foodRestriction = new Pawn_FoodRestrictionTracker(pawn)
+            {
+                CurrentFoodPolicy = hospital.PatientFoodPolicy
+            };
+            Verse.AI.Group.LordMaker.MakeNewLord(faction, new LordJob_VisitColonyAsPatient(faction), map, new List<Pawn> { pawn });
+
+            Messages.Message($"[Hospital Debug] Spawned downed patient: {pawn.LabelShortCap} (BloodLoss 65%).", pawn, MessageTypeDefOf.NeutralEvent, false);
+        }
+
         private static void SpawnSpecialPatientDebug(bool isVip, bool isRehab)
         {
             Map map = Find.CurrentMap;
