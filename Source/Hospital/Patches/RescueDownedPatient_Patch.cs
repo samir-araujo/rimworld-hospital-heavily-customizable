@@ -15,6 +15,29 @@ namespace Hospital.Patches
     /// </summary>
     public static class RescueDownedPatient_Patch
     {
+        [HarmonyPatch(typeof(WorkGiver_RescueDowned), nameof(WorkGiver_RescueDowned.ShouldSkip))]
+        public static class ShouldSkip_Patch
+        {
+            [HarmonyPostfix]
+            public static void Postfix(Pawn pawn, ref bool __result)
+            {
+                if (!__result) return;
+                if (pawn?.Map == null || pawn.Faction != Faction.OfPlayer) return;
+                HospitalMapComponent hospital = pawn.Map.GetComponent<HospitalMapComponent>();
+                if (hospital?.Patients == null || hospital.Patients.Count == 0) return;
+
+                foreach (var pair in hospital.Patients)
+                {
+                    Pawn patient = pair.Key;
+                    if (patient != null && !pair.Value.Dismissed && !patient.Dead && patient.Spawned && patient.Downed && !patient.InBed())
+                    {
+                        __result = false;
+                        return;
+                    }
+                }
+            }
+        }
+
         [HarmonyPatch(typeof(WorkGiver_RescueDowned), nameof(WorkGiver_RescueDowned.PotentialWorkThingsGlobal))]
         public static class PotentialWorkThingsGlobal_Patch
         {
@@ -72,7 +95,7 @@ namespace Hospital.Patches
                 if (!pawn.CanReserveAndReach(patient, PathEndMode.OnCell, Danger.Some, 1, -1, null, forced)) return;
 
                 Building_Bed bed = RestUtility.FindBedFor(patient, pawn, checkSocialProperness: false, guestStatus: patient.GuestStatus);
-                if (bed != null && patient.CanReserve(bed))
+                if (bed != null && pawn.CanReserve(bed, 1, -1, null, forced))
                 {
                     __result = true;
                 }
