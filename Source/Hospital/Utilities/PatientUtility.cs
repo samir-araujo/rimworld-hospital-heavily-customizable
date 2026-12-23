@@ -30,7 +30,7 @@ namespace Hospital.Utilities
             score = 0.0f;
             if (pawn == null) return false;
             if (!hospital.GetPatientData(pawn, out var patientData)) return false;
-            score = Score(pawn, patientData);
+            score = Score(pawn, patientData, hospital);
             return true;
         }
         
@@ -135,7 +135,7 @@ namespace Hospital.Utilities
         public static int CalculateGoodwillToGain(Pawn pawn, PatientData patientData, HospitalMapComponent hospital = null, bool charityCare = false)
         {
             if (pawn.needs?.mood == null) return 0;
-            float score = Score(pawn, patientData);
+            float score = Score(pawn, patientData, hospital);
             int baseGoodwill;
             if (score > 0.9f) baseGoodwill = 5;
             else if (score > 0.8f) baseGoodwill = 4;
@@ -152,6 +152,12 @@ namespace Hospital.Utilities
             if (charityCare)
             {
                 baseGoodwill += 3;
+            }
+            // Diplomacy L2: truce patients from hostile factions award +5 bonus goodwill when cured
+            if (pawn.Faction != null && pawn.Faction.HostileTo(Faction.OfPlayer)
+                && hospital?.Specializations != null && hospital.Specializations.AllowsTrucePatients())
+            {
+                baseGoodwill += 5;
             }
             if (baseGoodwill <= 0) return 0;
 
@@ -172,12 +178,13 @@ namespace Hospital.Utilities
             return Mathf.RoundToInt(baseGoodwill * gainMult);
         }
 
-        public static void ApplyChaosDoctorFatigue(Pawn doctor, float baseDrain)
+        public static void ApplyChaosDoctorFatigue(Pawn doctor, float baseDrain, HospitalMapComponent hospital = null)
         {
             if (!HospitalMod.Settings.ChaosModeEnabled || doctor?.needs?.rest == null) return;
             float fatigueScale = HospitalMod.Settings.ChaosDoctorFatiguePercent;
             if (fatigueScale <= 0f) return;
-            doctor.needs.rest.CurLevel = Mathf.Max(0f, doctor.needs.rest.CurLevel - (baseDrain * fatigueScale));
+            float specMult = hospital?.Specializations != null ? hospital.Specializations.GetChaosDoctorFatigueMultiplier() : 1f;
+            doctor.needs.rest.CurLevel = Mathf.Max(0f, doctor.needs.rest.CurLevel - (baseDrain * fatigueScale * specMult));
         }
 
         private static readonly (string defName, int minCount, int maxCount)[] GiftPool =
@@ -243,10 +250,78 @@ namespace Hospital.Utilities
             }
         }
 
-        private static float Score(Pawn pawn, PatientData patientData)
+        public static void GiveSpecializationDischargeBonuses(Pawn pawn, PatientData patientData, HospitalMapComponent hospital, float rating)
+        {
+            if (pawn == null || pawn.Map == null || patientData == null || hospital?.Specializations == null) return;
+            if (!HospitalSpecializations.IsActive) return;
+
+            HospitalSpecializations specs = hospital.Specializations;
+
+            // 1. Surgery L3: chance to leave a bonus surgical/tech tip after a surgery
+            bool wasSurgery = patientData.Type == PatientType.Surgery || patientData.SurgeryBill > 0f;
+            if (wasSurgery && Rand.Chance(specs.GetSurgeryBonusTipChance()))
+            {
+                string[] tipPool = { "ComponentIndustrial", "MedicineUltratech", "ComponentSpacer", "Plasteel" };
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(tipPool[Rand.Range(0, tipPool.Length)]);
+                if (def != null)
+                {
+                    Thing tip = ThingMaker.MakeThing(def);
+                    tip.stackCount = def.defName == "Plasteel" ? Rand.RangeInclusive(10, 20) : Rand.RangeInclusive(1, 2);
+                    GenPlace.TryPlaceThing(tip, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                    MoteMaker.ThrowText(pawn.DrawPos, pawn.Map, "HospitalFloatSurgeryTip".Translate(tip.LabelCap), new Color(1f, 0.85f, 0.3f), 4f);
+                    Messages.Message("HospitalSpecSurgeryTipMessage".Translate(pawn.NameFullColored, tip.LabelCap), pawn, MessageTypeDefOf.PositiveEvent);
+                }
+            }
+
+            // 2. Epidemiology L3: chance to donate pharmacy supplies after being cured of a disease
+            if (patientData.Type == PatientType.Disease && Rand.Chance(specs.GetDiseaseSupplyDonationChance()))
+            {
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(Rand.Bool ? "Neutroamine" : "MedicineIndustrial");
+                if (def != null)
+                {
+                    Thing supply = ThingMaker.MakeThing(def);
+                    supply.stackCount = Rand.RangeInclusive(2, 5);
+                    GenPlace.TryPlaceThing(supply, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                    MoteMaker.ThrowText(pawn.DrawPos, pawn.Map, "HospitalFloatSupplyDonation".Translate(supply.LabelCap), new Color(0.45f, 0.92f, 0.78f), 4f);
+                    Messages.Message("HospitalSpecEpidemiologySupplyMessage".Translate(pawn.NameFullColored, supply.LabelCap), pawn, MessageTypeDefOf.PositiveEvent);
+                }
+            }
+
+            // 3. Diplomacy L3: chance for friendly faction to send an emergency medical supply drop pod on high rating
+            if (rating >= 0.7f && pawn.Faction != null && !pawn.Faction.HostileTo(Faction.OfPlayer)
+                && Rand.Chance(specs.GetAlliedSupplyDropChance()))
+            {
+                List<Thing> dropThings = new List<Thing>(2);
+                Thing med = ThingMaker.MakeThing(ThingDefOf.MedicineIndustrial);
+                med.stackCount = Rand.RangeInclusive(3, 6);
+                dropThings.Add(med);
+
+                ThingDef neutroDef = DefDatabase<ThingDef>.GetNamedSilentFail("Neutroamine");
+                if (neutroDef != null)
+                {
+                    Thing neutro = ThingMaker.MakeThing(neutroDef);
+                    neutro.stackCount = Rand.RangeInclusive(4, 8);
+                    dropThings.Add(neutro);
+                }
+
+                IntVec3 dropCell = DropCellFinder.TradeDropSpot(pawn.Map);
+                DropPodUtility.DropThingsNear(dropCell, pawn.Map, dropThings, 110, canInstaDropDuringInit: false, leaveSlag: false);
+                Messages.Message(
+                    "HospitalSpecDiplomacyDropMessage".Translate(pawn.Faction.Name),
+                    new LookTargets(dropCell, pawn.Map),
+                    MessageTypeDefOf.PositiveEvent);
+            }
+        }
+
+        private static float Score(Pawn pawn, PatientData patientData, HospitalMapComponent hospital = null)
         {
             if (pawn.needs?.mood == null) return 0;
-            return Math.Min((pawn.needs.mood.CurInstantLevel - patientData.InitialMood)*3.5f, 100.0f);
+            float baseScore = Math.Min((pawn.needs.mood.CurInstantLevel - patientData.InitialMood) * 3.5f, 100.0f);
+            if (hospital?.Specializations != null)
+            {
+                baseScore += hospital.Specializations.GetPatientRatingBonus();
+            }
+            return baseScore;
         }
         
         public static bool DangersOnMap(Map map, out TaggedString reasons)

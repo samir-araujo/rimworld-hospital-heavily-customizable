@@ -56,7 +56,8 @@ public class Billing_Surgery_Patch
             if (__state != null)
             {
                 BillingHelper.BillForSurgery(__state, __instance);
-                PatientUtility.ApplyChaosDoctorFatigue(billDoer, 0.15f);
+                __state.IsPatient(out HospitalMapComponent hosp);
+                PatientUtility.ApplyChaosDoctorFatigue(billDoer, 0.15f, hosp);
             }
         }
     }
@@ -112,6 +113,7 @@ public class Billing_Surgery_Patch
                     Thing conserved = ThingMaker.MakeThing(medDef);
                     conserved.stackCount = 1;
                     GenPlace.TryPlaceThing(conserved, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                    MoteMaker.ThrowText(pawn.DrawPos, pawn.Map, "HospitalFloatMedSaved".Translate(), new Color(0.45f, 0.95f, 0.45f), 3.5f);
                 }
             }
 

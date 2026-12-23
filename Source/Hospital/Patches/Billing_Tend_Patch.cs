@@ -36,6 +36,7 @@ public class Billing_Tend_Patch
                         Thing conserved = ThingMaker.MakeThing(medicine.def);
                         conserved.stackCount = 1;
                         GenPlace.TryPlaceThing(conserved, doctor.Position, doctor.Map, ThingPlaceMode.Near);
+                        MoteMaker.ThrowText(doctor.DrawPos, doctor.Map, "HospitalFloatMedSaved".Translate(), new Color(0.45f, 0.95f, 0.45f), 3.2f);
                     }
                 }
 
@@ -46,9 +47,18 @@ public class Billing_Tend_Patch
                 if (researchGain > 0f && Find.ResearchManager.GetProject() != null)
                 {
                     Find.ResearchManager.ResearchPerformed(researchGain, doctor);
+                    if (doctor.Map != null)
+                    {
+                        MoteMaker.ThrowText(
+                            doctor.DrawPos + new Vector3(0f, 0f, 0.35f),
+                            doctor.Map,
+                            "HospitalFloatResearch".Translate(Mathf.RoundToInt(researchGain)),
+                            new Color(0.45f, 0.82f, 1f),
+                            3.2f);
+                    }
                 }
 
-                PatientUtility.ApplyChaosDoctorFatigue(doctor, 0.06f);
+                PatientUtility.ApplyChaosDoctorFatigue(doctor, 0.06f, hospitalMapComponent);
             }
         }
     }

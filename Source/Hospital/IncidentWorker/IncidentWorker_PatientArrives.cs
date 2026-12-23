@@ -148,6 +148,10 @@ namespace Hospital
                 string diagnosis = spawnedData[0].Diagnosis;
                 TaggedString text = def.letterText.Formatted(pawn.Named("PAWN"), diagnosis).AdjustedFor(pawn);
                 TaggedString title = def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn);
+                if (pawn.Faction != null && pawn.Faction.HostileTo(Faction.OfPlayer))
+                {
+                    text += "\n\n" + "HospitalTrucePatientArrivalNote".Translate(pawn.Faction.Name);
+                }
                 if (HospitalMod.Settings.ShowMessageAtArrival)
                 {
                     Messages.Message(title + ": " + text, pawn, MessageTypeDefOf.PositiveEvent);

@@ -154,60 +154,90 @@ namespace Hospital
         // 1. Surgery, Aesthetics & Bionics
         public float GetSurgerySuccessBonus()
         {
-            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 1 ? 0.10f : 0f;
+            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 1 ? 0.20f : 0f;
+        }
+
+        public float GetSurgerySpeedBonus()
+        {
+            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 1 ? 0.25f : 0f;
         }
 
         public float GetSurgeryFreeMedicineChance()
         {
-            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 2 ? 0.25f : 0f;
+            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 2 ? 0.40f : 0f;
         }
 
         public float GetSurgerySilverMultiplier()
         {
-            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 3 ? 1.20f : 1f;
+            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 3 ? 1.40f : 1f;
+        }
+
+        public float GetSurgeryBonusTipChance()
+        {
+            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 3 ? 0.35f : 0f;
         }
 
         // 2. Trauma & Emergency
         public float GetTendSpeedBonus()
         {
-            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 1 ? 0.15f : 0f;
+            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 1 ? 0.35f : 0f;
+        }
+
+        public float GetChaosDoctorFatigueMultiplier()
+        {
+            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 1 ? 0.60f : 1f;
         }
 
         public float GetPatientBleedRateMultiplier()
         {
-            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 2 ? 0.70f : 1f;
+            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 2 ? 0.50f : 1f;
         }
 
         public float GetMassCasualtyBonusMultiplier()
         {
-            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 3 ? 1.25f : 1f;
+            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 3 ? 1.50f : 1f;
+        }
+
+        public float GetInjuryHealingMultiplier()
+        {
+            return GetLevel(HospitalSpecialization.TraumaEmergency) >= 3 ? 1.35f : 1f;
         }
 
         // 3. Epidemiology & Pharmacy
         public float GetMedicalResearchPerTend()
         {
-            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 1 ? 15f : 0f;
+            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 1 ? 45f : 0f;
         }
 
         public float GetDiseaseTendQualityBonus()
         {
-            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 2 ? 0.15f : 0f;
+            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 2 ? 0.25f : 0f;
         }
 
         public float GetTendFreeMedicineChance()
         {
-            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 2 ? 0.20f : 0f;
+            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 2 ? 0.35f : 0f;
         }
 
         public float GetDiseaseImmunityGainMultiplier()
         {
-            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 3 ? 1.15f : 1f;
+            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 3 ? 1.35f : 1f;
+        }
+
+        public float GetDiseaseSupplyDonationChance()
+        {
+            return GetLevel(HospitalSpecialization.EpidemiologyPharmacy) >= 3 ? 0.35f : 0f;
         }
 
         // 4. Maternity & Fertility (Biotech-aware with graceful non-Biotech fallback)
         public float GetMaternityOrRecoveryBonus()
         {
-            return GetLevel(HospitalSpecialization.MaternityFertility) >= 1 ? 0.15f : 0f;
+            return GetLevel(HospitalSpecialization.MaternityFertility) >= 1 ? 0.30f : 0f;
+        }
+
+        public float GetPatientRatingBonus()
+        {
+            return GetLevel(HospitalSpecialization.MaternityFertility) >= 1 ? 0.10f : 0f;
         }
 
         public bool AllowsMaternityPatients()
@@ -215,18 +245,28 @@ namespace Hospital
             return GetLevel(HospitalSpecialization.MaternityFertility) >= 2;
         }
 
+        public float GetMentalBreakThresholdReduction()
+        {
+            return GetLevel(HospitalSpecialization.MaternityFertility) >= 2 ? 0.12f : 0f;
+        }
+
         public float GetFamilyGiftChanceBonus()
         {
-            return GetLevel(HospitalSpecialization.MaternityFertility) >= 3 ? 0.25f : 0f;
+            return GetLevel(HospitalSpecialization.MaternityFertility) >= 3 ? 0.45f : 0f;
         }
 
         public float GetFamilyGoodwillMultiplier()
         {
-            return GetLevel(HospitalSpecialization.MaternityFertility) >= 3 ? 1.15f : 1f;
+            return GetLevel(HospitalSpecialization.MaternityFertility) >= 3 ? 1.30f : 1f;
         }
 
         // 5. Diplomacy & Sanctuary
         public float GetGoodwillMultiplier()
+        {
+            return GetLevel(HospitalSpecialization.DiplomacySanctuary) >= 1 ? 1.35f : 1f;
+        }
+
+        public float GetReputationXpMultiplier()
         {
             return GetLevel(HospitalSpecialization.DiplomacySanctuary) >= 1 ? 1.15f : 1f;
         }
@@ -238,7 +278,12 @@ namespace Hospital
 
         public float GetPenaltyReductionMultiplier()
         {
-            return GetLevel(HospitalSpecialization.DiplomacySanctuary) >= 3 ? 0.70f : 1f;
+            return GetLevel(HospitalSpecialization.DiplomacySanctuary) >= 3 ? 0.40f : 1f;
+        }
+
+        public float GetAlliedSupplyDropChance()
+        {
+            return GetLevel(HospitalSpecialization.DiplomacySanctuary) >= 3 ? 0.25f : 0f;
         }
 
         // --- Labels & Localization ---

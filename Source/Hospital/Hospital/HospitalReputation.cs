@@ -379,6 +379,10 @@ namespace Hospital
             {
                 xp *= specs.GetMassCasualtyBonusMultiplier();
             }
+            if (specs != null)
+            {
+                xp *= specs.GetReputationXpMultiplier();
+            }
 
             int deltaXp = Mathf.Max(1, Mathf.RoundToInt(xp * GetXpMultiplier()));
             string reasonKey = charityCare

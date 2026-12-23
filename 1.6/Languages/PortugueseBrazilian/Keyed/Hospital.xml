@@ -220,37 +220,46 @@
 
     <HospitalSpec_Surgery_Name>Cirurgia, Estética &amp; Biônicos</HospitalSpec_Surgery_Name>
     <HospitalSpec_Surgery_Desc>Especialize-se em operações de alta precisão, reconstrução biônica e cirurgias de alta margem.</HospitalSpec_Surgery_Desc>
-    <HospitalSpec_Surgery_L1>+10% de chance de sucesso cirúrgico em pacientes do hospital.</HospitalSpec_Surgery_L1>
-    <HospitalSpec_Surgery_L2>25% de chance de poupar 1 unidade de medicina em cirurgias concluídas.</HospitalSpec_Surgery_L2>
-    <HospitalSpec_Surgery_L3>+20% de prata em cirurgias de pacientes (desbloqueia eventos cirúrgicos de elite).</HospitalSpec_Surgery_L3>
+    <HospitalSpec_Surgery_L1>+20% de chance de sucesso e +25% de velocidade em cirurgias de pacientes.</HospitalSpec_Surgery_L1>
+    <HospitalSpec_Surgery_L2>40% de chance de poupar 1 unidade de medicina em cirurgias concluídas.</HospitalSpec_Surgery_L2>
+    <HospitalSpec_Surgery_L3>+40% de prata em cirurgias e 35% de chance de gorjeta em componentes/medicina.</HospitalSpec_Surgery_L3>
 
     <HospitalSpec_Trauma_Name>Trauma &amp; Emergência</HospitalSpec_Trauma_Name>
     <HospitalSpec_Trauma_Desc>Focado em estabilização rápida, controle de hemorragias graves e grandes ondas de Mass Casualty.</HospitalSpec_Trauma_Desc>
-    <HospitalSpec_Trauma_L1>+15% de velocidade de atendimento médico em pacientes do hospital.</HospitalSpec_Trauma_L1>
-    <HospitalSpec_Trauma_L2>-30% na taxa de sangramento de pacientes internados.</HospitalSpec_Trauma_L2>
-    <HospitalSpec_Trauma_L3>+25% de prata e XP de reputação em pacientes de Mass Casualty.</HospitalSpec_Trauma_L3>
+    <HospitalSpec_Trauma_L1>+35% de velocidade de atendimento e -40% de cansaço de médicos no Modo Caos.</HospitalSpec_Trauma_L1>
+    <HospitalSpec_Trauma_L2>-50% na taxa de sangramento de pacientes internados.</HospitalSpec_Trauma_L2>
+    <HospitalSpec_Trauma_L3>+50% de prata/XP em Mass Casualty e +35% na velocidade de cura natural de ferimentos.</HospitalSpec_Trauma_L3>
 
     <HospitalSpec_Epidemiology_Name>Epidemiologia &amp; Farmácia</HospitalSpec_Epidemiology_Name>
     <HospitalSpec_Epidemiology_Desc>Transforme o atendimento clínico em pesquisa médica enquanto domina doenças e economia de remédios.</HospitalSpec_Epidemiology_Desc>
-    <HospitalSpec_Epidemiology_L1>Médicos geram progresso na pesquisa ativa ao tratar pacientes.</HospitalSpec_Epidemiology_L1>
-    <HospitalSpec_Epidemiology_L2>+15% de qualidade no tratamento de doenças e 20% de chance de poupar medicina.</HospitalSpec_Epidemiology_L2>
-    <HospitalSpec_Epidemiology_L3>+15% na velocidade de ganho de imunidade de pacientes internados.</HospitalSpec_Epidemiology_L3>
+    <HospitalSpec_Epidemiology_L1>Médicos geram +45 de progresso na pesquisa ativa a cada atendimento.</HospitalSpec_Epidemiology_L1>
+    <HospitalSpec_Epidemiology_L2>+25% de qualidade no tratamento de doenças e 35% de chance de poupar medicina.</HospitalSpec_Epidemiology_L2>
+    <HospitalSpec_Epidemiology_L3>+35% de ganho de imunidade e 35% de chance de doação de remédios/neutroamina na alta.</HospitalSpec_Epidemiology_L3>
 
     <HospitalSpec_Maternity_Name>Maternidade &amp; Fertilidade</HospitalSpec_Maternity_Name>
     <HospitalSpec_Maternity_Desc>Ofereça cuidados obstétricos seguros e hospitalidade familiar acolhedora para toda a região.</HospitalSpec_Maternity_Desc>
-    <HospitalSpec_Maternity_L1>+15% de eficácia em cuidados obstétricos e recuperação de pacientes.</HospitalSpec_Maternity_L1>
-    <HospitalSpec_Maternity_L2>Prepara o hospital para receber gestantes de facções amigáveis.</HospitalSpec_Maternity_L2>
-    <HospitalSpec_Maternity_L3>+25% de chance de presentes e +15% de boa vontade ao dar alta.</HospitalSpec_Maternity_L3>
+    <HospitalSpec_Maternity_L1>+30% de recuperação/imunidade e avaliações de satisfação mais altas.</HospitalSpec_Maternity_L1>
+    <HospitalSpec_Maternity_L2>Reduz risco de colapso mental em pacientes (-12%) e prepara atendimento a gestantes.</HospitalSpec_Maternity_L2>
+    <HospitalSpec_Maternity_L3>+45% de chance de presentes e +30% de boa vontade ao dar alta.</HospitalSpec_Maternity_L3>
 
     <HospitalSpec_MaternityFallback_Name>Recuperação Intensiva &amp; Cuidados</HospitalSpec_MaternityFallback_Name>
     <HospitalSpec_MaternityFallback_Desc>Focado em recuperação restauradora, conforto e famílias gratas pela internação.</HospitalSpec_MaternityFallback_Desc>
-    <HospitalSpec_MaternityFallback_L1>+15% na velocidade de imunidade e recuperação de pacientes internados.</HospitalSpec_MaternityFallback_L1>
-    <HospitalSpec_MaternityFallback_L2>Prepara o hospital para pacientes frágeis de longa recuperação.</HospitalSpec_MaternityFallback_L2>
-    <HospitalSpec_MaternityFallback_L3>+25% de chance de presentes e +15% de boa vontade ao dar alta.</HospitalSpec_MaternityFallback_L3>
+    <HospitalSpec_MaternityFallback_L1>+30% de imunidade/recuperação e avaliações de satisfação mais altas.</HospitalSpec_MaternityFallback_L1>
+    <HospitalSpec_MaternityFallback_L2>Reduz risco de colapso mental em pacientes (-12%) e prepara longas recuperações.</HospitalSpec_MaternityFallback_L2>
+    <HospitalSpec_MaternityFallback_L3>+45% de chance de presentes e +30% de boa vontade ao dar alta.</HospitalSpec_MaternityFallback_L3>
 
     <HospitalSpec_Diplomacy_Name>Diplomacia &amp; Santuário</HospitalSpec_Diplomacy_Name>
     <HospitalSpec_Diplomacy_Desc>Construa confiança regional, atenda feridos sob trégua e amenize incidentes diplomáticos.</HospitalSpec_Diplomacy_Desc>
-    <HospitalSpec_Diplomacy_L1>+15% de boa vontade ganha com facções ao curar pacientes.</HospitalSpec_Diplomacy_L1>
-    <HospitalSpec_Diplomacy_L2>Permite pacientes de trégua de facções hostis não-permanentes.</HospitalSpec_Diplomacy_L2>
-    <HospitalSpec_Diplomacy_L3>-30% nas penalidades de boa vontade e reputação em mortes ou falhas cirúrgicas.</HospitalSpec_Diplomacy_L3>
+    <HospitalSpec_Diplomacy_L1>+35% de boa vontade ganha e +15% de XP de Reputação ao curar pacientes.</HospitalSpec_Diplomacy_L1>
+    <HospitalSpec_Diplomacy_L2>Permite pacientes de trégua de facções hostis não-permanentes (+5 boa vontade bônus).</HospitalSpec_Diplomacy_L2>
+    <HospitalSpec_Diplomacy_L3>-60% nas penalidades de acidentes e 25% de chance de cápsula médica aliada em boas notas.</HospitalSpec_Diplomacy_L3>
+
+    <HospitalFloatMedSaved>Medicina poupada!</HospitalFloatMedSaved>
+    <HospitalFloatResearch>+{0} Pesquisa</HospitalFloatResearch>
+    <HospitalFloatSurgeryTip>Gorjeta cirúrgica: {0}</HospitalFloatSurgeryTip>
+    <HospitalFloatSupplyDonation>Doação: {0}</HospitalFloatSupplyDonation>
+    <HospitalSpecSurgeryTipMessage>{0} ficou impressionado(a) com sua equipe cirúrgica e deixou uma gorjeta extra: {1}.</HospitalSpecSurgeryTipMessage>
+    <HospitalSpecEpidemiologySupplyMessage>{0} doou suprimentos farmacêuticos antes de partir: {1}.</HospitalSpecEpidemiologySupplyMessage>
+    <HospitalSpecDiplomacyDropMessage>{0} enviou uma cápsula de suprimentos médicos em gratidão ao seu santuário!</HospitalSpecDiplomacyDropMessage>
+    <HospitalTrucePatientArrivalNote>[Trégua Médica] Este paciente veio sob bandeira branca da facção hostil {0}. Curá-lo rende +5 de boa vontade bônus!</HospitalTrucePatientArrivalNote>
 </LanguageData>

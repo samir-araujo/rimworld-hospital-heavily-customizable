@@ -220,37 +220,46 @@
 
     <HospitalSpec_Surgery_Name>Surgery, Aesthetics &amp; Bionics</HospitalSpec_Surgery_Name>
     <HospitalSpec_Surgery_Desc>Specialize in high-precision operations, prosthetic reconstruction, and high-margin surgical care.</HospitalSpec_Surgery_Desc>
-    <HospitalSpec_Surgery_L1>+10% surgery success chance on hospital patients.</HospitalSpec_Surgery_L1>
-    <HospitalSpec_Surgery_L2>25% chance to conserve 1 medicine unit on completed patient surgeries.</HospitalSpec_Surgery_L2>
-    <HospitalSpec_Surgery_L3>+20% silver payout from patient surgeries (unlocks elite surgical events).</HospitalSpec_Surgery_L3>
+    <HospitalSpec_Surgery_L1>+20% surgery success chance and +25% surgery speed on hospital patients.</HospitalSpec_Surgery_L1>
+    <HospitalSpec_Surgery_L2>40% chance to conserve 1 medicine unit on completed patient surgeries.</HospitalSpec_Surgery_L2>
+    <HospitalSpec_Surgery_L3>+40% surgical silver payout and 35% chance of bonus tech/component tips.</HospitalSpec_Surgery_L3>
 
     <HospitalSpec_Trauma_Name>Trauma &amp; Emergency</HospitalSpec_Trauma_Name>
     <HospitalSpec_Trauma_Desc>Built for rapid stabilization, heavy bleeding control, and high-pressure Mass Casualty surges.</HospitalSpec_Trauma_Desc>
-    <HospitalSpec_Trauma_L1>+15% medical tending speed when treating hospital patients.</HospitalSpec_Trauma_L1>
-    <HospitalSpec_Trauma_L2>-30% bleed rate for admitted hospital patients.</HospitalSpec_Trauma_L2>
-    <HospitalSpec_Trauma_L3>+25% silver and reputation XP from Mass Casualty patients.</HospitalSpec_Trauma_L3>
+    <HospitalSpec_Trauma_L1>+35% medical tending speed and -40% Chaos doctor fatigue on patients.</HospitalSpec_Trauma_L1>
+    <HospitalSpec_Trauma_L2>-50% bleed rate for admitted hospital patients.</HospitalSpec_Trauma_L2>
+    <HospitalSpec_Trauma_L3>+50% Mass Casualty silver/XP and +35% natural injury healing speed.</HospitalSpec_Trauma_L3>
 
     <HospitalSpec_Epidemiology_Name>Epidemiology &amp; Pharmacy</HospitalSpec_Epidemiology_Name>
     <HospitalSpec_Epidemiology_Desc>Turn clinical care into medical research while mastering disease treatment and medicine efficiency.</HospitalSpec_Epidemiology_Desc>
-    <HospitalSpec_Epidemiology_L1>Doctors generate research progress on your active project while tending patients.</HospitalSpec_Epidemiology_L1>
-    <HospitalSpec_Epidemiology_L2>+15% disease tend quality and 20% chance to conserve medicine while tending.</HospitalSpec_Epidemiology_L2>
-    <HospitalSpec_Epidemiology_L3>+15% immunity gain speed for admitted hospital patients.</HospitalSpec_Epidemiology_L3>
+    <HospitalSpec_Epidemiology_L1>Doctors generate +45 active research progress every time they tend a patient.</HospitalSpec_Epidemiology_L1>
+    <HospitalSpec_Epidemiology_L2>+25% disease tend quality and 35% chance to conserve medicine while tending.</HospitalSpec_Epidemiology_L2>
+    <HospitalSpec_Epidemiology_L3>+35% immunity gain speed and 35% chance of pharmacy supply donations on cure.</HospitalSpec_Epidemiology_L3>
 
     <HospitalSpec_Maternity_Name>Maternity &amp; Fertility</HospitalSpec_Maternity_Name>
     <HospitalSpec_Maternity_Desc>Provide safe obstetric care and welcoming family hospitality across the region.</HospitalSpec_Maternity_Desc>
-    <HospitalSpec_Maternity_L1>+15% obstetric care and recovery effectiveness for patients.</HospitalSpec_Maternity_L1>
-    <HospitalSpec_Maternity_L2>Prepares the hospital to host expectant mothers from friendly factions.</HospitalSpec_Maternity_L2>
-    <HospitalSpec_Maternity_L3>+25% patient gift chance and +15% goodwill gain from discharged patients.</HospitalSpec_Maternity_L3>
+    <HospitalSpec_Maternity_L1>+30% recovery/immunity speed and higher patient satisfaction ratings.</HospitalSpec_Maternity_L1>
+    <HospitalSpec_Maternity_L2>Reduces patient mental break risk (-12%) and prepares expectant-mother care.</HospitalSpec_Maternity_L2>
+    <HospitalSpec_Maternity_L3>+45% patient gift chance and +30% goodwill gain from discharged patients.</HospitalSpec_Maternity_L3>
 
     <HospitalSpec_MaternityFallback_Name>Intensive Recovery &amp; Care</HospitalSpec_MaternityFallback_Name>
     <HospitalSpec_MaternityFallback_Desc>Focused on restorative recovery, comfort, and grateful returning families.</HospitalSpec_MaternityFallback_Desc>
-    <HospitalSpec_MaternityFallback_L1>+15% immunity and recovery speed for admitted patients.</HospitalSpec_MaternityFallback_L1>
-    <HospitalSpec_MaternityFallback_L2>Prepares the hospital for long-stay fragile recovery patients.</HospitalSpec_MaternityFallback_L2>
-    <HospitalSpec_MaternityFallback_L3>+25% patient gift chance and +15% goodwill gain from discharged patients.</HospitalSpec_MaternityFallback_L3>
+    <HospitalSpec_MaternityFallback_L1>+30% immunity/recovery speed and higher patient satisfaction ratings.</HospitalSpec_MaternityFallback_L1>
+    <HospitalSpec_MaternityFallback_L2>Reduces patient mental break risk (-12%) and prepares fragile recovery stays.</HospitalSpec_MaternityFallback_L2>
+    <HospitalSpec_MaternityFallback_L3>+45% patient gift chance and +30% goodwill gain from discharged patients.</HospitalSpec_MaternityFallback_L3>
 
     <HospitalSpec_Diplomacy_Name>Diplomacy &amp; Sanctuary</HospitalSpec_Diplomacy_Name>
     <HospitalSpec_Diplomacy_Desc>Build regional trust, treat wounded combatants under truce, and soften diplomatic incidents.</HospitalSpec_Diplomacy_Desc>
-    <HospitalSpec_Diplomacy_L1>+15% faction goodwill gained from curing patients.</HospitalSpec_Diplomacy_L1>
-    <HospitalSpec_Diplomacy_L2>Allows truce patients from non-permanent hostile factions to seek care.</HospitalSpec_Diplomacy_L2>
-    <HospitalSpec_Diplomacy_L3>-30% goodwill and reputation penalties from deaths or failed surgeries.</HospitalSpec_Diplomacy_L3>
+    <HospitalSpec_Diplomacy_L1>+35% faction goodwill gained and +15% Reputation XP from cured patients.</HospitalSpec_Diplomacy_L1>
+    <HospitalSpec_Diplomacy_L2>Allows truce patients from non-permanent hostile factions (+5 bonus goodwill on cure).</HospitalSpec_Diplomacy_L2>
+    <HospitalSpec_Diplomacy_L3>-60% accident penalties and 25% chance of allied medical supply drops on high ratings.</HospitalSpec_Diplomacy_L3>
+
+    <HospitalFloatMedSaved>Medicine saved!</HospitalFloatMedSaved>
+    <HospitalFloatResearch>+{0} Research</HospitalFloatResearch>
+    <HospitalFloatSurgeryTip>Surgery tip: {0}</HospitalFloatSurgeryTip>
+    <HospitalFloatSupplyDonation>Donated: {0}</HospitalFloatSupplyDonation>
+    <HospitalSpecSurgeryTipMessage>{0} was impressed by your surgical team and left a bonus tip: {1}.</HospitalSpecSurgeryTipMessage>
+    <HospitalSpecEpidemiologySupplyMessage>{0} donated pharmacy supplies before leaving: {1}.</HospitalSpecEpidemiologySupplyMessage>
+    <HospitalSpecDiplomacyDropMessage>{0} sent a medical supply drop pod in gratitude for your sanctuary's care!</HospitalSpecDiplomacyDropMessage>
+    <HospitalTrucePatientArrivalNote>[Medical Truce] This patient arrived under white flag from hostile faction {0}. Curing them awards +5 bonus goodwill!</HospitalTrucePatientArrivalNote>
 </LanguageData>

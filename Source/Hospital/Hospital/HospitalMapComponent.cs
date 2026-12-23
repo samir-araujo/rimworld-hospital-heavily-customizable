@@ -162,6 +162,7 @@ namespace Hospital
 
                 Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare, Specializations);
                 PatientUtility.GivePatientGifts(pawn, this, charityCare);
+                PatientUtility.GiveSpecializationDischargeBonuses(pawn, patientData, this, rating);
 
                 RemoveFromPatientList(pawn);
             }
