@@ -6,10 +6,9 @@
     <description>A medical training desk equipped with anatomical diagrams and suture practice tools. Colonists with Medical skill below 12 can study here during downtime to train their Medical skill.</description>
     <thingClass>Building</thingClass>
     <graphicData>
-      <texPath>Things/Building/Production/TableResearchBenchSimple</texPath>
+      <texPath>Things/Building/Misc/AnatomyDesk</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(3.5,1.5)</drawSize>
-      <color>(180, 220, 240)</color>
+      <drawSize>(3.2,1.2)</drawSize>
     </graphicData>
     <size>(3,1)</size>
     <hasInteractionCell>true</hasInteractionCell>
