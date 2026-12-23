@@ -33,7 +33,8 @@ namespace Hospital
             if (doctor.WorkTagIsDisabled(WorkTags.Caring)) yield break;
 
             float bloodLoss = BloodTransfusionUtility.GetBloodLossSeverity(clickedPawn);
-            if (bloodLoss < 0.05f || !clickedPawn.RaceProps.IsFlesh || !clickedPawn.health.CanBleed) yield break;
+            float bleedRate = clickedPawn.health?.hediffSet?.BleedRateTotal ?? 0f;
+            if ((bloodLoss < 0.01f && bleedRate <= 0f) || !clickedPawn.RaceProps.IsFlesh || !clickedPawn.health.CanBleed) yield break;
 
             Thing pack = BloodTransfusionUtility.FindClosestBloodPack(doctor);
             string pctText = bloodLoss.ToString("0%");
