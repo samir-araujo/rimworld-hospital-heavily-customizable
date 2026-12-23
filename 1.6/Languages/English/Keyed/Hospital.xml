@@ -399,4 +399,31 @@
     <HospitalEvent_Humanitarian_Text>{1} sent {0} wounded civilians as a diplomatic gesture of trust in your medical sanctuary.</HospitalEvent_Humanitarian_Text>
     <HospitalEvent_Ambassador_Title>Ambassador VIP Check-up</HospitalEvent_Ambassador_Title>
     <HospitalEvent_Ambassador_Text>A distinguished ambassador from {1} ({0} patient) booked a VIP recovery stay, boosting your hospital's regional prestige (+35 XP)!</HospitalEvent_Ambassador_Text>
+
+    <!-- Phase 3.1: Hospital Charters -->
+    <EnableHospitalCharters>Enable Hospital Charters / Operating Modes (Opt-In)</EnableHospitalCharters>
+    <EnableHospitalChartersTooltip>Unlocks Hospital Charters in Hospital Policies: Standard, Neutral Sanctuary (Red Cross raid protection + Medical Oath), Allied Medical Base (periodic allied supply care packages), and War Hospital (treats rival combatants simultaneously with Targeted Assassination Raids).</EnableHospitalChartersTooltip>
+
+    <HospitalCharterLabel>Hospital charter</HospitalCharterLabel>
+    <HospitalCharterChanged>Hospital Charter set to: {0}.</HospitalCharterChanged>
+    <HospitalCharter_Standard_Name>Standard</HospitalCharter_Standard_Name>
+    <HospitalCharter_Standard_Desc>Default RimWorld diplomacy and raid behavior with no charter restrictions.</HospitalCharter_Standard_Desc>
+    <HospitalCharter_Sanctuary_Name>Neutral Sanctuary (Red Cross)</HospitalCharter_Sanctuary_Name>
+    <HospitalCharter_Sanctuary_Desc>Greatly reduces direct raids from non-permanent hostile factions (up to 80% block if you keep 4 or fewer turrets) and allows truce patients. Bound by the Medical Oath: heavy reputation penalties for dismissing or capturing patients.</HospitalCharter_Sanctuary_Desc>
+    <HospitalCharter_AlliedBase_Name>Allied Medical Base</HospitalCharter_AlliedBase_Name>
+    <HospitalCharter_AlliedBase_Desc>Explicitly aligned with friendly factions. Allies periodically drop medical care packages (medicine, neutroamine, meals) and provide stronger emergency support.</HospitalCharter_AlliedBase_Desc>
+    <HospitalCharter_WarHospital_Name>War Hospital</HospitalCharter_WarHospital_Name>
+    <HospitalCharter_WarHospital_Desc>Admits wounded combatants from all warring factions simultaneously without enforcing truce. Triggers Targeted Assassination Raids where rival squads try to breach the ward and kill a specific admitted patient!</HospitalCharter_WarHospital_Desc>
+
+    <HospitalSanctuaryRaidBlocked>[Neutral Sanctuary] {0} respected your hospital's Red Cross neutrality and called off their raid.</HospitalSanctuaryRaidBlocked>
+    <HospitalOathBrokenDismiss>Medical Oath broken: dismissed {0}</HospitalOathBrokenDismiss>
+    <HospitalOathWarningDismiss>[Medical Oath Violated] Turning away {0} under Neutral Sanctuary cost -15 Prestige XP!</HospitalOathWarningDismiss>
+    <HospitalOathBrokenCapture>Medical Oath broken: captured {0}</HospitalOathBrokenCapture>
+    <HospitalOathWarningCapture>[Medical Oath Violated] Capturing patient {0} under Neutral Sanctuary cost -35 Prestige XP!</HospitalOathWarningCapture>
+
+    <HospitalAlliedCarePackageTitle>Allied Medical Care Package</HospitalAlliedCarePackageTitle>
+    <HospitalAlliedCarePackageText>{0} has dispatched a supply drop pod with medicine, neutroamine, and meals to support your Allied Medical Base!</HospitalAlliedCarePackageText>
+
+    <HospitalAssassinationRaidTitle>Targeted Assassination Raid: {0}</HospitalAssassinationRaidTitle>
+    <HospitalAssassinationRaidText>A hit squad from {0} has arrived to assassinate your admitted patient {1} (from {2})! Protect the ward or evacuate the target before the assassins reach them!</HospitalAssassinationRaidText>
 </LanguageData>

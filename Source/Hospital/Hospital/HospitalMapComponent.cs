@@ -33,6 +33,9 @@ namespace Hospital
         public bool AcceptSurgery;
         public bool AcceptDanger;
         public bool CharityMode;
+        public HospitalCharter Charter = HospitalCharter.Standard;
+        public Pawn CurrentAssassinationTarget;
+        public int AssassinationAlertExpiryTick;
         public HospitalReputation Reputation;
         public HospitalSpecializations Specializations;
         
@@ -80,6 +83,9 @@ namespace Hospital
             Scribe_Values.Look(ref AcceptSurgery, "acceptSurgery", true);
             Scribe_Values.Look(ref AcceptDanger, "AcceptDanger", false);
             Scribe_Values.Look(ref CharityMode, "charityMode", false);
+            Scribe_Values.Look(ref Charter, "charter", HospitalCharter.Standard);
+            Scribe_References.Look(ref CurrentAssassinationTarget, "currentAssassinationTarget");
+            Scribe_Values.Look(ref AssassinationAlertExpiryTick, "assassinationAlertExpiryTick", 0);
             Scribe_Deep.Look(ref Reputation, "reputation");
             Reputation ??= new HospitalReputation();
             Scribe_Deep.Look(ref Specializations, "specializations");
@@ -243,6 +249,11 @@ namespace Hospital
                 patientData.HasPendingSurgeryBill = false;
 
                 Reputation?.RecordPatientDismissed(pawn);
+                if (HospitalCharterUtility.GetActiveCharter(this) == HospitalCharter.NeutralSanctuary)
+                {
+                    Reputation?.DebugAddXp(-15, "HospitalOathBrokenDismiss".Translate(pawn.LabelShortCap), map);
+                    Messages.Message("HospitalOathWarningDismiss".Translate(pawn.NameFullColored), MessageTypeDefOf.NegativeEvent);
+                }
                 Messages.Message("HospitalPatientDismissed".Translate(pawn.NameFullColored), MessageTypeDefOf.NeutralEvent);
                 RemoveFromPatientList(pawn);
             }
@@ -276,6 +287,11 @@ namespace Hospital
             if (wasKnown && (pawn.IsPrisoner || pawn.IsSlave))
             {
                 Reputation?.RecordPatientCaptured(pawn);
+                if (HospitalCharterUtility.GetActiveCharter(this) == HospitalCharter.NeutralSanctuary)
+                {
+                    Reputation?.DebugAddXp(-35, "HospitalOathBrokenCapture".Translate(pawn.LabelShortCap), map);
+                    Messages.Message("HospitalOathWarningCapture".Translate(pawn.NameFullColored), MessageTypeDefOf.NegativeEvent);
+                }
             }
             if (pawn.mindState?.duty?.def != null && pawn.mindState.duty.def.defName == "Patient")
             {

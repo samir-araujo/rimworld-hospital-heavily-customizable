@@ -87,19 +87,12 @@ Prestige Tiers grant specialization points to shape the hospital's identity and 
 
 ## Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode
 
-### 3.1 Hospital Charter / Operating Modes
-Selectable in Hospital Map Policies (unlocked via reputation/relations):
-- **Standard:** Default RimWorld diplomacy and raid behavior.
-- **Neutral Sanctuary (Red Cross):**
-  - Significantly reduces direct raids from non-permanent-hostile factions.
-  - Bound by a **Medical Oath**: heavy reputation/status penalties for refusing wounded patients, harvesting organs, or building heavy offensive killboxes/turret arrays.
-  - Wounded enemies from nearby conflicts may request temporary truce treatment.
-- **Allied Medical Base:**
-  - Explicitly aligned with friendly factions; enemies treat the base normally (or as a strategic target), while allied factions visit more frequently, send periodic **care packages / supply gifts** (medicine, organs, food, neutroamine), and provide military defense.
-- **War Hospital:**
-  - Treats wounded combatants from **all warring factions simultaneously**, with no truce enforced between them.
-  - **Targeted Assassination Raids:** While a patient from Faction A is admitted, enemy Faction B may send an infiltration/hit squad whose primary goal is to breach the ward and **kill that specific patient** rather than destroy the whole colony.
-  - Encourages interior security, ward lockdown, evacuating targets, and using stationed guards rather than outer killboxes.
+### 3.1 Hospital Charter / Operating Modes ✅ Completed
+Selectable in Hospital Map Policies (`Dialog_MapSettings.cs`, `HospitalCharter.cs`, `HospitalCharter_Patches.cs`):
+- [x] **Standard:** Default RimWorld diplomacy and raid behavior.
+- [x] **Neutral Sanctuary (Red Cross):** Up to 80% chance to deter direct raids from non-permanent hostile factions (weakened to 35% if keeping >4 offensive turrets), allows truce patients, and enforces the **Medical Oath** (-15 XP on dismiss, -35 XP on capture).
+- [x] **Allied Medical Base:** Periodic allied care packages (medicine, neutroamine, meals) dropped automatically every 5 days.
+- [x] **War Hospital:** Admits rival combatants simultaneously without truce and triggers **Targeted Assassination Raids** where enemy squads specifically hunt an admitted target patient.
 
 ### 3.2 Automatic Allied Emergency Reinforcements
 - When a raid targets the colony, allied factions automatically dispatch reinforcements (drop pods or map edge) based on **Hospital Reputation** and faction goodwill — no manual Comms Console call required.

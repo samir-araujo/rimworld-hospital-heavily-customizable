@@ -342,6 +342,30 @@ namespace Hospital.Utilities
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
         }
 
+        [DebugAction(Category, "Trigger Allied Care Package now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerAlliedCarePackageNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            if (!HospitalCharterUtility.TrySendAlliedCarePackage(map, hospital))
+            {
+                Messages.Message("[Hospital Debug] No allied or high-goodwill (>=40) faction found.", MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        [DebugAction(Category, "Trigger War Hospital Assassination Raid", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerAssassinationRaidNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            if (!HospitalCharterUtility.TryTriggerAssassinationRaid(map, hospital, force: true))
+            {
+                Messages.Message("[Hospital Debug] Need at least 1 active patient and 1 hostile faction.", MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
         [DebugAction(Category, "Trigger random Niche Event now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void TriggerRandomNicheEventNow()
         {

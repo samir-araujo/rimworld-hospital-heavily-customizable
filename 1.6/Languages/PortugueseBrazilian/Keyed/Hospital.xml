@@ -399,4 +399,31 @@
     <HospitalEvent_Humanitarian_Text>{1} enviou {0} civis feridos como gesto diplomático de confiança no seu santuário médico.</HospitalEvent_Humanitarian_Text>
     <HospitalEvent_Ambassador_Title>Check-up VIP de Embaixador</HospitalEvent_Ambassador_Title>
     <HospitalEvent_Ambassador_Text>Um embaixador ilustre de {1} ({0} paciente) reservou uma estadia VIP de recuperação, elevando o prestígio regional do hospital (+35 XP)!</HospitalEvent_Ambassador_Text>
+
+    <!-- Fase 3.1: Estatutos do Hospital -->
+    <EnableHospitalCharters>Ativar Estatutos do Hospital / Modos de Operação (Opcional)</EnableHospitalCharters>
+    <EnableHospitalChartersTooltip>Desbloqueia Estatutos nas Políticas do Hospital: Padrão, Santuário Neutro (proteção Cruz Vermelha + Juramento Médico), Base Médica Aliada (cápsulas periódicas de suprimentos aliados) e Hospital de Guerra (atende combatentes rivais simultaneamente com Raids de Assassinato Direcionado).</EnableHospitalChartersTooltip>
+
+    <HospitalCharterLabel>Estatuto do hospital</HospitalCharterLabel>
+    <HospitalCharterChanged>Estatuto do Hospital definido para: {0}.</HospitalCharterChanged>
+    <HospitalCharter_Standard_Name>Padrão</HospitalCharter_Standard_Name>
+    <HospitalCharter_Standard_Desc>Diplomacia e invasões padrão do RimWorld, sem restrições de estatuto.</HospitalCharter_Standard_Desc>
+    <HospitalCharter_Sanctuary_Name>Santuário Neutro (Cruz Vermelha)</HospitalCharter_Sanctuary_Name>
+    <HospitalCharter_Sanctuary_Desc>Reduz drasticamente ataques diretos de facções hostis não-permanentes (até 80% de bloqueio mantendo até 4 torres defensivas) e permite pacientes de trégua. Sujeito ao Juramento Médico: penalidades pesadas por dispensar ou capturar pacientes.</HospitalCharter_Sanctuary_Desc>
+    <HospitalCharter_AlliedBase_Name>Base Médica Aliada</HospitalCharter_AlliedBase_Name>
+    <HospitalCharter_AlliedBase_Desc>Alinhada abertamente com facções amigas. Aliados enviam periodicamente cápsulas de suprimentos médicos (medicina, neutroamina e refeições) e oferecem suporte de emergência reforçado.</HospitalCharter_AlliedBase_Desc>
+    <HospitalCharter_WarHospital_Name>Hospital de Guerra</HospitalCharter_WarHospital_Name>
+    <HospitalCharter_WarHospital_Desc>Recebe combatentes feridos de todas as facções em guerra simultaneamente, sem exigir trégua. Dispara Raids de Assassinato Direcionado onde esquadrões inimigos tentam invadir a enfermaria para eliminar um paciente específico!</HospitalCharter_WarHospital_Desc>
+
+    <HospitalSanctuaryRaidBlocked>[Santuário Neutro] {0} respeitou a neutralidade médica do seu hospital e cancelou o ataque.</HospitalSanctuaryRaidBlocked>
+    <HospitalOathBrokenDismiss>Juramento Médico violado: dispensou {0}</HospitalOathBrokenDismiss>
+    <HospitalOathWarningDismiss>[Juramento Médico Violado] Dispensar {0} sob Santuário Neutro custou -15 XP de Prestígio!</HospitalOathWarningDismiss>
+    <HospitalOathBrokenCapture>Juramento Médico violado: capturou {0}</HospitalOathBrokenCapture>
+    <HospitalOathWarningCapture>[Juramento Médico Violado] Capturar o paciente {0} sob Santuário Neutro custou -35 XP de Prestígio!</HospitalOathWarningCapture>
+
+    <HospitalAlliedCarePackageTitle>Pacote Médico Aliado</HospitalAlliedCarePackageTitle>
+    <HospitalAlliedCarePackageText>{0} enviou uma cápsula de suprimentos com medicina, neutroamina e refeições para apoiar sua Base Médica Aliada!</HospitalAlliedCarePackageText>
+
+    <HospitalAssassinationRaidTitle>Raid de Assassinato Direcionado: {0}</HospitalAssassinationRaidTitle>
+    <HospitalAssassinationRaidText>Um esquadrão de {0} chegou para assassinar seu paciente internado {1} (de {2})! Proteja a enfermaria ou evacue o alvo antes que os assassinos o alcancem!</HospitalAssassinationRaidText>
 </LanguageData>

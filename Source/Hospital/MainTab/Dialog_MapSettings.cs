@@ -27,7 +27,8 @@ namespace Hospital.MainTab
         public override Vector2 InitialSize => new Vector2(450f,
             600f
             + (HospitalMod.Settings.EnableReputationSystem ? 35f : 0f)
-            + (HospitalMod.Settings.EnableRoomTiersAndWards ? 58f : 0f));
+            + (HospitalMod.Settings.EnableRoomTiersAndWards ? 58f : 0f)
+            + (HospitalMod.Settings.EnableHospitalCharters ? 34f : 0f));
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -82,6 +83,33 @@ namespace Hospital.MainTab
                     hospital.VipFoodPolicy != null ? hospital.VipFoodPolicy.label : "FoodPolicyUseDefault".Translate().ToString(),
                     p => hospital.VipFoodPolicy = p,
                     allowDefaultOption: true);
+            }
+
+            if (HospitalMod.Settings.EnableHospitalCharters)
+            {
+                Rect charterLabelRect = new Rect(0f, rect.y, 165f, 26f);
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Widgets.Label(charterLabelRect, "HospitalCharterLabel".Translate());
+                GenUI.ResetLabelAlign();
+                Rect charterBtnRect = new Rect(charterLabelRect.width, rect.y, inRect.width - charterLabelRect.width, 26f);
+                TooltipHandler.TipRegion(charterBtnRect, HospitalCharterUtility.GetDescription(hospital.Charter));
+                if (Widgets.ButtonText(charterBtnRect, HospitalCharterUtility.GetLabel(hospital.Charter)))
+                {
+                    List<FloatMenuOption> charterOpts = new List<FloatMenuOption>(4);
+                    foreach (HospitalCharter c in Enum.GetValues(typeof(HospitalCharter)))
+                    {
+                        HospitalCharter localCharter = c;
+                        charterOpts.Add(new FloatMenuOption(
+                            HospitalCharterUtility.GetLabel(localCharter),
+                            delegate
+                            {
+                                hospital.Charter = localCharter;
+                                Messages.Message("HospitalCharterChanged".Translate(HospitalCharterUtility.GetLabel(localCharter)), MessageTypeDefOf.NeutralEvent, false);
+                            }));
+                    }
+                    Find.WindowStack.Add(new FloatMenu(charterOpts));
+                }
+                rect.y += 32f;
             }
 
             // Blacklist pickers - keep the settings window compact by opening a dedicated dialog per category.

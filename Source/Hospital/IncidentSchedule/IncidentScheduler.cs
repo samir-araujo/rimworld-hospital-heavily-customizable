@@ -12,6 +12,7 @@ public class IncidentScheduler : MapComponent
 {
     private bool MCEtriggered;
     private bool nicheEventTriggered;
+    private bool charterEventTriggered;
     private HospitalMapComponent cachedHospital;
     private static IncidentDef patientArrivesDef;
     private static IncidentDef massCasualtyEventDef;
@@ -26,6 +27,7 @@ public class IncidentScheduler : MapComponent
         base.ExposeData();
         Scribe_Values.Look(ref MCEtriggered, "MCEtriggered");
         Scribe_Values.Look(ref nicheEventTriggered, "nicheEventTriggered", false);
+        Scribe_Values.Look(ref charterEventTriggered, "charterEventTriggered", false);
     }
 
     public override void MapComponentTick()
@@ -55,6 +57,12 @@ public class IncidentScheduler : MapComponent
         if (!isNicheDay)
         {
             nicheEventTriggered = false;
+        }
+
+        bool isCharterDay = daysPassed % 5 == 0 && daysPassed > 0;
+        if (!isCharterDay)
+        {
+            charterEventTriggered = false;
         }
 
         // Skip bed scans and RNG rolls completely when the hospital is closed
@@ -105,6 +113,23 @@ public class IncidentScheduler : MapComponent
             {
                 IncidentParms parms = new IncidentParms { target = map };
                 nicheEventTriggered = nicheEventDef.Worker.TryExecuteWorker(parms);
+            }
+        }
+
+        if (isCharterDay && !charterEventTriggered && HospitalCharterUtility.IsEnabled)
+        {
+            HospitalCharter charter = HospitalCharterUtility.GetActiveCharter(cachedHospital);
+            if (charter == HospitalCharter.AlliedMedicalBase)
+            {
+                charterEventTriggered = HospitalCharterUtility.TrySendAlliedCarePackage(map, cachedHospital);
+            }
+            else if (charter == HospitalCharter.WarHospital && cachedHospital.ActivePatientCount() > 0 && Rand.Chance(0.55f))
+            {
+                charterEventTriggered = HospitalCharterUtility.TryTriggerAssassinationRaid(map, cachedHospital);
+            }
+            else
+            {
+                charterEventTriggered = true;
             }
         }
     }

@@ -124,6 +124,10 @@ namespace Hospital.MainTab
             {
                 summary += $"  |  {"HospitalCharityBadge".Translate()}";
             }
+            if (HospitalCharterUtility.IsEnabled && hospital.Charter != HospitalCharter.Standard)
+            {
+                summary += $"  |  {HospitalCharterUtility.GetLabel(hospital.Charter)}";
+            }
 
             Rect summaryRect = new Rect(rightStart, barRect.y, barRect.xMax - rightStart, 28f);
             Text.Anchor = TextAnchor.MiddleRight;

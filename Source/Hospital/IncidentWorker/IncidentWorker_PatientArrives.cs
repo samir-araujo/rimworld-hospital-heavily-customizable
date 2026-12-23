@@ -37,7 +37,10 @@ namespace Hospital
             }
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
             bool allowHidden = HospitalMod.Settings.AllowHiddenNeutralFactions;
-            bool allowTruce = hospital.Specializations != null && hospital.Specializations.AllowsTrucePatients();
+            HospitalCharter charter = HospitalCharterUtility.GetActiveCharter(hospital);
+            bool allowTruce = (hospital.Specializations != null && hospital.Specializations.AllowsTrucePatients())
+                || charter == HospitalCharter.NeutralSanctuary
+                || charter == HospitalCharter.WarHospital;
             List<Faction> potentialPatientFactions = Find.FactionManager.AllFactions
                 .Where(f => !f.IsPlayer
                     && !f.defeated
@@ -78,8 +81,8 @@ namespace Hospital
             }
 
             // remove all factions that could get hostile with a pawn on the map - or if the player currently has hostile pawns visiting
-            // (skipped when AcceptDanger is enabled, since the player explicitly opted in to arrivals during danger)
-            if (!hospital.AcceptDanger)
+            // (skipped when AcceptDanger is enabled or under War Hospital charter, which treats rival combatants simultaneously)
+            if (!hospital.AcceptDanger && charter != HospitalCharter.WarHospital)
             {
                 potentialPatientFactions.RemoveAll(faction =>
                     activeFactions.Any(f => f.HostileTo(Faction.OfPlayer) || f.HostileTo(faction)));

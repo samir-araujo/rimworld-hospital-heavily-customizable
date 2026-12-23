@@ -44,6 +44,7 @@ public class Settings : ModSettings
     public float AutoTransfusionBloodLossThreshold = 0.35f;
     public bool EnableNicheEvents = false;
     public int NicheEventIntervalDays = 4;
+    public bool EnableHospitalCharters = false;
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
@@ -90,6 +91,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref AutoTransfusionBloodLossThreshold, "autoTransfusionBloodLossThreshold", 0.35f);
         Scribe_Values.Look(ref EnableNicheEvents, "enableNicheEvents", false);
         Scribe_Values.Look(ref NicheEventIntervalDays, "nicheEventIntervalDays", 4);
+        Scribe_Values.Look(ref EnableHospitalCharters, "enableHospitalCharters", false);
         Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
@@ -103,7 +105,7 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1250f
+        float contentHeight = 1285f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
@@ -227,6 +229,11 @@ public class Settings : ModSettings
                 "NicheEventIntervalDaysTooltip".Translate());
             NicheEventIntervalDays = Mathf.Clamp(Mathf.RoundToInt(nicheDays), 1, 15);
         }
+
+        listingStandard.CheckboxLabeled(
+            "EnableHospitalCharters".Translate(),
+            ref EnableHospitalCharters,
+            "EnableHospitalChartersTooltip".Translate());
 
         listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
@@ -474,6 +481,7 @@ public class Settings : ModSettings
         AutoTransfusionBloodLossThreshold = 0.35f;
         EnableNicheEvents = false;
         NicheEventIntervalDays = 4;
+        EnableHospitalCharters = false;
         SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
@@ -559,6 +567,7 @@ public class Settings : ModSettings
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
+        EnableHospitalCharters = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -580,6 +589,7 @@ public class Settings : ModSettings
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
+        EnableHospitalCharters = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -604,6 +614,7 @@ public class Settings : ModSettings
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
+        EnableHospitalCharters = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -624,6 +635,7 @@ public class Settings : ModSettings
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
         EnableNicheEvents = true;
+        EnableHospitalCharters = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;
