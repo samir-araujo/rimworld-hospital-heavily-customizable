@@ -110,5 +110,6 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **Incompatible with:** Original `Hospital` (`Adamas.Hospital`) — do not enable both at the same time.
 
 ## Credits & License
-- Original mod created by **Adamas**: [tomvd/Hospital](https://github.com/tomvd/Hospital) / [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2992224079).
+- **Adamas:** original author ([tomvd/Hospital](https://github.com/tomvd/Hospital), [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2992224079))
+- **Samir Araujo (SujiroKimimame):** this fork
 - Distributed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
