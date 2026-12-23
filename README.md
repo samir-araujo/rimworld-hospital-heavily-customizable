@@ -25,6 +25,8 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
   - Uses Biotech `HemogenPack` natively when active, and falls back seamlessly to `Hospital_BloodBag` when Biotech is absent (`-35%` Blood Loss per pack).
   - **4 stabilization scenarios**: automatic bedside & waiting-queue transfusions above a configurable Blood Loss threshold (`35%` default), right-click **Field Blood Transfusion + Rescue** for downed survivors, and **drafted combat transfusions** (pulling packs from the doctor's inventory first).
   - **Blood Bank**: voluntary `Draw blood bag` medical operation on healthy donors.
+- **Reputation, Specialization & Rescue Events (opt-in, default `OFF`)**:
+  - **25 distinct themed events** (configurable interval `1`–`15` days, default `4`), including **6 general events** (*Distant Crash Rescue*, *Patients at the Gate* with Accept All / Triage / Decline choices, *Charity Appeal*, live *Quality Inspection* audit, *Mysterious Fugitive* with pursuit risk, *VIP Rehab Referral*) and **19 specialization-exclusive events** across all 5 tracks (High-Society Surgery Shuttle, Regional War Wave, Cross-Faction Battle, Industrial Collapse, Regional Outbreak, Patient Zero, Medicine Shortage Appeal, Ambushed Emissary, Ambassador VIP Check-up, and more).
 - **Charity Care Policy**: Optional toggle in Hospital Policies (when Reputation is enabled) that waives patient silver bills in exchange for bonus goodwill, extra Reputation XP, Altruistic alignment, and higher thank-you gift chances.
 - **Reputation XP multiplier (`25%` – `500%`, default `100%`)**: Tune how quickly your hospital gains or loses Reputation XP.
 - **Full Brazilian Portuguese (`PortugueseBrazilian`) translation** alongside English (for both RimWorld 1.6 and 1.7).

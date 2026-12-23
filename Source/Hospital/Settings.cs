@@ -42,6 +42,8 @@ public class Settings : ModSettings
     public bool EnableRoomTiersAndWards = false;
     public bool EnableBloodTransfusions = false;
     public float AutoTransfusionBloodLossThreshold = 0.35f;
+    public bool EnableNicheEvents = false;
+    public int NicheEventIntervalDays = 4;
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
@@ -86,6 +88,8 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EnableRoomTiersAndWards, "enableRoomTiersAndWards", false);
         Scribe_Values.Look(ref EnableBloodTransfusions, "enableBloodTransfusions", false);
         Scribe_Values.Look(ref AutoTransfusionBloodLossThreshold, "autoTransfusionBloodLossThreshold", 0.35f);
+        Scribe_Values.Look(ref EnableNicheEvents, "enableNicheEvents", false);
+        Scribe_Values.Look(ref NicheEventIntervalDays, "nicheEventIntervalDays", 4);
         Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
@@ -99,11 +103,12 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1215f
+        float contentHeight = 1250f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
-            + (EnableBloodTransfusions ? 45f : 0f);
+            + (EnableBloodTransfusions ? 45f : 0f)
+            + (EnableNicheEvents ? 45f : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
@@ -203,6 +208,24 @@ public class Settings : ModSettings
                 0.80f,
                 "AutoTransfusionBloodLossThresholdTooltip".Translate());
             AutoTransfusionBloodLossThreshold = Mathf.Round(AutoTransfusionBloodLossThreshold * 20f) / 20f;
+        }
+
+        listingStandard.CheckboxLabeled(
+            "EnableNicheEvents".Translate(),
+            ref EnableNicheEvents,
+            "EnableNicheEventsTooltip".Translate());
+
+        if (EnableNicheEvents)
+        {
+            float nicheDays = NicheEventIntervalDays;
+            listingStandard.SliderLabeled(
+                "NicheEventIntervalDays".Translate(),
+                ref nicheDays,
+                nicheDays.ToString("0"),
+                1f,
+                15f,
+                "NicheEventIntervalDaysTooltip".Translate());
+            NicheEventIntervalDays = Mathf.Clamp(Mathf.RoundToInt(nicheDays), 1, 15);
         }
 
         listingStandard.GapLine();
@@ -449,6 +472,8 @@ public class Settings : ModSettings
         EnableRoomTiersAndWards = false;
         EnableBloodTransfusions = false;
         AutoTransfusionBloodLossThreshold = 0.35f;
+        EnableNicheEvents = false;
+        NicheEventIntervalDays = 4;
         SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
@@ -533,6 +558,7 @@ public class Settings : ModSettings
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
+        EnableNicheEvents = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -553,6 +579,7 @@ public class Settings : ModSettings
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
+        EnableNicheEvents = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -576,6 +603,7 @@ public class Settings : ModSettings
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
+        EnableNicheEvents = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -595,6 +623,7 @@ public class Settings : ModSettings
         EnableSpecializations = true;
         EnableRoomTiersAndWards = true;
         EnableBloodTransfusions = true;
+        EnableNicheEvents = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

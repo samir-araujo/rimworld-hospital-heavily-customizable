@@ -314,4 +314,89 @@
     <HospitalFloatMenuNoBloodPack>Blood transfusion for {0} ({1} blood loss): no blood pack available</HospitalFloatMenuNoBloodPack>
     <HospitalFloatMenuTransfuseNow>Administer blood transfusion to {0} ({1} blood loss, uses {2})</HospitalFloatMenuTransfuseNow>
     <HospitalFloatMenuFieldTransfuseAndRescue>Field blood transfusion + rescue {0} ({1} blood loss)</HospitalFloatMenuFieldTransfuseAndRescue>
+
+    <!-- Phase 2.4: Reputation, Specialization & Rescue Events -->
+    <EnableNicheEvents>Enable Reputation, Specialization &amp; Rescue Events (Opt-In)</EnableNicheEvents>
+    <EnableNicheEventsTooltip>Periodically triggers themed hospital events (distant rescues, gatekeeper queues, charity appeals, quality inspections, fugitive patients, and 19 specialization-specific events).</EnableNicheEventsTooltip>
+    <NicheEventIntervalDays>Special hospital event interval (days)</NicheEventIntervalDays>
+    <NicheEventIntervalDaysTooltip>How often (in days) the hospital checks to trigger a special reputation, rescue, or specialization event while open.</NicheEventIntervalDaysTooltip>
+
+    <HospitalChoiceAcceptAll>Open the gates (Accept all)</HospitalChoiceAcceptAll>
+    <HospitalChoiceTriageCritical>Triage (Accept 2 critical cases)</HospitalChoiceTriageCritical>
+    <HospitalChoiceDecline>Turn away</HospitalChoiceDecline>
+    <HospitalChoiceAcceptCharity>Accept free charity care</HospitalChoiceAcceptCharity>
+    <HospitalChoiceShelterFugitive>Shelter &amp; treat fugitive (High reward, risk of pursuit)</HospitalChoiceShelterFugitive>
+    <HospitalChoiceTurnAway>Refuse entry</HospitalChoiceTurnAway>
+    <HospitalChoiceTreatBothSides>Treat wounded from BOTH factions</HospitalChoiceTreatBothSides>
+    <HospitalChoiceTreatPrimaryOnly>Treat only {0}</HospitalChoiceTreatPrimaryOnly>
+    <HospitalChoiceDonateMedicine>Donate {0} medicine (+15 goodwill, +40 XP)</HospitalChoiceDonateMedicine>
+    <HospitalChoiceNotEnoughMedicine>Requires at least {0} unforbidden medicine</HospitalChoiceNotEnoughMedicine>
+    <HospitalChoiceAcceptSickInstead>Accept 3 sick villagers instead</HospitalChoiceAcceptSickInstead>
+    <HospitalChoiceAcceptExperimental>Accept high-risk experimental surgery (+1000 silver bonus)</HospitalChoiceAcceptExperimental>
+
+    <HospitalEvent_QueueAccepted>Opened the gates: {0} queued patient(s) are walking toward the hospital.</HospitalEvent_QueueAccepted>
+    <HospitalEvent_CharityAccepted>Accepted charity patients from {0}! A gratitude supply pod is inbound.</HospitalEvent_CharityAccepted>
+    <HospitalEvent_FugitiveAccepted>Sheltered fugitive VIP {0}. No pursuers detected... for now.</HospitalEvent_FugitiveAccepted>
+    <HospitalEvent_FugitivePursuers>Pursuers from {0} tracked the fugitive to your hospital!</HospitalEvent_FugitivePursuers>
+    <HospitalEvent_CrossFactionAccepted>{0} battle wounded are arriving at your hospital.</HospitalEvent_CrossFactionAccepted>
+    <HospitalEvent_MedDonated>Donated {0} medicine to {1} (+15 goodwill, +40 Prestige XP)!</HospitalEvent_MedDonated>
+    <HospitalEvent_ExperimentalAccepted>Experimental surgery client {0} has arrived.</HospitalEvent_ExperimentalAccepted>
+    <HospitalEvent_DeclinedLog>Turned away a special medical appeal</HospitalEvent_DeclinedLog>
+    <HospitalEvent_DeclinedMessage>The medical request was declined.</HospitalEvent_DeclinedMessage>
+
+    <HospitalEvent_DistantRescue_Title>Distant Crash Rescue</HospitalEvent_DistantRescue_Title>
+    <HospitalEvent_DistantRescue_Text>{0} injured survivor(s) from {1} crashed far from your landing zone and are bleeding out! Send rescuers (and field blood transfusions) to bring them to your hospital.</HospitalEvent_DistantRescue_Text>
+    <HospitalEvent_GatekeeperQueue_Title>Patients at the Gate</HospitalEvent_GatekeeperQueue_Title>
+    <HospitalEvent_GatekeeperQueue_Text>A line of injured travelers from {0} has gathered at the map edge asking for admission. Will you open the gates for everyone, triage only the critical cases, or turn them away?</HospitalEvent_GatekeeperQueue_Text>
+    <HospitalEvent_CharityRequest_Title>Charity Appeal</HospitalEvent_CharityRequest_Title>
+    <HospitalEvent_CharityRequest_Text>Impoverished villagers from {0} are begging for free medical treatment. Accepting earns major Altruism, Reputation XP, and a gratitude supply drop.</HospitalEvent_CharityRequest_Text>
+    <HospitalEvent_Inspection_Title>Hospital Quality Inspection</HospitalEvent_Inspection_Title>
+    <HospitalEvent_Inspection_Text>An inspector from {0} audited your facility!\n\nAudit Score: {1}/100\n- Survival Rate: {2}\n- Available Hospital Beds: {3}\n- Medicine Stock: {4}\n\nReward: +{5} Prestige XP and {6} silver grant.</HospitalEvent_Inspection_Text>
+    <HospitalEvent_Fugitive_Title>Mysterious Fugitive Patient</HospitalEvent_Fugitive_Title>
+    <HospitalEvent_Fugitive_Text>A gravely wounded fugitive is offering a massive +900 silver payout for urgent shelter and treatment. Accepting risks attracting pursuers from {0}.</HospitalEvent_Fugitive_Text>
+    <HospitalEvent_RehabReferral_Title>VIP Rehabilitation Referral</HospitalEvent_RehabReferral_Title>
+    <HospitalEvent_RehabReferral_Text>{0} high-profile patient(s) from {1} have been referred to your Psychiatric / Rehab Ward for a paid multi-day recovery stay.</HospitalEvent_RehabReferral_Text>
+
+    <HospitalEvent_HighSociety_Title>High-Society Surgery Shuttle</HospitalEvent_HighSociety_Title>
+    <HospitalEvent_HighSociety_Text>{0} wealthy VIP socialite(s) from {1} have arrived ahead of a grand wedding requesting premium cosmetic/bionic surgeries!</HospitalEvent_HighSociety_Text>
+    <HospitalEvent_Veteran_Title>Veteran Bionic Reconstruction</HospitalEvent_Veteran_Title>
+    <HospitalEvent_Veteran_Text>A decorated veteran from {1} ({0} patient) seeks advanced surgical reconstruction at your specialized clinic.</HospitalEvent_Veteran_Text>
+    <HospitalEvent_Experimental_Title>Experimental Surgery Offer</HospitalEvent_Experimental_Title>
+    <HospitalEvent_Experimental_Text>An eccentric patron from {0} offers a huge +1000 silver bonus if your surgical team agrees to perform a high-stakes operation.</HospitalEvent_Experimental_Text>
+    <HospitalEvent_EliteImplant_Title>Elite Implant Entourage</HospitalEvent_EliteImplant_Title>
+    <HospitalEvent_EliteImplant_Text>A VIP noble from {1} ({0} patient) has arrived expecting a luxury VIP Suite and top-tier surgical care.</HospitalEvent_EliteImplant_Text>
+
+    <HospitalEvent_RegionalWar_Title>Regional War: Wave of Wounded</HospitalEvent_RegionalWar_Title>
+    <HospitalEvent_RegionalWar_Text>Heavy fighting nearby has sent {0} bleeding combatants from {1} straight to your trauma center!</HospitalEvent_RegionalWar_Text>
+    <HospitalEvent_CrossFaction_Title>Cross-Faction Battle Wounded</HospitalEvent_CrossFaction_Title>
+    <HospitalEvent_CrossFaction_Text>A skirmish between {0} and {1} just ended nearby. Wounded fighters from both sides are requesting emergency trauma care.</HospitalEvent_CrossFaction_Text>
+    <HospitalEvent_IndustrialCollapse_Title>Mining / Industrial Collapse</HospitalEvent_IndustrialCollapse_Title>
+    <HospitalEvent_IndustrialCollapse_Text>A tunnel collapse injured {0} workers from {1}, arriving with severe trauma and heavy blood loss!</HospitalEvent_IndustrialCollapse_Text>
+    <HospitalEvent_TransportCrash_Title>Transport Crash: Mass Trauma</HospitalEvent_TransportCrash_Title>
+    <HospitalEvent_TransportCrash_Text>{0} survivors from a {1} transport crash are scattered and downed near the map edge! Mobilize rescue teams and blood packs immediately.</HospitalEvent_TransportCrash_Text>
+
+    <HospitalEvent_RegionalOutbreak_Title>Regional Outbreak</HospitalEvent_RegionalOutbreak_Title>
+    <HospitalEvent_RegionalOutbreak_Text>{0} infected patients from {1} have arrived seeking quarantine and intensive disease treatment in your ICU.</HospitalEvent_RegionalOutbreak_Text>
+    <HospitalEvent_ToxicContam_Title>Mass Toxic Contamination</HospitalEvent_ToxicContam_Title>
+    <HospitalEvent_ToxicContam_Text>{0} caravan travelers from {1} were exposed to heavy chemical toxins and require urgent detoxification and care.</HospitalEvent_ToxicContam_Text>
+    <HospitalEvent_PatientZero_Title>Mysterious Patient Zero</HospitalEvent_PatientZero_Title>
+    <HospitalEvent_PatientZero_Text>A lone traveler from {1} ({0} patient) arrived with a rare infection. Studying their case immediately granted +250 research progress!</HospitalEvent_PatientZero_Text>
+    <HospitalEvent_MedShortage_Title>Regional Medicine Shortage</HospitalEvent_MedShortage_Title>
+    <HospitalEvent_MedShortage_Text>A nearby settlement from {0} is running out of medicine during an outbreak. You can donate 10 medicine from your stockpile or admit 3 of their sick villagers.</HospitalEvent_MedShortage_Text>
+
+    <HospitalEvent_BirthCrisis_Title>Regional Maternity &amp; Care Wave</HospitalEvent_BirthCrisis_Title>
+    <HospitalEvent_BirthCrisis_Text>{0} expectant/fragile patients from {1} have traveled to your hospital seeking safe, clean rooms and attentive care.</HospitalEvent_BirthCrisis_Text>
+    <HospitalEvent_VipDelivery_Title>High-Priority VIP Care</HospitalEvent_VipDelivery_Title>
+    <HospitalEvent_VipDelivery_Text>A VIP family member from {1} ({0} patient) has arrived expecting a private VIP Suite and expert care.</HospitalEvent_VipDelivery_Text>
+    <HospitalEvent_RefugeeMother_Title>Refugee Seeking Shelter &amp; Care</HospitalEvent_RefugeeMother_Title>
+    <HospitalEvent_RefugeeMother_Text>A destitute refugee from {1} ({0} patient) arrived seeking safe care. Treating them boosts your Altruism and Prestige!</HospitalEvent_RefugeeMother_Text>
+
+    <HospitalEvent_TruceEnemy_Title>Medical Truce: Wounded Enemy</HospitalEvent_TruceEnemy_Title>
+    <HospitalEvent_TruceEnemy_Text>A severely bleeding fighter from {1} ({0} patient) arrived under white flag requesting sanctuary treatment. Curing them improves relations significantly.</HospitalEvent_TruceEnemy_Text>
+    <HospitalEvent_Emissary_Title>Ambushed Diplomatic Emissary</HospitalEvent_Emissary_Title>
+    <HospitalEvent_Emissary_Text>A VIP emissary from {1} ({0} patient) survived an ambush and sought refuge at your hospital! Your sanctuary's swift response boosted goodwill with all friendly factions.</HospitalEvent_Emissary_Text>
+    <HospitalEvent_Humanitarian_Title>Humanitarian Patient Exchange</HospitalEvent_Humanitarian_Title>
+    <HospitalEvent_Humanitarian_Text>{1} sent {0} wounded civilians as a diplomatic gesture of trust in your medical sanctuary.</HospitalEvent_Humanitarian_Text>
+    <HospitalEvent_Ambassador_Title>Ambassador VIP Check-up</HospitalEvent_Ambassador_Title>
+    <HospitalEvent_Ambassador_Text>A distinguished ambassador from {1} ({0} patient) booked a VIP recovery stay, boosting your hospital's regional prestige (+35 XP)!</HospitalEvent_Ambassador_Text>
 </LanguageData>

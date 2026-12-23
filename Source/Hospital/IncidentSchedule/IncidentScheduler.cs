@@ -11,9 +11,11 @@ namespace Hospital;
 public class IncidentScheduler : MapComponent
 {
     private bool MCEtriggered;
+    private bool nicheEventTriggered;
     private HospitalMapComponent cachedHospital;
     private static IncidentDef patientArrivesDef;
     private static IncidentDef massCasualtyEventDef;
+    private static IncidentDef nicheEventDef;
 
     public IncidentScheduler(Map map) : base(map)
     {
@@ -23,6 +25,7 @@ public class IncidentScheduler : MapComponent
     {
         base.ExposeData();
         Scribe_Values.Look(ref MCEtriggered, "MCEtriggered");
+        Scribe_Values.Look(ref nicheEventTriggered, "nicheEventTriggered", false);
     }
 
     public override void MapComponentTick()
@@ -45,6 +48,13 @@ public class IncidentScheduler : MapComponent
         if (!isMceDay)
         {
             MCEtriggered = false;
+        }
+
+        int nicheInterval = Math.Max(1, HospitalMod.Settings.NicheEventIntervalDays);
+        bool isNicheDay = daysPassed % nicheInterval == 0 && daysPassed > 0;
+        if (!isNicheDay)
+        {
+            nicheEventTriggered = false;
         }
 
         // Skip bed scans and RNG rolls completely when the hospital is closed
@@ -86,6 +96,16 @@ public class IncidentScheduler : MapComponent
             massCasualtyEventDef ??= DefDatabase<IncidentDef>.GetNamed("MassCasualtyEvent");
             IncidentParms parms = new IncidentParms { target = map };
             MCEtriggered = massCasualtyEventDef.Worker.TryExecuteWorker(parms);
+        }
+
+        if (isNicheDay && !nicheEventTriggered && HospitalMod.Settings.EnableNicheEvents)
+        {
+            nicheEventDef ??= DefDatabase<IncidentDef>.GetNamedSilentFail("Hospital_NicheEvent");
+            if (nicheEventDef != null)
+            {
+                IncidentParms parms = new IncidentParms { target = map };
+                nicheEventTriggered = nicheEventDef.Worker.TryExecuteWorker(parms);
+            }
         }
     }
 }

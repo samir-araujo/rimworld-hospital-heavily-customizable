@@ -342,6 +342,36 @@ namespace Hospital.Utilities
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
         }
 
+        [DebugAction(Category, "Trigger random Niche Event now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerRandomNicheEventNow()
+        {
+            Map map = Find.CurrentMap;
+            if (map == null) return;
+            if (!HospitalNicheEvents.TriggerRandomEligibleEvent(map))
+            {
+                Messages.Message("[Hospital Debug] Could not trigger niche event (check eligible factions).", MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        [DebugAction(Category, "Trigger specific Niche Event...", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static List<DebugActionNode> TriggerSpecificNicheEventMenu()
+        {
+            List<DebugActionNode> list = new List<DebugActionNode>();
+            foreach (HospitalNicheEventKind kind in System.Enum.GetValues(typeof(HospitalNicheEventKind)))
+            {
+                HospitalNicheEventKind localKind = kind;
+                list.Add(new DebugActionNode(localKind.ToString(), DebugActionType.Action, delegate
+                {
+                    Map map = Find.CurrentMap;
+                    if (map != null)
+                    {
+                        HospitalNicheEvents.TriggerEvent(map, localKind);
+                    }
+                }));
+            }
+            return list;
+        }
+
         [DebugAction(Category, "Spawn 10 Blood Packs (click)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void SpawnBloodPacksAtClick()
         {

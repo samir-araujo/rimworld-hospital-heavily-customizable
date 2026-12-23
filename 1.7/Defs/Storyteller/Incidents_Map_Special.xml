@@ -27,5 +27,24 @@
     <category>ThreatSmall</category>
     <letterLabel>Mass casualty event</letterLabel>
     <letterText>{0} happened nearby. {1} patients are on their way to your hospital.</letterText>
-  </IncidentDef>  
+  </IncidentDef>
+  <IncidentDef>
+    <defName>Hospital_NicheEvent</defName>
+    <label>hospital special event</label>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>Hospital.IncidentWorker_HospitalNicheEvent</workerClass>
+    <baseChance>0</baseChance>
+    <minRefireDays>2</minRefireDays>
+    <category>Misc</category>
+  </IncidentDef>
+  <LetterDef>
+    <defName>Hospital_ChoiceLetter</defName>
+    <letterClass>Hospital.ChoiceLetter_HospitalEvent</letterClass>
+    <color>(165, 195, 225)</color>
+    <flashColor>(200, 225, 255)</flashColor>
+    <flashInterval>40</flashInterval>
+    <arriveSound>LetterArrive</arriveSound>
+  </LetterDef>
 </Defs>

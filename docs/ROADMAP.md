@@ -7,8 +7,8 @@ This document outlines the planned gameplay systems, events, and modular feature
 ## Progress Overview
 
 - [x] **Phase 1 — Foundation: Reputation, Alignment, Presets & UI** *(Completed)*
-- [ ] **Phase 2 — Specializations, Room Tiers, Blood Transfusions & Niche Events** *(Next)*
-- [ ] **Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode**
+- [x] **Phase 2 — Specializations, Room Tiers, Blood Transfusions & Niche Events** *(Completed)*
+- [ ] **Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode** *(Next)*
 - [ ] **Phase 4 — Medical Academy, Staff Training & Faction Contracts**
 
 ---
@@ -78,17 +78,10 @@ Prestige Tiers grant specialization points to shape the hospital's identity and 
   - **Combat Field Tending:** Works while drafted (`Drafted => true`) and pulls packs from the doctor's inventory first.
 - [x] **Blood Bank Supply** (`Recipe_DonateBlood.cs`, `Recipes_BloodBank.xml`): Voluntary `Hospital_DonateBlood` operation on healthy colonists/volunteers to produce blood packs safely.
 
-### 2.4 Reputation, Specialization & Rescue Events
-- **Distant Crash / Escape Rescue:** One or several injured survivors crash or flee onto the map *far from the hospital landing zone* and require active rescue (pairing naturally with field blood transfusions).
-- **Map-Edge Queue / Gatekeeper Arrivals:** Patients walk in a line from the map edge (e.g., epidemic victims or a wave of refugees) and wait for player approval to either open the gates or turn them away.
-- **Specialization-Triggered Niche Events:**
-  - *Aesthetics:* A shuttle of socialites arrives ahead of a high-society wedding requesting multiple cosmetic surgeries under a tight deadline.
-  - *Epidemiology:* Regional outbreak or unknown virus requiring isolation, treatment, and research/cure synthesis.
-  - *Trauma / World Scale:* Massive regional war generating waves of wounded; nearby cross-faction battle sending wounded from both sides.
-  - *Maternity (Biotech):* Regional birth crisis sending expectant mothers seeking safe care.
-  - *Charity Events:* Requests to treat patients completely free of charge, triggering surprise delayed rewards or reputation boosts.
-  - *Quality Inspection:* A major faction inspects hospital cleanliness, capacity, supplies, and survival rate for a certification bonus.
-  - *Mysterious / Fugitive Patient:* A gravely wounded fugitive seeks shelter, risking pursuit by a hostile faction.
+### 2.4 Reputation, Specialization & Rescue Events ✅ Completed
+- [x] **25 Distinct Hospital Events** (`HospitalNicheEvents.cs`, `ChoiceLetter_HospitalEvent.cs`, `IncidentScheduler.cs`):
+  - **6 General Events:** *Distant Crash Rescue*, *Patients at the Gate* (3-way choice), *Charity Appeal* (choice + gratitude drop), *Quality Inspection* (live facility audit), *Mysterious Fugitive Patient* (choice + pursuit risk), and *VIP Rehabilitation Referral*.
+  - **19 Specialization-Triggered Events:** 4 Surgery/Aesthetics, 4 Trauma/Emergency, 4 Epidemiology/Pharmacy, 3 Maternity/Recovery, and 4 Diplomacy/Sanctuary events, plus a Dev Mode submenu to trigger any of the 25 events on demand.
 
 ---
 
