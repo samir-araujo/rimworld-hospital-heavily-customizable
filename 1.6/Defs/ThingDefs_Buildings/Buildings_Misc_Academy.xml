@@ -8,11 +8,11 @@
     <graphicData>
       <texPath>Things/Building/Misc/AnatomyDesk</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(3.2,1.2)</drawSize>
+      <drawSize>(1.6,2.133)</drawSize>
     </graphicData>
-    <size>(3,1)</size>
+    <size>(1,2)</size>
     <hasInteractionCell>true</hasInteractionCell>
-    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <interactionCellOffset>(1,0,0)</interactionCellOffset>
     <costStuffCount>60</costStuffCount>
     <stuffCategories>
       <li>Woody</li>

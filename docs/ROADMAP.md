@@ -109,7 +109,7 @@ Selectable in Hospital Map Policies (`Dialog_MapSettings.cs`, `HospitalCharter.c
 ### 4.1 Staff Training & Mentorship ✅ Completed
 - [x] **Mentor / Resident System** (`HospitalAcademy.cs`, `MainTabWindow_Hospital.cs`): Assign Mentors and Residents in the Academy & Contracts tab; Residents gain accelerated Medical XP when Mentors treat/operate (+350/+900 XP), and nearby Residents give Mentors +12% tend speed.
 - [x] **Under-Pressure Interns** (`HospitalAcademy.cs`, `Thoughts_HospitalAcademy.xml`): Junior Residents (<8 Medicine) succeeding during Mass Casualty or Chaos Mode earn huge bonus Medical XP + *Saved a life under pressure* (+8 mood); failures/deaths inflict *Residency shift trauma* (-6 mood).
-- [x] **Training Station (`Hospital_AnatomyDesk`):** Constructible Anatomy Study Desk (`Buildings_Misc_Academy.xml`, `JobDriver_StudyAnatomy.cs`) allowing colonists to train Medical skill during downtime up to level 12.
+- [x] **Training Station (`Hospital_AnatomyDesk`):** Constructible 1x2 Anatomy Study Desk with custom textures (`Buildings_Misc_Academy.xml`, `JobDriver_StudyAnatomy.cs`) allowing colonists to train Medical skill during downtime up to level 12.
 - [x] **Visiting Specialists & Exchange Residents:** Host Specialist Workshops (+2000 Medical XP colony-wide for 400 silver) or Exchange Residents (+250 silver tuition & +25 Prestige XP).
 
 ### 4.2 Faction Contracts & Emergency Logistics ✅ Completed
