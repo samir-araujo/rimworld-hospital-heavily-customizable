@@ -37,6 +37,11 @@ public class Billing_Tend_Patch
                         conserved.stackCount = 1;
                         GenPlace.TryPlaceThing(conserved, doctor.Position, doctor.Map, ThingPlaceMode.Near);
                         MoteMaker.ThrowText(doctor.DrawPos, doctor.Map, "HospitalFloatMedSaved".Translate(), new Color(0.45f, 0.95f, 0.45f), 3.2f);
+                        Messages.Message(
+                            "HospitalSpecTendMedSavedMessage".Translate(doctor.LabelShortCap, conserved.LabelCap, patient.NameFullColored),
+                            doctor,
+                            MessageTypeDefOf.PositiveEvent,
+                            historical: false);
                     }
                 }
 
@@ -44,18 +49,25 @@ public class Billing_Tend_Patch
                 float researchGain = hospitalMapComponent.Specializations != null
                     ? hospitalMapComponent.Specializations.GetMedicalResearchPerTend()
                     : 0f;
-                if (researchGain > 0f && Find.ResearchManager.GetProject() != null)
+                ResearchProjectDef activeProj = Find.ResearchManager.GetProject();
+                if (researchGain > 0f && activeProj != null)
                 {
                     Find.ResearchManager.ResearchPerformed(researchGain, doctor);
+                    int gainInt = Mathf.RoundToInt(researchGain);
                     if (doctor.Map != null)
                     {
                         MoteMaker.ThrowText(
                             doctor.DrawPos + new Vector3(0f, 0f, 0.35f),
                             doctor.Map,
-                            "HospitalFloatResearch".Translate(Mathf.RoundToInt(researchGain)),
+                            "HospitalFloatResearch".Translate(gainInt),
                             new Color(0.45f, 0.82f, 1f),
                             3.2f);
                     }
+                    Messages.Message(
+                        "HospitalSpecResearchMessage".Translate(doctor.LabelShortCap, gainInt, activeProj.LabelCap),
+                        doctor,
+                        MessageTypeDefOf.SilentInput,
+                        historical: false);
                 }
 
                 PatientUtility.ApplyChaosDoctorFatigue(doctor, 0.06f, hospitalMapComponent);

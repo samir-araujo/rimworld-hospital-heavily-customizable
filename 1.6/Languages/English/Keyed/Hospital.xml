@@ -221,7 +221,7 @@
     <HospitalSpec_Surgery_Name>Surgery, Aesthetics &amp; Bionics</HospitalSpec_Surgery_Name>
     <HospitalSpec_Surgery_Desc>Specialize in high-precision operations, prosthetic reconstruction, and high-margin surgical care.</HospitalSpec_Surgery_Desc>
     <HospitalSpec_Surgery_L1>+20% surgery success chance and +25% surgery speed on hospital patients.</HospitalSpec_Surgery_L1>
-    <HospitalSpec_Surgery_L2>40% chance to conserve 1 medicine unit on completed patient surgeries.</HospitalSpec_Surgery_L2>
+    <HospitalSpec_Surgery_L2>50% chance to conserve 1 medicine unit on completed patient surgeries.</HospitalSpec_Surgery_L2>
     <HospitalSpec_Surgery_L3>+40% surgical silver payout and 35% chance of bonus tech/component tips.</HospitalSpec_Surgery_L3>
 
     <HospitalSpec_Trauma_Name>Trauma &amp; Emergency</HospitalSpec_Trauma_Name>
@@ -262,4 +262,8 @@
     <HospitalSpecEpidemiologySupplyMessage>{0} donated pharmacy supplies before leaving: {1}.</HospitalSpecEpidemiologySupplyMessage>
     <HospitalSpecDiplomacyDropMessage>{0} sent a medical supply drop pod in gratitude for your sanctuary's care!</HospitalSpecDiplomacyDropMessage>
     <HospitalTrucePatientArrivalNote>[Medical Truce] This patient arrived under white flag from hostile faction {0}. Curing them awards +5 bonus goodwill!</HospitalTrucePatientArrivalNote>
+    <HospitalSurgeonFallback>A surgeon</HospitalSurgeonFallback>
+    <HospitalSpecSurgeryMedSavedMessage>[Surgery] {0} conserved {1} during {2}'s surgery!</HospitalSpecSurgeryMedSavedMessage>
+    <HospitalSpecTendMedSavedMessage>[Pharmacy] {0} conserved {1} while tending {2}!</HospitalSpecTendMedSavedMessage>
+    <HospitalSpecResearchMessage>[Epidemiology] {0} generated +{1} research progress on {2}.</HospitalSpecResearchMessage>
 </LanguageData>

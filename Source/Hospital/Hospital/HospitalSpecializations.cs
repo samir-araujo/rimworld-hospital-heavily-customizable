@@ -164,7 +164,7 @@ namespace Hospital
 
         public float GetSurgeryFreeMedicineChance()
         {
-            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 2 ? 0.40f : 0f;
+            return GetLevel(HospitalSpecialization.SurgeryAesthetics) >= 2 ? 0.50f : 0f;
         }
 
         public float GetSurgerySilverMultiplier()

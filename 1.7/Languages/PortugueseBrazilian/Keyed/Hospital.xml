@@ -221,7 +221,7 @@
     <HospitalSpec_Surgery_Name>Cirurgia, Estética &amp; Biônicos</HospitalSpec_Surgery_Name>
     <HospitalSpec_Surgery_Desc>Especialize-se em operações de alta precisão, reconstrução biônica e cirurgias de alta margem.</HospitalSpec_Surgery_Desc>
     <HospitalSpec_Surgery_L1>+20% de chance de sucesso e +25% de velocidade em cirurgias de pacientes.</HospitalSpec_Surgery_L1>
-    <HospitalSpec_Surgery_L2>40% de chance de poupar 1 unidade de medicina em cirurgias concluídas.</HospitalSpec_Surgery_L2>
+    <HospitalSpec_Surgery_L2>50% de chance de poupar 1 unidade de medicina em cirurgias concluídas.</HospitalSpec_Surgery_L2>
     <HospitalSpec_Surgery_L3>+40% de prata em cirurgias e 35% de chance de gorjeta em componentes/medicina.</HospitalSpec_Surgery_L3>
 
     <HospitalSpec_Trauma_Name>Trauma &amp; Emergência</HospitalSpec_Trauma_Name>
@@ -262,4 +262,8 @@
     <HospitalSpecEpidemiologySupplyMessage>{0} doou suprimentos farmacêuticos antes de partir: {1}.</HospitalSpecEpidemiologySupplyMessage>
     <HospitalSpecDiplomacyDropMessage>{0} enviou uma cápsula de suprimentos médicos em gratidão ao seu santuário!</HospitalSpecDiplomacyDropMessage>
     <HospitalTrucePatientArrivalNote>[Trégua Médica] Este paciente veio sob bandeira branca da facção hostil {0}. Curá-lo rende +5 de boa vontade bônus!</HospitalTrucePatientArrivalNote>
+    <HospitalSurgeonFallback>Um cirurgião</HospitalSurgeonFallback>
+    <HospitalSpecSurgeryMedSavedMessage>[Cirurgia] {0} poupou {1} na cirurgia de {2}!</HospitalSpecSurgeryMedSavedMessage>
+    <HospitalSpecTendMedSavedMessage>[Farmácia] {0} poupou {1} ao atender {2}!</HospitalSpecTendMedSavedMessage>
+    <HospitalSpecResearchMessage>[Epidemiologia] {0} gerou +{1} de progresso de pesquisa em {2}.</HospitalSpecResearchMessage>
 </LanguageData>

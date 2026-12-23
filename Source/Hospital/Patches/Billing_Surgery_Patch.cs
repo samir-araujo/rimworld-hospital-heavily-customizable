@@ -55,7 +55,7 @@ public class Billing_Surgery_Patch
             // already removed from the roster) is naturally not billed.
             if (__state != null)
             {
-                BillingHelper.BillForSurgery(__state, __instance);
+                BillingHelper.BillForSurgery(__state, __instance, billDoer);
                 __state.IsPatient(out HospitalMapComponent hosp);
                 PatientUtility.ApplyChaosDoctorFatigue(billDoer, 0.15f, hosp);
             }
@@ -67,7 +67,7 @@ public class Billing_Surgery_Patch
     /// </summary>
     public static class BillingHelper
     {
-        public static void BillForSurgery(Pawn pawn, Bill bill)
+        public static void BillForSurgery(Pawn pawn, Bill bill, Pawn billDoer = null)
         {
             if (!pawn.IsPatient(out var hospital) || !hospital.GetPatientData(pawn, out var patientData)) return;
             if (bill?.recipe == null) return;
@@ -114,6 +114,12 @@ public class Billing_Surgery_Patch
                     conserved.stackCount = 1;
                     GenPlace.TryPlaceThing(conserved, pawn.Position, pawn.Map, ThingPlaceMode.Near);
                     MoteMaker.ThrowText(pawn.DrawPos, pawn.Map, "HospitalFloatMedSaved".Translate(), new Color(0.45f, 0.95f, 0.45f), 3.5f);
+                    string surgeonName = billDoer != null ? billDoer.LabelShortCap : "HospitalSurgeonFallback".Translate().ToString();
+                    Messages.Message(
+                        "HospitalSpecSurgeryMedSavedMessage".Translate(surgeonName, conserved.LabelCap, pawn.NameFullColored),
+                        pawn,
+                        MessageTypeDefOf.PositiveEvent,
+                        historical: false);
                 }
             }
 
@@ -132,7 +138,7 @@ public class Billing_Surgery_Patch
                 case MedicalCareCategory.Best:
                     return ThingDefOf.MedicineUltratech ?? ThingDefOf.MedicineIndustrial;
                 default:
-                    return null;
+                    return ThingDefOf.MedicineHerbal;
             }
         }
 
