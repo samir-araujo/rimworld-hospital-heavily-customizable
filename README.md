@@ -1,3 +1,5 @@
+![Hospital (Heavily Customizable) banner](About/preview.png)
+
 # Hospital (Heavily Customizable)
 
 ## 🏥 NEW: Full Overhaul — a completely new gameplay mode!
