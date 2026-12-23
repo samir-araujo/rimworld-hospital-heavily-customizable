@@ -128,15 +128,54 @@ namespace Hospital.Utilities
                 return;
             }
 
-            List<Hediff> hediffs = new List<Hediff>(pawn.health.hediffSet.hediffs);
-            for (int i = 0; i < hediffs.Count; i++)
+            CureAndDischargeSinglePatient(pawn, hospital);
+        }
+
+        [DebugAction(Category, "Cure & discharge ALL patients", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void CureAllPatientsNow()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+
+            List<Pawn> activePatients = new List<Pawn>();
+            foreach (var pair in hospital.Patients)
             {
-                Hediff h = hediffs[i];
-                if (h.def.isBad || h is Hediff_Injury || h.TendableNow())
+                if (pair.Key != null && !pair.Key.Dead && !pair.Key.Destroyed && !pair.Value.Dismissed)
                 {
-                    pawn.health.RemoveHediff(h);
+                    activePatients.Add(pair.Key);
                 }
             }
+
+            if (activePatients.Count == 0)
+            {
+                Messages.Message("[Hospital Debug] No active patients to cure.", MessageTypeDefOf.NeutralEvent, false);
+                return;
+            }
+
+            for (int i = 0; i < activePatients.Count; i++)
+            {
+                CureAndDischargeSinglePatient(activePatients[i], hospital);
+            }
+
+            Messages.Message($"[Hospital Debug] Cured and discharged {activePatients.Count} patient(s).", MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction(Category, "Full heal pawn (restore limbs & conditions)", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void FullHealAnyPawn(Pawn pawn)
+        {
+            if (pawn == null || pawn.Dead)
+            {
+                Messages.Message("[Hospital Debug] Select a living pawn to heal.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            FullHealPawnInternal(pawn);
+            Messages.Message($"[Hospital Debug] Fully healed {pawn.LabelShortCap} (limbs & conditions restored).", MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        private static void CureAndDischargeSinglePatient(Pawn pawn, HospitalMapComponent hospital)
+        {
+            FullHealPawnInternal(pawn);
 
             if (hospital.GetPatientData(pawn, out PatientData data))
             {
@@ -148,6 +187,40 @@ namespace Hospital.Utilities
             }
 
             hospital.PatientLeaves(pawn);
+        }
+
+        private static void FullHealPawnInternal(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null) return;
+
+            // Remove missing parts first (restoring limbs/organs), then all injuries, diseases, addictions, and negative conditions.
+            // Keeps beneficial implants/bionics intact.
+            List<Hediff> hediffs = new List<Hediff>(pawn.health.hediffSet.hediffs);
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                Hediff h = hediffs[i];
+                if (h == null) continue;
+                bool shouldRemove = h is Hediff_MissingPart
+                    || h is Hediff_Injury
+                    || h is Hediff_Addiction
+                    || h.def.isBad
+                    || h.TendableNow()
+                    || h.def == HediffDefOf.BloodLoss
+                    || h.def == HediffDefOf.Anesthetic
+                    || h.def == HediffDefOf.Malnutrition
+                    || h.def == HediffDefOf.Hypothermia
+                    || h.def == HediffDefOf.Heatstroke
+                    || h.def == HediffDefOf.ToxicBuildup;
+
+                if (shouldRemove)
+                {
+                    pawn.health.RemoveHediff(h);
+                }
+            }
+
+            pawn.health.hediffSet.DirtyCache();
+            pawn.health.capacities.Clear();
+            pawn.health.CheckForStateChange(null, null);
         }
     }
 }

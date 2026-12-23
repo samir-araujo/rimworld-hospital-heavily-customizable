@@ -379,11 +379,32 @@ namespace Hospital
                 {
                     continue;
                 }
-                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
-                if (comp != null && comp.Hospital)
+                if (bed.IsForbidden(Faction.OfPlayer))
                 {
-                    count++;
+                    continue;
                 }
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp == null || !comp.Hospital)
+                {
+                    continue;
+                }
+
+                // Skip beds currently occupied by non-patients (e.g. injured colonists) or dismissed patients
+                bool occupiedByNonActivePatient = false;
+                foreach (Pawn occupant in bed.CurOccupants)
+                {
+                    if (occupant != null && (!Patients.TryGetValue(occupant, out PatientData data) || data.Dismissed))
+                    {
+                        occupiedByNonActivePatient = true;
+                        break;
+                    }
+                }
+                if (occupiedByNonActivePatient)
+                {
+                    continue;
+                }
+
+                count++;
             }
             return count;
         }
