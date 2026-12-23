@@ -40,10 +40,18 @@ namespace Hospital.MainTab
                 Vector2 baseSize = base.RequestedTabSize;
                 if (HospitalMod.Settings.EnableReputationSystem && currentTab != HospitalTab.Patients)
                 {
-                    return new Vector2(Mathf.Max(baseSize.x, 940f), Mathf.Max(baseSize.y, 500f));
+                    float desiredHeight = currentTab == HospitalTab.Specializations ? 580f : 520f;
+                    return new Vector2(Mathf.Max(baseSize.x, 980f), Mathf.Max(baseSize.y, desiredHeight));
                 }
                 return baseSize;
             }
+        }
+
+        private void SwitchTab(HospitalTab tab)
+        {
+            if (currentTab == tab) return;
+            currentTab = tab;
+            SetInitialSizeAndPosition();
         }
 
         public override void DoWindowContents(Rect rect)
@@ -57,7 +65,7 @@ namespace Hospital.MainTab
 
             if (currentTab == HospitalTab.Specializations && !HospitalMod.Settings.EnableSpecializations)
             {
-                currentTab = HospitalTab.Overview;
+                SwitchTab(HospitalTab.Overview);
             }
 
             HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
@@ -85,8 +93,8 @@ namespace Hospital.MainTab
             Rect patientsTabRect = new Rect(barRect.x, barRect.y, tabWidth, 28f);
             Rect overviewTabRect = new Rect(patientsTabRect.xMax + 6f, barRect.y, tabWidth + 24f, 28f);
 
-            DrawTabButton(patientsTabRect, "HospitalTabPatients".Translate(), currentTab == HospitalTab.Patients, () => currentTab = HospitalTab.Patients);
-            DrawTabButton(overviewTabRect, "HospitalTabOverview".Translate(), currentTab == HospitalTab.Overview, () => currentTab = HospitalTab.Overview);
+            DrawTabButton(patientsTabRect, "HospitalTabPatients".Translate(), currentTab == HospitalTab.Patients, () => SwitchTab(HospitalTab.Patients));
+            DrawTabButton(overviewTabRect, "HospitalTabOverview".Translate(), currentTab == HospitalTab.Overview, () => SwitchTab(HospitalTab.Overview));
 
             float rightStart = overviewTabRect.xMax + 12f;
             if (HospitalMod.Settings.EnableSpecializations)
@@ -98,7 +106,7 @@ namespace Hospital.MainTab
                     ? $"{("HospitalTabSpecializations".Translate())} ({avail})"
                     : "HospitalTabSpecializations".Translate().ToString();
                 Rect specTabRect = new Rect(overviewTabRect.xMax + 6f, barRect.y, tabWidth + 24f, 28f);
-                DrawTabButton(specTabRect, specTabLabel, currentTab == HospitalTab.Specializations, () => currentTab = HospitalTab.Specializations);
+                DrawTabButton(specTabRect, specTabLabel, currentTab == HospitalTab.Specializations, () => SwitchTab(HospitalTab.Specializations));
                 rightStart = specTabRect.xMax + 12f;
             }
 
@@ -357,19 +365,25 @@ namespace Hospital.MainTab
             int availablePoints = specs.GetAvailablePoints(rep);
 
             // Header bar with point count, hint, and Respec button
-            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 54f);
+            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 66f);
             Widgets.DrawMenuSection(headerRect);
             Rect hInner = headerRect.ContractedBy(10f);
 
+            float respecWidth = 230f;
+            Rect respecRect = new Rect(hInner.xMax - respecWidth, hInner.y + 6f, respecWidth, 30f);
+
             Text.Font = GameFont.Medium;
             GUI.color = availablePoints > 0 ? GoldColor : Color.white;
-            Widgets.Label(new Rect(hInner.x, hInner.y, 320f, 30f),
+            Widgets.Label(new Rect(hInner.x, hInner.y - 2f, respecRect.x - hInner.x - 10f, 28f),
                 "HospitalSpecPointsHeader".Translate(availablePoints, totalPoints));
             GUI.color = Color.white;
             Text.Font = GameFont.Small;
 
-            float respecWidth = 210f;
-            Rect respecRect = new Rect(hInner.xMax - respecWidth, hInner.y + 2f, respecWidth, 28f);
+            Rect hintRect = new Rect(hInner.x, hInner.y + 26f, respecRect.x - hInner.x - 10f, 22f);
+            GUI.color = new Color(0.82f, 0.86f, 0.92f);
+            Widgets.Label(hintRect, "HospitalSpecPointsHint".Translate());
+            GUI.color = Color.white;
+
             float cooldownDays = specs.GetRespecCooldownDaysRemaining();
             string respecLabel;
             if (cooldownDays > 0f)
@@ -391,11 +405,6 @@ namespace Hospital.MainTab
             {
                 specs.TryRespec();
             }
-            GUI.color = Color.white;
-
-            Rect hintRect = new Rect(hInner.x + 324f, hInner.y + 4f, respecRect.x - (hInner.x + 334f), 28f);
-            GUI.color = new Color(0.82f, 0.86f, 0.92f);
-            Widgets.Label(hintRect, "HospitalSpecPointsHint".Translate());
             GUI.color = Color.white;
 
             // Scrollable list of the 5 specialization tracks
