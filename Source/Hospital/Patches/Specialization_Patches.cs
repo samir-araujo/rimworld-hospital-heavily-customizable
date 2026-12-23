@@ -86,6 +86,10 @@ namespace Hospital.Patches
                 else if (___stat == StatDefOf.MedicalTendSpeed)
                 {
                     float bonus = hospital.Specializations.GetTendSpeedBonus();
+                    if (hospital.Academy != null && hospital.Academy.HasNearbyResident(pawn))
+                    {
+                        bonus += 0.12f;
+                    }
                     if (bonus > 0f)
                     {
                         __result *= 1f + bonus;

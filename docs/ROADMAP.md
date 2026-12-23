@@ -9,7 +9,7 @@ This document outlines the planned gameplay systems, events, and modular feature
 - [x] **Phase 1 — Foundation: Reputation, Alignment, Presets & UI** *(Completed)*
 - [x] **Phase 2 — Specializations, Room Tiers, Blood Transfusions & Niche Events** *(Completed)*
 - [x] **Phase 3 — Hospital Charters, Allied Defense & War Hospital Mode** *(Completed)*
-- [ ] **Phase 4 — Medical Academy, Staff Training & Faction Contracts** *(Next)*
+- [x] **Phase 4 — Medical Academy, Staff Training & Faction Contracts** *(Completed)*
 
 ---
 
@@ -104,17 +104,14 @@ Selectable in Hospital Map Policies (`Dialog_MapSettings.cs`, `HospitalCharter.c
 
 ---
 
-## Phase 4 — Medical Academy, Staff Training & Faction Contracts
+## Phase 4 — Medical Academy, Staff Training & Faction Contracts ✅ Completed
 
-### 4.1 Staff Training & Mentorship
-- **Mentor / Resident System:** Assign an experienced doctor as **Mentor** and a junior colonist as **Resident/Intern**. Residents observe and assist during treatments/surgeries, gaining accelerated Medical XP and slightly speeding up procedures.
-- **Under-Pressure Interns (Mass Casualty):** When senior doctors are overwhelmed during a Mass Casualty event, residents can be forced to handle procedures above their comfort level:
-  - Gains a temporary **Under Pressure / Nervous** state (increased failure risk, slower work speed).
-  - **Success:** Grants a massive Medical XP bonus and a positive mood buff (*"Saved a life under pressure"*).
-  - **Failure:** Inflicts a temporary guilt/trauma mood debuff, adding organic colony drama.
-- **Training Stations:** Constructible practice dummy or anatomy study desk allowing colonists to train Medical skill during downtime up to a soft level cap.
-- **Visiting Specialists & Exchange Residents:** High-reputation hospitals can host visiting allied doctors (temporary XP/quality workshops) or accept allied interns who help with cleaning, feeding, and basic tending in exchange for silver and reputation.
+### 4.1 Staff Training & Mentorship ✅ Completed
+- [x] **Mentor / Resident System** (`HospitalAcademy.cs`, `MainTabWindow_Hospital.cs`): Assign Mentors and Residents in the Academy & Contracts tab; Residents gain accelerated Medical XP when Mentors treat/operate (+350/+900 XP), and nearby Residents give Mentors +12% tend speed.
+- [x] **Under-Pressure Interns** (`HospitalAcademy.cs`, `Thoughts_HospitalAcademy.xml`): Junior Residents (<8 Medicine) succeeding during Mass Casualty or Chaos Mode earn huge bonus Medical XP + *Saved a life under pressure* (+8 mood); failures/deaths inflict *Residency shift trauma* (-6 mood).
+- [x] **Training Station (`Hospital_AnatomyDesk`):** Constructible Anatomy Study Desk (`Buildings_Misc_Academy.xml`, `JobDriver_StudyAnatomy.cs`) allowing colonists to train Medical skill during downtime up to level 12.
+- [x] **Visiting Specialists & Exchange Residents:** Host Specialist Workshops (+2000 Medical XP colony-wide for 400 silver) or Exchange Residents (+250 silver tuition & +25 Prestige XP).
 
-### 4.2 Faction Contracts & Emergency Logistics
-- **Medical Contracts:** Sign timed agreements (e.g., 15 days) with a faction guaranteeing priority care and a target survival rate (e.g., 90%+) in exchange for regular silver stipends or weekly medical supply caravans (medicine, neutroamine, components, prosthetics). Breaching a contract penalizes reputation and goodwill.
-- **Emergency Supply Drops:** If medicine stocks drop critically low during an active Mass Casualty event, allied factions can drop emergency medical supplies billed against colony silver or hospital prestige.
+### 4.2 Faction Contracts & Emergency Logistics ✅ Completed
+- [x] **Medical Contracts** (`HospitalContracts.cs`): Sign up to 2 simultaneous 15-day agreements with friendly factions (90%+ survival target) for periodic 5-day Silver Stipends or Medical Supply Caravans plus completion bonuses (or breach penalties).
+- [x] **Emergency Supply Drops:** Automatic or on-demand emergency drops of 10 Industrial Medicine, 10 Herbal Medicine, and 5 Blood Packs when stocks fall critically low, billed against colony silver or prestige.

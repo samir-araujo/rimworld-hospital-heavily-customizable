@@ -13,4 +13,17 @@
     </requiredCapacities>
     <prioritizeSustains>true</prioritizeSustains>
   </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_TrainMedicine</defName>
+    <label>study anatomy</label>
+    <giverClass>Hospital.WorkGiver_TrainMedicine</giverClass>
+    <workType>Doctor</workType>
+    <verb>study at</verb>
+    <gerund>studying at</gerund>
+    <priorityInType>15</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+      <li>Sight</li>
+    </requiredCapacities>
+  </WorkGiverDef>
 </Defs>

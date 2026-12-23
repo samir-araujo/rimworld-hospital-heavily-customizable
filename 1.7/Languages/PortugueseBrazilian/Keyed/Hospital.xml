@@ -462,4 +462,66 @@
     <HospitalGarrisonArrivedText>{0} guarda(s) de {1} chegaram para patrulhar e defender o seu hospital! Eles dormirão exclusivamente nas camas designadas como Alojamento Guarnição.</HospitalGarrisonArrivedText>
     <HospitalGarrisonDismissed>A guarnição aliada estacionada foi dispensada e está deixando o mapa.</HospitalGarrisonDismissed>
     <HospitalGarrisonWithdrewRelations>Devido à piora nas relações com {0}, a guarnição aliada estacionada se retirou do hospital.</HospitalGarrisonWithdrewRelations>
+
+    <!-- Fase 4: Academia Médica, Treinamento de Equipe e Contratos de Facções -->
+    <EnableMedicalAcademy>Ativar Academia Médica e Treinamento de Equipe (Opcional)</EnableMedicalAcademy>
+    <EnableMedicalAcademyTooltip>Desbloqueia papéis de Mentor/Residente (XP Médico acelerado + 12% velocidade do mentor), Internos Sob Pressão durante crises, a Mesa de Estudos Anatômicos (treina Medicina até o nível 12), Workshops de Especialistas e Residentes de Intercâmbio.</EnableMedicalAcademyTooltip>
+    <EnableFactionContracts>Ativar Contratos Médicos de Facções e Logística de Emergência (Opcional)</EnableFactionContracts>
+    <EnableFactionContractsTooltip>Permite assinar Contratos Médicos de 15 dias com facções amigáveis por estipêndios de prata ou suprimentos a cada 5 dias (meta de 90%+ de sobrevivência), além de Cápsulas Médicas de Emergência quando o estoque de remédios fica crítico.</EnableFactionContractsTooltip>
+
+    <HospitalTabAcademyContracts>Academia &amp; Contratos</HospitalTabAcademyContracts>
+    <HospitalAcademyTitle>Academia Médica &amp; Mentoria</HospitalAcademyTitle>
+    <HospitalAcademyDisabledHint>Ative a Academia Médica nas Configurações do Mod para designar Mentores e Residentes, realizar workshops e treinar sua equipe.</HospitalAcademyDisabledHint>
+    <HospitalAcademyDesc>Designe Mentores e Residentes abaixo. Residentes ganham XP Médico acelerado quando Mentores atendem pacientes, e Residentes juniores (&lt;8 Med) ganham bônus massivo de XP e humor ao salvar vidas sob pressão.</HospitalAcademyDesc>
+    <HospitalAcademyRosterHeader>Papéis de Mentoria da Equipe (clique para alternar):</HospitalAcademyRosterHeader>
+    <HospitalRoleNone>Nenhum</HospitalRoleNone>
+    <HospitalRoleMentor>Mentor</HospitalRoleMentor>
+    <HospitalRoleResident>Residente</HospitalRoleResident>
+
+    <HospitalWorkshopBtn>Workshop Especialista ({0} prata)</HospitalWorkshopBtn>
+    <HospitalWorkshopCooldownBtn>Workshop pronto em {0}d</HospitalWorkshopCooldownBtn>
+    <HospitalExchangeBtn>Residente Intercâmbio (+250 Ag)</HospitalExchangeBtn>
+    <HospitalExchangeCooldownBtn>Intercâmbio pronto em {0}d</HospitalExchangeCooldownBtn>
+    <HospitalAcademyCooldown>Em recarga — disponível novamente em {0} dia(s).</HospitalAcademyCooldown>
+    <HospitalAcademyNotEnoughSilver>Requer pelo menos {0} prata disponível nos estoques da colônia.</HospitalAcademyNotEnoughSilver>
+    <HospitalWorkshopCompleted>[Academia Médica] Workshop de especialista concluído! {0} colono(s) ganharam +2000 XP Médico.</HospitalWorkshopCompleted>
+    <HospitalExchangeResidentLog>Hospedou residente de intercâmbio de {0}</HospitalExchangeResidentLog>
+    <HospitalExchangeAccepted>[Academia Médica] Residente de intercâmbio de {0} aceito: recebeu {1} prata de taxa acadêmica e +25 XP de Prestígio!</HospitalExchangeAccepted>
+
+    <HospitalFloatMentorXp>+{0} XP Méd (Mentoria)</HospitalFloatMentorXp>
+    <HospitalFloatUnderPressureSuccess>Sob Pressão! +{0} XP Méd</HospitalFloatUnderPressureSuccess>
+    <HospitalUnderPressureSuccessMessage>[Academia] O residente {0} brilhou sob pressão e ganhou +{1} XP Médico bônus!</HospitalUnderPressureSuccessMessage>
+
+    <HospitalContractsTitle>Contratos de Facções &amp; Logística de Emergência</HospitalContractsTitle>
+    <HospitalContractsDisabledHint>Ative Contratos de Facções nas Configurações do Mod para assinar acordos de 15 dias e chamar cápsulas médicas de emergência.</HospitalContractsDisabledHint>
+    <HospitalContractsDesc>Mantenha 90%+ de sobrevivência para facções contratadas por 15 dias para receber prata ou suprimentos médicos a cada 5 dias mais bônus final.</HospitalContractsDesc>
+    <HospitalSignContractBtn>Assinar Contrato ({0}/{1})</HospitalSignContractBtn>
+    <HospitalEmergencyDropBtn>Cápsula Emergência ({0} Ag)</HospitalEmergencyDropBtn>
+    <HospitalEmergencyDropCooldownBtn>Cápsula pronta em {0}d</HospitalEmergencyDropCooldownBtn>
+    <HospitalContractsEmpty>Nenhum contrato médico ativo. Clique em 'Assinar Contrato' para firmar um acordo de 15 dias.</HospitalContractsEmpty>
+
+    <HospitalContractRewardSilver>Estipêndio (450 prata/5d)</HospitalContractRewardSilver>
+    <HospitalContractRewardSupplies>Suprimentos (Med/Neutro/5d)</HospitalContractRewardSupplies>
+    <HospitalContractStatsLine>Restante: {0}d  |  Curados: {1}  |  Mortes: {2}</HospitalContractStatsLine>
+    <HospitalContractSurvivalLine>Sobrevivência do contrato: {0} (meta: 90%+)</HospitalContractSurvivalLine>
+    <HospitalContractOptionSilver>{0} — Estipêndio de Prata (450 prata / 5d)</HospitalContractOptionSilver>
+    <HospitalContractOptionSupplies>{0} — Suprimentos Médicos (Medicina + Neutroamina / 5d)</HospitalContractOptionSupplies>
+    <HospitalContractNoEligibleFactions>Nenhuma facção amigável disponível para novo contrato.</HospitalContractNoEligibleFactions>
+
+    <HospitalContractSigned>Contrato Médico de {1} dias assinado com {0}!</HospitalContractSigned>
+    <HospitalContractPeriodicDelivered>[Contrato Médico] {0} entregou o pagamento periódico de 5 dias!</HospitalContractPeriodicDelivered>
+    <HospitalContractPayoutWithheld>[Contrato Médico] {0} reteve o pagamento de 5 dias (sobrevivência {1} abaixo de 90%).</HospitalContractPayoutWithheld>
+    <HospitalContractCompletedLog>Concluiu contrato médico com {0}</HospitalContractCompletedLog>
+    <HospitalContractCompletedTitle>Contrato Médico Concluído: {0}</HospitalContractCompletedTitle>
+    <HospitalContractCompletedText>Você cumpriu com sucesso o contrato de 15 dias com {0} ({1} curados, {2} de sobrevivência)! Recebeu +500 prata bônus, +15 boa vontade e +60 XP de Prestígio.</HospitalContractCompletedText>
+    <HospitalContractBreachedLog>Quebrou contrato médico com {0}</HospitalContractBreachedLog>
+    <HospitalContractBreachedTitle>Contrato Médico Descumprido: {0}</HospitalContractBreachedTitle>
+    <HospitalContractBreachedText>Seu contrato de 15 dias com {0} terminou abaixo da meta de 90% de sobrevivência ({1}). Boa vontade reduzida em -12 e XP de Prestígio em -30.</HospitalContractBreachedText>
+
+    <HospitalEmergencyDropCooldown>Cápsula de emergência em recarga ({0}d restantes).</HospitalEmergencyDropCooldown>
+    <HospitalEmergencyDropCreditLog>Cápsula médica de emergência no crédito de prestígio</HospitalEmergencyDropCreditLog>
+    <HospitalEmergencyDropPaidSilver>Cobrado {0} prata dos estoques da colônia.</HospitalEmergencyDropPaidSilver>
+    <HospitalEmergencyDropPaidPrestige>Cobrado -15 XP de Prestígio (sem prata disponível).</HospitalEmergencyDropPaidPrestige>
+    <HospitalEmergencyDropTitle>Cápsula Médica de Emergência</HospitalEmergencyDropTitle>
+    <HospitalEmergencyDropText>A logística aliada lançou um carregamento emergencial de 10 Medicinas Industriais, 10 Medicinas Herbais e 5 Bolsas de Sangue!\n\n{0}</HospitalEmergencyDropText>
 </LanguageData>

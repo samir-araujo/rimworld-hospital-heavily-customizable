@@ -70,6 +70,7 @@ public class Billing_Tend_Patch
                         historical: false);
                 }
 
+                hospitalMapComponent.Academy?.NotifyMedicalProcedureCompleted(doctor, patient, hospitalMapComponent, isSurgery: false);
                 PatientUtility.ApplyChaosDoctorFatigue(doctor, 0.06f, hospitalMapComponent);
             }
         }

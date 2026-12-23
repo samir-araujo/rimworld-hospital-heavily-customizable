@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <Hospital_AdministerBloodTransfusion.reportString>aplicando transfusão de sangue em TargetA.</Hospital_AdministerBloodTransfusion.reportString>
+  <Hospital_StudyAnatomy.reportString>estudando anatomia em TargetA.</Hospital_StudyAnatomy.reportString>
 </LanguageData>

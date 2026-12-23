@@ -462,4 +462,66 @@
     <HospitalGarrisonArrivedText>{0} guard(s) from {1} have arrived to patrol and defend your hospital! They will sleep exclusively in your designated Garrison Quarters beds.</HospitalGarrisonArrivedText>
     <HospitalGarrisonDismissed>The stationed allied garrison has been dismissed and is leaving the map.</HospitalGarrisonDismissed>
     <HospitalGarrisonWithdrewRelations>Due to deteriorating relations with {0}, their stationed security garrison has withdrawn from your hospital.</HospitalGarrisonWithdrewRelations>
+
+    <!-- Phase 4: Medical Academy, Staff Training & Faction Contracts -->
+    <EnableMedicalAcademy>Enable Medical Academy &amp; Staff Training (Opt-In)</EnableMedicalAcademy>
+    <EnableMedicalAcademyTooltip>Unlocks Mentor/Resident assignments (accelerated Medical XP + 12% mentor speed bonus), Under-Pressure Interns during crises, the Anatomy Study Desk (trains Medicine up to level 12), Visiting Specialist Workshops, and Exchange Residents.</EnableMedicalAcademyTooltip>
+    <EnableFactionContracts>Enable Faction Medical Contracts &amp; Emergency Logistics (Opt-In)</EnableFactionContracts>
+    <EnableFactionContractsTooltip>Allows signing 15-day Medical Contracts with friendly factions for periodic silver stipends or supply caravans (90%+ survival target), plus Emergency Medical Supply Drops when medicine runs critically low.</EnableFactionContractsTooltip>
+
+    <HospitalTabAcademyContracts>Academy &amp; Contracts</HospitalTabAcademyContracts>
+    <HospitalAcademyTitle>Medical Academy &amp; Mentorship</HospitalAcademyTitle>
+    <HospitalAcademyDisabledHint>Enable Medical Academy in Mod Settings to assign Mentors and Residents, host workshops, and train staff.</HospitalAcademyDisabledHint>
+    <HospitalAcademyDesc>Assign Mentors and Residents below. Residents gain accelerated Medical XP when Mentors treat patients, and junior Residents (&lt;8 Med) earn huge XP &amp; mood buffs when saving lives under pressure.</HospitalAcademyDesc>
+    <HospitalAcademyRosterHeader>Staff Mentorship Roles (click to cycle):</HospitalAcademyRosterHeader>
+    <HospitalRoleNone>None</HospitalRoleNone>
+    <HospitalRoleMentor>Mentor</HospitalRoleMentor>
+    <HospitalRoleResident>Resident</HospitalRoleResident>
+
+    <HospitalWorkshopBtn>Specialist Workshop ({0} silver)</HospitalWorkshopBtn>
+    <HospitalWorkshopCooldownBtn>Workshop ready in {0}d</HospitalWorkshopCooldownBtn>
+    <HospitalExchangeBtn>Host Exchange Resident (+250 Ag)</HospitalExchangeBtn>
+    <HospitalExchangeCooldownBtn>Exchange ready in {0}d</HospitalExchangeCooldownBtn>
+    <HospitalAcademyCooldown>On cooldown — available again in {0} day(s).</HospitalAcademyCooldown>
+    <HospitalAcademyNotEnoughSilver>Requires at least {0} silver in colony stockpiles.</HospitalAcademyNotEnoughSilver>
+    <HospitalWorkshopCompleted>[Medical Academy] Visiting specialist workshop completed! {0} colonist(s) gained +2000 Medical XP.</HospitalWorkshopCompleted>
+    <HospitalExchangeResidentLog>Hosted exchange resident from {0}</HospitalExchangeResidentLog>
+    <HospitalExchangeAccepted>[Medical Academy] Hosted an exchange resident from {0}: received {1} silver tuition and +25 Prestige XP!</HospitalExchangeAccepted>
+
+    <HospitalFloatMentorXp>+{0} Med XP (Mentor)</HospitalFloatMentorXp>
+    <HospitalFloatUnderPressureSuccess>Under Pressure! +{0} Med XP</HospitalFloatUnderPressureSuccess>
+    <HospitalUnderPressureSuccessMessage>[Academy] Resident {0} stepped up under pressure and earned +{1} bonus Medical XP!</HospitalUnderPressureSuccessMessage>
+
+    <HospitalContractsTitle>Faction Contracts &amp; Emergency Logistics</HospitalContractsTitle>
+    <HospitalContractsDisabledHint>Enable Faction Contracts in Mod Settings to sign 15-day agreements and call emergency medical supply drops.</HospitalContractsDisabledHint>
+    <HospitalContractsDesc>Maintain 90%+ survival for contracted factions over 15 days to receive stipends or medical supplies every 5 days plus a completion bonus.</HospitalContractsDesc>
+    <HospitalSignContractBtn>Sign Contract ({0}/{1})</HospitalSignContractBtn>
+    <HospitalEmergencyDropBtn>Emergency Med Drop ({0} Ag)</HospitalEmergencyDropBtn>
+    <HospitalEmergencyDropCooldownBtn>Drop ready in {0}d</HospitalEmergencyDropCooldownBtn>
+    <HospitalContractsEmpty>No active faction medical contracts. Click 'Sign Contract' to establish a 15-day agreement.</HospitalContractsEmpty>
+
+    <HospitalContractRewardSilver>Silver Stipend (450/5d)</HospitalContractRewardSilver>
+    <HospitalContractRewardSupplies>Supply Caravan (Meds/Neutro/5d)</HospitalContractRewardSupplies>
+    <HospitalContractStatsLine>Remaining: {0}d  |  Cured: {1}  |  Died: {2}</HospitalContractStatsLine>
+    <HospitalContractSurvivalLine>Contract survival rate: {0} (target: 90%+)</HospitalContractSurvivalLine>
+    <HospitalContractOptionSilver>{0} — Silver Stipend (450 silver / 5d)</HospitalContractOptionSilver>
+    <HospitalContractOptionSupplies>{0} — Medical Supplies (Meds + Neutroamine / 5d)</HospitalContractOptionSupplies>
+    <HospitalContractNoEligibleFactions>No eligible friendly factions available for a new contract.</HospitalContractNoEligibleFactions>
+
+    <HospitalContractSigned>Signed a {1}-day Medical Contract with {0}!</HospitalContractSigned>
+    <HospitalContractPeriodicDelivered>[Medical Contract] {0} delivered your 5-day contract reward!</HospitalContractPeriodicDelivered>
+    <HospitalContractPayoutWithheld>[Medical Contract] {0} withheld the 5-day payout (survival rate {1} is below 90%).</HospitalContractPayoutWithheld>
+    <HospitalContractCompletedLog>Completed medical contract with {0}</HospitalContractCompletedLog>
+    <HospitalContractCompletedTitle>Medical Contract Completed: {0}</HospitalContractCompletedTitle>
+    <HospitalContractCompletedText>You successfully fulfilled your 15-day medical contract with {0} ({1} cured, {2} survival rate)! Received +500 silver bonus, +15 goodwill, and +60 Prestige XP.</HospitalContractCompletedText>
+    <HospitalContractBreachedLog>Breached medical contract with {0}</HospitalContractBreachedLog>
+    <HospitalContractBreachedTitle>Medical Contract Breached: {0}</HospitalContractBreachedTitle>
+    <HospitalContractBreachedText>Your 15-day contract with {0} ended below the 90% survival target ({1}). Goodwill decreased by -12 and Prestige XP by -30.</HospitalContractBreachedText>
+
+    <HospitalEmergencyDropCooldown>Emergency medical drop on cooldown ({0}d remaining).</HospitalEmergencyDropCooldown>
+    <HospitalEmergencyDropCreditLog>Emergency medical supply drop on prestige credit</HospitalEmergencyDropCreditLog>
+    <HospitalEmergencyDropPaidSilver>Billed {0} silver from colony stockpiles.</HospitalEmergencyDropPaidSilver>
+    <HospitalEmergencyDropPaidPrestige>Billed -15 Prestige XP (no silver available).</HospitalEmergencyDropPaidPrestige>
+    <HospitalEmergencyDropTitle>Emergency Medical Supply Drop</HospitalEmergencyDropTitle>
+    <HospitalEmergencyDropText>Allied logistics dropped an emergency shipment of 10 Industrial Medicine, 10 Herbal Medicine, and 5 Blood Packs!\n\n{0}</HospitalEmergencyDropText>
 </LanguageData>

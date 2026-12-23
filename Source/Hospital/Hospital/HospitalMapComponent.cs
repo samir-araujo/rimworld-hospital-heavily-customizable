@@ -42,6 +42,8 @@ namespace Hospital
         public Faction GarrisonFaction;
         public HospitalReputation Reputation;
         public HospitalSpecializations Specializations;
+        public HospitalAcademy Academy;
+        public HospitalContracts Contracts;
         
         public HospitalMapComponent(Map map) : base(map)
         {
@@ -49,6 +51,8 @@ namespace Hospital
             PatientFoodPolicy = Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
             Reputation = new HospitalReputation();
             Specializations = new HospitalSpecializations();
+            Academy = new HospitalAcademy();
+            Contracts = new HospitalContracts();
         }
         
         public override void ExposeData()
@@ -99,6 +103,10 @@ namespace Hospital
             Reputation ??= new HospitalReputation();
             Scribe_Deep.Look(ref Specializations, "specializations");
             Specializations ??= new HospitalSpecializations();
+            Scribe_Deep.Look(ref Academy, "academy");
+            Academy ??= new HospitalAcademy();
+            Scribe_Deep.Look(ref Contracts, "contracts");
+            Contracts ??= new HospitalContracts();
         }
 
         public override void MapComponentTick()
@@ -109,6 +117,7 @@ namespace Hospital
             {
                 RemoveLostPatients();
                 AlliedGarrisonUtility.TickGarrisonMaintenance(map, this);
+                Contracts?.TickContracts(map, this);
             }
             if (ticks % 500 == 0 && AlliedDefenseUtility.IsEnabled && ticks <= AlliedDefenseActiveUntilTick)
             {
@@ -193,6 +202,7 @@ namespace Hospital
                 }
 
                 Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare, Specializations);
+                Contracts?.RecordOutcome(pawn.Faction, cured: true);
                 PatientUtility.GivePatientGifts(pawn, this, charityCare);
                 PatientUtility.GiveSpecializationDischargeBonuses(pawn, patientData, this, rating);
 
@@ -224,6 +234,8 @@ namespace Hospital
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
                 }
                 Reputation?.RecordPatientDied(pawn, Specializations);
+                Contracts?.RecordOutcome(pawn.Faction, cured: false);
+                Academy?.NotifyProcedureFailedOrDied(map);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }
@@ -252,6 +264,7 @@ namespace Hospital
                 patientData.Bill = 0f;
                 patientData.SurgeryBill = 0f;
                 Reputation?.RecordSurgeryFailed(pawn, Specializations);
+                Academy?.NotifyProcedureFailedOrDied(map);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }

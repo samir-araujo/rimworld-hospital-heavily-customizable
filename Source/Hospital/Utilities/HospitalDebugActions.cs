@@ -342,6 +342,41 @@ namespace Hospital.Utilities
             SpawnSpecialPatientDebug(isVip: false, isRehab: true);
         }
 
+        [DebugAction(Category, "Trigger Emergency Medical Supply Drop", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerEmergencyDropNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            hospital?.Contracts?.TryRequestEmergencySupplyDrop(map, hospital, automatic: false, forcedDebug: true);
+        }
+
+        [DebugAction(Category, "Trigger Visiting Specialist Workshop (free)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerWorkshopFreeNow()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            hospital?.Academy?.TryRunVisitingWorkshop(map, freeDebug: true);
+        }
+
+        [DebugAction(Category, "Advance active contracts by +5 days", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void AdvanceContracts5Days()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Contracts == null || hospital.Contracts.ActiveContracts.Count == 0)
+            {
+                Messages.Message("[Hospital Debug] No active contracts.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            for (int i = 0; i < hospital.Contracts.ActiveContracts.Count; i++)
+            {
+                hospital.Contracts.ActiveContracts[i].NextPayoutTick -= 5 * 60000;
+                hospital.Contracts.ActiveContracts[i].EndTick -= 5 * 60000;
+            }
+            hospital.Contracts.TickContracts(map, hospital);
+            Messages.Message("[Hospital Debug] Advanced active contracts by 5 days.", MessageTypeDefOf.PositiveEvent, false);
+        }
+
         [DebugAction(Category, "Spawn Allied Garrison now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void SpawnAlliedGarrisonNow()
         {

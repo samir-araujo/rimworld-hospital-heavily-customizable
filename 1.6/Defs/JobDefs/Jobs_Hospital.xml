@@ -7,4 +7,10 @@
     <casualInterruptible>false</casualInterruptible>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
   </JobDef>
+  <JobDef>
+    <defName>Hospital_StudyAnatomy</defName>
+    <driverClass>Hospital.JobDriver_StudyAnatomy</driverClass>
+    <reportString>studying anatomy at TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
 </Defs>

@@ -123,6 +123,7 @@ public class Billing_Surgery_Patch
                 }
             }
 
+            hospital.Academy?.NotifyMedicalProcedureCompleted(billDoer, pawn, hospital, isSurgery: true);
             patientData.HasPendingSurgeryBill = false;
         }
 
