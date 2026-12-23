@@ -9,6 +9,7 @@
                     <tagToGive>RestingForMedicalReasons</tagToGive>
                     <subNodes>
                         <li Class="JobGiver_PatientGoToBed" />
+                        <li Class="Hospital.JobGiver_HospitalWaitingAndRehab" />
                     </subNodes>
                 </li>
             </subNodes>

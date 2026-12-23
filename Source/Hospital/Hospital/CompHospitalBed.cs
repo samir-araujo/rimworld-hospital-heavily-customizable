@@ -6,110 +6,190 @@ using Verse;
 
 namespace Hospital;
 
-    public class CompHospitalBed : ThingComp
+public enum HospitalBedClass
+{
+    StandardWard = 0,
+    PrivateRoom = 1,
+    VipSuite = 2
+}
+
+public enum HospitalWardType
+{
+    General = 0,
+    IcuQuarantine = 1,
+    PsychiatricRehab = 2
+}
+
+public class CompHospitalBed : ThingComp
+{
+    private bool hospitalInt;
+    private bool surgeryInt;
+    private HospitalBedClass bedClassInt = HospitalBedClass.StandardWard;
+    private HospitalWardType wardTypeInt = HospitalWardType.General;
+
+    public override void PostPostMake()
     {
-        private bool hospitalInt;
-        private bool surgeryInt;
-        
-        public override void PostPostMake()
+        base.PostPostMake();
+        hospitalInt = !parent.def.defName.Contains("Pod");
+    }
+
+    public bool Hospital
+    {
+        get => hospitalInt;
+        set
         {
-            base.PostPostMake();
-            hospitalInt = !parent.def.defName.Contains("Pod");
+            if (value == hospitalInt) return;
+            RemoveAllOwners();
+            hospitalInt = value;
+            parent.Notify_ColorChanged();
         }
-        
-        public bool Hospital
+    }
+
+    public bool Surgery
+    {
+        get => surgeryInt;
+        set
         {
-            get => hospitalInt;
-            set
+            if (value == surgeryInt) return;
+            if (value)
             {
-                if (value == hospitalInt) return;
-                RemoveAllOwners();
-                hospitalInt = value;
-                parent.Notify_ColorChanged();
+                hospitalInt = true; // surgery means hospital as well
             }
-        }        
-        
-        public bool Surgery
+            surgeryInt = value;
+            parent.Notify_ColorChanged();
+        }
+    }
+
+    public HospitalBedClass BedClass
+    {
+        get => bedClassInt;
+        set
         {
-            get => surgeryInt;
-            set
+            if (value == bedClassInt) return;
+            bedClassInt = value;
+            parent.Notify_ColorChanged();
+        }
+    }
+
+    public HospitalWardType WardType
+    {
+        get => wardTypeInt;
+        set
+        {
+            if (value == wardTypeInt) return;
+            wardTypeInt = value;
+            parent.Notify_ColorChanged();
+        }
+    }
+
+    private void RemoveAllOwners(bool destroyed = false)
+    {
+        for (int num = ((Building_Bed)parent).OwnersForReading.Count - 1; num >= 0; num--)
+        {
+            Pawn pawn = ((Building_Bed)parent).OwnersForReading[num];
+            if ((!hospitalInt && pawn.IsPatient(out _)) || (hospitalInt && !pawn.IsPatient(out _)))
             {
-                if (value == surgeryInt) return;
-                if (value)
+                // pawns in the wrong bed should look for another one...
+                pawn.ownership.UnclaimBed();
+                string key = "MessageBedLostAssignment";
+                if (destroyed)
                 {
-                    hospitalInt = true; // surgery means hospital as well
+                    key = "MessageBedDestroyed";
                 }
-                surgeryInt = value;
-                parent.Notify_ColorChanged();
+                Messages.Message(key.Translate(parent.def, pawn), new LookTargets(parent, pawn),
+                    MessageTypeDefOf.CautionInput, historical: false);
             }
-        }   
-        
-        private void RemoveAllOwners(bool destroyed = false)
+        }
+    }
+
+    public override void PostExposeData()
+    {
+        base.PostExposeData();
+        Scribe_Values.Look(ref hospitalInt, "hospitalInt", true);
+        Scribe_Values.Look(ref surgeryInt, "surgeryInt");
+        Scribe_Values.Look(ref bedClassInt, "bedClassInt", HospitalBedClass.StandardWard);
+        Scribe_Values.Look(ref wardTypeInt, "wardTypeInt", HospitalWardType.General);
+    }
+
+    public override string CompInspectStringExtra()
+    {
+        if (!HospitalMod.Settings.EnableRoomTiersAndWards || !Hospital) return null;
+        if (!(parent is Building_Bed { Medical: true, ForPrisoners: false } bed)) return null;
+
+        RoomEvaluation eval = RoomTierUtility.EvaluateBedRoom(bed);
+        string privacyText = eval.HasRoom
+            ? (eval.IsPrivate ? "HospitalRoomPrivacyPrivate".Translate().ToString() : "HospitalRoomPrivacyShared".Translate(eval.BedCount).ToString())
+            : "HospitalRoomPrivacyOutdoors".Translate().ToString();
+
+        return "HospitalBedInspectSummary".Translate(
+            RoomTierUtility.GetBedClassLabel(BedClass),
+            RoomTierUtility.GetWardTypeLabel(WardType),
+            RoomTierUtility.GetRoomTierLabel(eval.Tier),
+            privacyText);
+    }
+
+    public override IEnumerable<Gizmo> CompGetGizmosExtra()
+    {
+        if (parent is Building_Bed { Medical: true, ForPrisoners: false, def.building.bed_humanlike: true })
         {
-            for (int num = ((Building_Bed)parent).OwnersForReading.Count - 1; num >= 0; num--)
+            Command_Toggle commandToggle2 = new Command_Toggle();
+            commandToggle2.defaultLabel = "CommandBedSetAsHospitalLabel".Translate();
+            commandToggle2.defaultDesc = "CommandBedSetAsHospitalDesc".Translate();
+            commandToggle2.icon = ContentFinder<Texture2D>.Get("UI/Commands/AsHospital");
+            commandToggle2.isActive = () => Hospital;
+            commandToggle2.toggleAction = delegate
             {
-                Pawn pawn = ((Building_Bed)parent).OwnersForReading[num];
-                if ((!hospitalInt && pawn.IsPatient(out _)) || (hospitalInt && !pawn.IsPatient(out _)))
+                Hospital = !Hospital;
+            };
+            commandToggle2.hotKey = KeyBindingDefOf.Misc4;
+            yield return commandToggle2;
+
+            if (!parent.def.defName.Contains("Pod")) // medpods no surgery
+            {
+                Command_Toggle commandToggle3 = new Command_Toggle();
+                commandToggle3.defaultLabel = "CommandBedSetAsSurgeryLabel".Translate();
+                commandToggle3.defaultDesc = "CommandBedSetAsSurgeryDesc".Translate();
+                commandToggle3.icon = ContentFinder<Texture2D>.Get("UI/Commands/AsSurgery");
+                commandToggle3.isActive = () => Surgery;
+                commandToggle3.toggleAction = delegate { Surgery = !Surgery; };
+                commandToggle3.hotKey = KeyBindingDefOf.Misc5;
+                yield return commandToggle3;
+            }
+
+            if (Hospital && HospitalMod.Settings.EnableRoomTiersAndWards)
+            {
+                Command_Action classCycle = new Command_Action
                 {
-                    // pawns in the wrong bed should look for another one...
-                    pawn.ownership.UnclaimBed();
-                    string key = "MessageBedLostAssignment";
-                    if (destroyed)
+                    defaultLabel = "CommandBedClassLabel".Translate(RoomTierUtility.GetBedClassLabel(BedClass)),
+                    defaultDesc = "CommandBedClassDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/AsHospital"),
+                    action = delegate
                     {
-                        key = "MessageBedDestroyed";
+                        BedClass = (HospitalBedClass)(((int)BedClass + 1) % 3);
                     }
-                    Messages.Message(key.Translate(parent.def, pawn), new LookTargets(parent, pawn),
-                        MessageTypeDefOf.CautionInput, historical: false);
-                }
-            }
-        }        
-
-        public override void PostExposeData()
-        {
-            base.PostExposeData();
-            Scribe_Values.Look(ref hospitalInt, "hospitalInt", true);
-            Scribe_Values.Look(ref surgeryInt, "surgeryInt");
-        }
-        
-        public override IEnumerable<Gizmo> CompGetGizmosExtra()
-        {
-            if (parent is Building_Bed { Medical: true, ForPrisoners:false, def.building.bed_humanlike: true })
-            {
-                Command_Toggle commandToggle2 = new Command_Toggle();
-                commandToggle2.defaultLabel = "CommandBedSetAsHospitalLabel".Translate();
-                commandToggle2.defaultDesc = "CommandBedSetAsHospitalDesc".Translate();
-                commandToggle2.icon = ContentFinder<Texture2D>.Get("UI/Commands/AsHospital");
-                commandToggle2.isActive = () => Hospital;
-                commandToggle2.toggleAction = delegate
-                {
-                    Hospital = !Hospital;
-                    //if (ModsConfig.IsActive("sumghai.Medpod"))
-                    //{
-                        // TODO if Building_BedMedPod set allowGuests to the same value
-                    //}
                 };
-                commandToggle2.hotKey = KeyBindingDefOf.Misc4;
-                yield return commandToggle2;
+                yield return classCycle;
 
-                if (!parent.def.defName.Contains("Pod")) // medpods no surgery
+                Command_Action wardCycle = new Command_Action
                 {
-                    Command_Toggle commandToggle3 = new Command_Toggle();
-                    commandToggle3.defaultLabel = "CommandBedSetAsSurgeryLabel".Translate();
-                    commandToggle3.defaultDesc = "CommandBedSetAsSurgeryDesc".Translate();
-                    commandToggle3.icon = ContentFinder<Texture2D>.Get("UI/Commands/AsSurgery");
-                    commandToggle3.isActive = () => Surgery;
-                    commandToggle3.toggleAction = delegate { Surgery = !Surgery; };
-                    commandToggle3.hotKey = KeyBindingDefOf.Misc5;
-                    yield return commandToggle3;
-                }
+                    defaultLabel = "CommandBedWardLabel".Translate(RoomTierUtility.GetWardTypeLabel(WardType)),
+                    defaultDesc = "CommandBedWardDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/AsSurgery"),
+                    action = delegate
+                    {
+                        WardType = (HospitalWardType)(((int)WardType + 1) % 3);
+                    }
+                };
+                yield return wardCycle;
             }
         }
     }
+}
 
-    public class CompProperties_HospitalBed : CompProperties
+public class CompProperties_HospitalBed : CompProperties
+{
+    public CompProperties_HospitalBed()
     {
-        public CompProperties_HospitalBed()
-        {
-            compClass = typeof(CompHospitalBed);
-        }
+        compClass = typeof(CompHospitalBed);
     }
+}

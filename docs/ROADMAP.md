@@ -61,14 +61,14 @@ Prestige Tiers grant specialization points to shape the hospital's identity and 
 - [x] **Diplomacy & Sanctuary:** Higher goodwill gains, enables truce patients from non-permanent hostile factions, reduced accident penalties.
 - [x] **Specializations UI, Configurable Respec & Dev Tools:** Dedicated tab in `MainTabWindow_Hospital`, configurable respec cooldown (15 days default, 0 = free unlimited), and Dev Mode actions.
 
-### 2.2 Room Tiers, Bed Classes & Wards
-- **Room Quality & Privacy Detection:** Automatically evaluates whether a hospital bed is in a shared ward or a private room, along with room Impressiveness, Comfort, and Cleanliness.
-- **Bed Classes & Food Rules:** Allow designating beds/rooms as **Standard Ward**, **Private Room**, or **VIP Suite**, each with its own **Food Policy** (e.g., Lavish Meals automatically reserved for VIP suites).
-- **VIP Admission Requirements:** VIP patients only accept admission (or award maximum rating/pay) when placed in qualifying private/luxury rooms.
-- **Specialized Wards:**
-  - **ICU / Quarantine:** Dedicated isolation rooms for contagious outbreaks and critical patients.
-  - **Psychiatric / Rehab Ward:** Multi-day stay patients recovering from addiction or mental trauma, billed per day and requiring comfort/recreation.
-  - **Waiting Room / Reception:** Designated waiting area for Chaos Mode / Overbooking queues so waiting patients sit comfortably instead of wandering aimlessly.
+### 2.2 Room Tiers, Bed Classes & Wards ✅ Completed
+- [x] **Room Quality & Privacy Detection** (`RoomTierUtility.cs`): Automatically evaluates shared ward vs. private room, Impressiveness, Comfort, and Cleanliness, classifying rooms into *Basic / Comfortable / Luxury VIP* with inspect panel summary.
+- [x] **Bed Classes & Food Rules** (`CompHospitalBed.cs`, `BedColorPatch.cs`, `Dialog_MapSettings.cs`): Designate beds as **Standard Ward**, **Private Room**, or **VIP Suite** with distinct sheet colors and per-class Food Policies (auto-applied on bed claim).
+- [x] **VIP Admission Requirements** (`Patients_BedFinder_Patch.cs`, `PatientUtility.cs`): VIP patients prioritize private VIP Suites (+75% silver & rating boost when satisfied, penalty in basic shared wards).
+- [x] **Specialized Wards** (`CompHospitalBed.cs`, `JobGiver_HospitalWaitingAndRehab.cs`, `Buildings_Misc_Landing.xml`):
+  - **ICU / Quarantine:** Prioritized for diseases/critical patients with +20% immunity gain in clean rooms.
+  - **Psychiatric / Rehab Ward:** Multi-day recovery stays (`PatientType.Rehab`) billed per day.
+  - **Waiting Room / Reception (`HospitalWaitingSpot`):** Queued patients sit in nearby chairs and wait comfortably instead of wandering aimlessly.
 
 ### 2.3 Blood Transfusion System (`HemogenPack` / Blood Bags)
 - **Stabilization Everywhere:** Allow medical staff to administer blood transfusions (using Biotech `HemogenPack` when available, or an optional lightweight fallback item) to rapidly reduce `BloodLoss`:

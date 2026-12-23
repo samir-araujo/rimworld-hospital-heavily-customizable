@@ -266,4 +266,38 @@
     <HospitalSpecSurgeryMedSavedMessage>[Surgery] {0} conserved {1} during {2}'s surgery!</HospitalSpecSurgeryMedSavedMessage>
     <HospitalSpecTendMedSavedMessage>[Pharmacy] {0} conserved {1} while tending {2}!</HospitalSpecTendMedSavedMessage>
     <HospitalSpecResearchMessage>[Epidemiology] {0} generated +{1} research progress on {2}.</HospitalSpecResearchMessage>
+
+    <!-- Phase 2.2: Room Tiers, Bed Classes, VIPs & Wards -->
+    <EnableRoomTiersAndWards>Enable Room Tiers, VIP Suites &amp; Specialized Wards (Opt-In)</EnableRoomTiersAndWards>
+    <EnableRoomTiersAndWardsTooltip>Adds bed classes (Standard Ward, Private Room, VIP Suite), per-class food policies, automatic room privacy/quality detection, VIP patients, ICU/Quarantine wards (+20% immunity in clean rooms), Psychiatric/Rehab multi-day stays, and Waiting Room seating.</EnableRoomTiersAndWardsTooltip>
+
+    <HospitalRoomTier_Basic>Basic</HospitalRoomTier_Basic>
+    <HospitalRoomTier_Comfortable>Comfortable</HospitalRoomTier_Comfortable>
+    <HospitalRoomTier_LuxuryVip>Luxury / VIP</HospitalRoomTier_LuxuryVip>
+    <HospitalRoomPrivacyPrivate>Private</HospitalRoomPrivacyPrivate>
+    <HospitalRoomPrivacyShared>Shared ({0} beds)</HospitalRoomPrivacyShared>
+    <HospitalRoomPrivacyOutdoors>Outdoors</HospitalRoomPrivacyOutdoors>
+
+    <HospitalBedClass_Standard>Standard Ward</HospitalBedClass_Standard>
+    <HospitalBedClass_Private>Private Room</HospitalBedClass_Private>
+    <HospitalBedClass_Vip>VIP Suite</HospitalBedClass_Vip>
+
+    <HospitalWard_General>General</HospitalWard_General>
+    <HospitalWard_Icu>ICU / Quarantine</HospitalWard_Icu>
+    <HospitalWard_Rehab>Psychiatric / Rehab</HospitalWard_Rehab>
+
+    <HospitalBedInspectSummary>Class: {0} | Ward: {1} | Room: {2} ({3})</HospitalBedInspectSummary>
+    <CommandBedClassLabel>Class: {0}</CommandBedClassLabel>
+    <CommandBedClassDesc>Cycle this bed's class between Standard Ward, Private Room, and VIP Suite. VIP patients strongly prefer VIP Suites in private luxury rooms and pay much higher silver.</CommandBedClassDesc>
+    <CommandBedWardLabel>Ward: {0}</CommandBedWardLabel>
+    <CommandBedWardDesc>Cycle this bed's specialized ward between General, ICU/Quarantine (+20% immunity in clean rooms for diseases/critical patients), and Psychiatric/Rehab (multi-day recovery stays).</CommandBedWardDesc>
+
+    <FoodPolicyPrivate>Private room food</FoodPolicyPrivate>
+    <FoodPolicyVip>VIP suite food</FoodPolicyVip>
+    <FoodPolicyUseDefault>Use default</FoodPolicyUseDefault>
+
+    <HospitalVipArrivedTitle>[VIP] Patient arrived: {0}</HospitalVipArrivedTitle>
+    <HospitalVipArrivalNote>[VIP Patient] Expects a private VIP Suite and high-quality food. Satisfied VIPs pay +75% silver and boost ratings; placing them in a basic shared ward reduces payout and rating.</HospitalVipArrivalNote>
+    <HospitalRehabDiagnosis>Mental exhaustion &amp; rehabilitation</HospitalRehabDiagnosis>
+    <HospitalRehabCure>Inpatient rest (Rehab Ward)</HospitalRehabCure>
 </LanguageData>

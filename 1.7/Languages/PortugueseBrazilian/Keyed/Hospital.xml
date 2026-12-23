@@ -266,4 +266,38 @@
     <HospitalSpecSurgeryMedSavedMessage>[Cirurgia] {0} poupou {1} na cirurgia de {2}!</HospitalSpecSurgeryMedSavedMessage>
     <HospitalSpecTendMedSavedMessage>[Farmácia] {0} poupou {1} ao atender {2}!</HospitalSpecTendMedSavedMessage>
     <HospitalSpecResearchMessage>[Epidemiologia] {0} gerou +{1} de progresso de pesquisa em {2}.</HospitalSpecResearchMessage>
+
+    <!-- Fase 2.2: Tiers de Quartos, Classes de Camas, VIPs e Alas -->
+    <EnableRoomTiersAndWards>Ativar Tiers de Quartos, Suítes VIP e Alas Especializadas (Opcional)</EnableRoomTiersAndWards>
+    <EnableRoomTiersAndWardsTooltip>Adiciona classes de camas (Enfermaria Padrão, Quarto Privado, Suíte VIP), políticas de comida por classe, detecção automática de privacidade/qualidade do quarto, pacientes VIP, ala UTI/Quarentena (+20% imunidade em quartos limpos), internação multi-dias em Psiquiatria/Rehab e Sala de Espera.</EnableRoomTiersAndWardsTooltip>
+
+    <HospitalRoomTier_Basic>Básico</HospitalRoomTier_Basic>
+    <HospitalRoomTier_Comfortable>Confortável</HospitalRoomTier_Comfortable>
+    <HospitalRoomTier_LuxuryVip>Luxo / VIP</HospitalRoomTier_LuxuryVip>
+    <HospitalRoomPrivacyPrivate>Privado</HospitalRoomPrivacyPrivate>
+    <HospitalRoomPrivacyShared>Compartilhado ({0} camas)</HospitalRoomPrivacyShared>
+    <HospitalRoomPrivacyOutdoors>Ar livre</HospitalRoomPrivacyOutdoors>
+
+    <HospitalBedClass_Standard>Enfermaria Padrão</HospitalBedClass_Standard>
+    <HospitalBedClass_Private>Quarto Privado</HospitalBedClass_Private>
+    <HospitalBedClass_Vip>Suíte VIP</HospitalBedClass_Vip>
+
+    <HospitalWard_General>Geral</HospitalWard_General>
+    <HospitalWard_Icu>UTI / Quarentena</HospitalWard_Icu>
+    <HospitalWard_Rehab>Psiquiatria / Rehab</HospitalWard_Rehab>
+
+    <HospitalBedInspectSummary>Classe: {0} | Ala: {1} | Quarto: {2} ({3})</HospitalBedInspectSummary>
+    <CommandBedClassLabel>Classe: {0}</CommandBedClassLabel>
+    <CommandBedClassDesc>Alterna a classe desta cama entre Enfermaria Padrão, Quarto Privado e Suíte VIP. Pacientes VIP exigem Suítes VIP em quartos privados de luxo e pagam muito mais prata.</CommandBedClassDesc>
+    <CommandBedWardLabel>Ala: {0}</CommandBedWardLabel>
+    <CommandBedWardDesc>Alterna a ala especializada desta cama entre Geral, UTI/Quarentena (+20% de imunidade em quartos limpos para doenças/casos críticos) e Psiquiatria/Rehab (internação multi-dias remunerada por dia).</CommandBedWardDesc>
+
+    <FoodPolicyPrivate>Comida (Quarto Privado)</FoodPolicyPrivate>
+    <FoodPolicyVip>Comida (Suíte VIP)</FoodPolicyVip>
+    <FoodPolicyUseDefault>Usar padrão</FoodPolicyUseDefault>
+
+    <HospitalVipArrivedTitle>[VIP] Paciente chegou: {0}</HospitalVipArrivedTitle>
+    <HospitalVipArrivalNote>[Paciente VIP] Espera uma Suíte VIP privada e comida de alto padrão. VIPs satisfeitos pagam +75% de prata e elevam a nota; colocá-los em enfermaria básica reduz o pagamento e a avaliação.</HospitalVipArrivalNote>
+    <HospitalRehabDiagnosis>Esgotamento mental e reabilitação</HospitalRehabDiagnosis>
+    <HospitalRehabCure>Repouso supervisionado (Ala Rehab)</HospitalRehabCure>
 </LanguageData>

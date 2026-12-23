@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using HarmonyLib;
 using Hospital.Utilities;
 using RimWorld;
@@ -10,53 +8,125 @@ namespace Hospital.Patches;
 public class Patients_BedFinder_Patch
 {
     /// <summary>
-    /// Assigned the best medial beds to surgery patients
+    /// Assigns the best medical bed to hospital patients based on Surgery, VIP status,
+    /// Room Tiers, ICU/Quarantine, and Psychiatric/Rehab wards (zero LINQ / zero allocations).
     /// </summary>
-    [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.FindBedFor),  typeof(Pawn),typeof(Pawn),typeof(bool),typeof(bool),typeof(GuestStatus?))]
-
+    [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.FindBedFor), typeof(Pawn), typeof(Pawn), typeof(bool), typeof(bool), typeof(GuestStatus?))]
     public class FindBedPatch
     {
         [HarmonyPostfix]
         public static void Postfix(ref Building_Bed __result, Pawn sleeper, Pawn traveler)
         {
-            if (sleeper == null || sleeper.Map == null || !sleeper.IsPatient(out _) || sleeper.InBed())
+            if (sleeper == null || sleeper.Map == null || !sleeper.IsPatient(out HospitalMapComponent hospital) || sleeper.InBed())
             {
                 return;
             }
 
+            hospital.GetPatientData(sleeper, out PatientData data);
             bool wantsSurgery = sleeper.health.surgeryBills.Count > 0;
-            Building_Bed fallbackBed = null;
+            bool roomTiersEnabled = HospitalMod.Settings.EnableRoomTiersAndWards;
+
+            if (!roomTiersEnabled)
+            {
+                Building_Bed fallbackBed = null;
+                foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+                {
+                    if (!bed.Medical) continue;
+                    CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                    if (comp == null || !comp.Hospital) continue;
+                    if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false)) continue;
+
+                    if (comp.Surgery == wantsSurgery)
+                    {
+                        __result = bed;
+                        return;
+                    }
+                    fallbackBed ??= bed;
+                }
+
+                if (fallbackBed != null)
+                {
+                    __result = fallbackBed;
+                }
+                return;
+            }
+
+            // Scored bed matching when Room Tiers & Wards are enabled
+            bool isVip = data != null && data.IsVip;
+            bool isRehab = data != null && data.Type == PatientType.Rehab;
+            bool wantsIcu = data != null && (data.Type == PatientType.Disease || (sleeper.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f);
+
+            Building_Bed bestBed = null;
+            float bestScore = float.MinValue;
 
             foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
             {
-                if (!bed.Medical)
-                {
-                    continue;
-                }
-
+                if (!bed.Medical) continue;
                 CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
-                if (comp == null || !comp.Hospital)
+                if (comp == null || !comp.Hospital) continue;
+                if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false)) continue;
+
+                float score = 0f;
+
+                // Surgery matching
+                if (wantsSurgery)
                 {
-                    continue;
+                    score += comp.Surgery ? 90f : -20f;
+                }
+                else if (comp.Surgery)
+                {
+                    score -= 15f;
                 }
 
-                if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
+                // Ward matching
+                if (isRehab)
                 {
-                    continue;
+                    score += comp.WardType == HospitalWardType.PsychiatricRehab ? 95f : -30f;
+                }
+                else if (comp.WardType == HospitalWardType.PsychiatricRehab)
+                {
+                    score -= 50f; // Reserve rehab beds for rehab patients when possible
                 }
 
-                if (comp.Surgery == wantsSurgery)
+                if (wantsIcu)
                 {
-                    __result = bed;
-                    return;
+                    score += comp.WardType == HospitalWardType.IcuQuarantine ? 85f : 0f;
+                }
+                else if (comp.WardType == HospitalWardType.IcuQuarantine)
+                {
+                    score -= 25f;
                 }
 
-                fallbackBed ??= bed;
+                // Bed class & room privacy matching
+                if (isVip)
+                {
+                    if (comp.BedClass == HospitalBedClass.VipSuite) score += 120f;
+                    else if (comp.BedClass == HospitalBedClass.PrivateRoom) score += 50f;
+                    else score -= 40f;
+
+                    RoomEvaluation eval = RoomTierUtility.EvaluateBedRoom(bed);
+                    if (eval.IsPrivate) score += 35f;
+                    if (eval.Tier == HospitalRoomTier.LuxuryVip) score += 45f;
+                    else if (eval.Tier == HospitalRoomTier.Comfortable) score += 15f;
+                }
+                else
+                {
+                    if (comp.BedClass == HospitalBedClass.VipSuite) score -= 85f; // Keep VIP suites free for VIPs
+                    else if (comp.BedClass == HospitalBedClass.PrivateRoom) score -= 10f;
+                    else score += 10f;
+                }
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestBed = bed;
+                }
             }
 
-            if (fallbackBed != null)
+            if (bestBed != null)
             {
-                __result = fallbackBed;
+                __result = bestBed;
+                hospital.ApplyBedRoomToPatient(sleeper, bestBed);
             }
         }
     }

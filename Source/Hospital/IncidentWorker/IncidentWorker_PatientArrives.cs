@@ -145,9 +145,16 @@ namespace Hospital
             if (spawnedPawns.Count == 1)
             {
                 Pawn pawn = spawnedPawns[0];
-                string diagnosis = spawnedData[0].Diagnosis;
+                PatientData d0 = spawnedData[0];
+                string diagnosis = d0.Diagnosis;
                 TaggedString text = def.letterText.Formatted(pawn.Named("PAWN"), diagnosis).AdjustedFor(pawn);
-                TaggedString title = def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn);
+                TaggedString title = d0.IsVip
+                    ? "HospitalVipArrivedTitle".Translate(pawn.LabelShortCap)
+                    : def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn);
+                if (d0.IsVip)
+                {
+                    text += "\n\n" + "HospitalVipArrivalNote".Translate();
+                }
                 if (pawn.Faction != null && pawn.Faction.HostileTo(Faction.OfPlayer))
                 {
                     text += "\n\n" + "HospitalTrucePatientArrivalNote".Translate(pawn.Faction.Name);
@@ -223,9 +230,21 @@ namespace Hospital
         {
             IncidentHelper.SetUpNewPatient(pawn);
             PatientType type = (PatientType)Rand.Range(1, hospital.AcceptSurgery ? 4 : 3);
-            //type = PatientType.Surgery; // debug
-            //Log.Message(pawn.Label + " -> " +type.ToString());
+            if (HospitalMod.Settings.EnableRoomTiersAndWards
+                && hospital.HasBedMatching(requiredWard: HospitalWardType.PsychiatricRehab)
+                && Rand.Chance(0.18f))
+            {
+                type = PatientType.Rehab;
+            }
             PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, type);
+            if (HospitalMod.Settings.EnableRoomTiersAndWards && hospital.HasBedMatching(requiredClass: HospitalBedClass.VipSuite))
+            {
+                float vipChance = 0.20f + (hospital.Reputation != null ? ((int)hospital.Reputation.Tier * 0.05f) : 0f);
+                if (Rand.Chance(vipChance))
+                {
+                    data.IsVip = true;
+                }
+            }
             //TryFindEntryCell(map, out var cell);
             //GenSpawn.Spawn(pawn, cell, map);
             // RandomElementWithFallback (not RandomElement) so an empty result - i.e. the player

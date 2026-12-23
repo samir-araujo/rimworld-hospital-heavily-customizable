@@ -24,7 +24,10 @@ namespace Hospital.MainTab
             absorbInputAroundWindow = true;
         }
 
-        public override Vector2 InitialSize => new Vector2(450f, HospitalMod.Settings.EnableReputationSystem ? 635f : 600f);
+        public override Vector2 InitialSize => new Vector2(450f,
+            600f
+            + (HospitalMod.Settings.EnableReputationSystem ? 35f : 0f)
+            + (HospitalMod.Settings.EnableRoomTiersAndWards ? 58f : 0f));
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -63,29 +66,23 @@ namespace Hospital.MainTab
             rect.y += 34f;
             rect2.y += 34f;
 
-            rect2 = new Rect(0f, rect.y, 140f, 23f);
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(rect2, Text.TinyFontSupported ? "FoodPolicy".Translate() : "FoodPolicyShort".Translate());
-            GenUI.ResetLabelAlign();
-            if (Widgets.ButtonText(new Rect(rect2.width, rect.y, 140f, 23f), hospital.PatientFoodPolicy.label))
+            DrawFoodPolicyRow(ref rect, Text.TinyFontSupported ? "FoodPolicy".Translate() : "FoodPolicyShort".Translate(),
+                hospital.PatientFoodPolicy.label,
+                p => hospital.SetPatientFoodPolicy(p),
+                allowDefaultOption: false);
+
+            if (HospitalMod.Settings.EnableRoomTiersAndWards)
             {
-                List<FloatMenuOption> list = new List<FloatMenuOption>();
-                List<FoodPolicy> allFoodRestrictions = Current.Game.foodRestrictionDatabase.AllFoodRestrictions;
-                for (int i = 0; i < allFoodRestrictions.Count; i++)
-                {
-                    FoodPolicy localRestriction = allFoodRestrictions[i];
-                    list.Add(new FloatMenuOption(localRestriction.label, delegate
-                    {
-                        hospital.SetPatientFoodPolicy(localRestriction);
-                    }));
-                }
-                list.Add(new FloatMenuOption("ManageFoodPolicies".Translate(), delegate
-                {
-                    Find.WindowStack.Add(new Dialog_ManageFoodPolicies(null));
-                }));
-                Find.WindowStack.Add(new FloatMenu(list));
+                DrawFoodPolicyRow(ref rect, "FoodPolicyPrivate".Translate(),
+                    hospital.PrivateFoodPolicy != null ? hospital.PrivateFoodPolicy.label : "FoodPolicyUseDefault".Translate().ToString(),
+                    p => hospital.PrivateFoodPolicy = p,
+                    allowDefaultOption: true);
+
+                DrawFoodPolicyRow(ref rect, "FoodPolicyVip".Translate(),
+                    hospital.VipFoodPolicy != null ? hospital.VipFoodPolicy.label : "FoodPolicyUseDefault".Translate().ToString(),
+                    p => hospital.VipFoodPolicy = p,
+                    allowDefaultOption: true);
             }
-            rect.y += 28f;
 
             // Blacklist pickers - keep the settings window compact by opening a dedicated dialog per category.
             Widgets.Label(new Rect(0f, rect.y, inRect.width, 24f), "Blacklists".Translate());
@@ -131,6 +128,34 @@ namespace Hospital.MainTab
                 Multiplayer.WatchEnd();
             }
         }
+        private static void DrawFoodPolicyRow(ref Rect rect, string label, string currentLabel, Action<FoodPolicy> onSelect, bool allowDefaultOption)
+        {
+            Rect labelRect = new Rect(0f, rect.y, 165f, 23f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(labelRect, label);
+            GenUI.ResetLabelAlign();
+            if (Widgets.ButtonText(new Rect(labelRect.width, rect.y, 165f, 23f), currentLabel))
+            {
+                List<FloatMenuOption> list = new List<FloatMenuOption>();
+                if (allowDefaultOption)
+                {
+                    list.Add(new FloatMenuOption("FoodPolicyUseDefault".Translate(), () => onSelect(null)));
+                }
+                List<FoodPolicy> allFoodRestrictions = Current.Game.foodRestrictionDatabase.AllFoodRestrictions;
+                for (int i = 0; i < allFoodRestrictions.Count; i++)
+                {
+                    FoodPolicy localRestriction = allFoodRestrictions[i];
+                    list.Add(new FloatMenuOption(localRestriction.label, () => onSelect(localRestriction)));
+                }
+                list.Add(new FloatMenuOption("ManageFoodPolicies".Translate(), delegate
+                {
+                    Find.WindowStack.Add(new Dialog_ManageFoodPolicies(null));
+                }));
+                Find.WindowStack.Add(new FloatMenu(list));
+            }
+            rect.y += 28f;
+        }
+
         private void OpenBlacklist(string title, IEnumerable<Def> candidates, Func<Def, bool> isBlacklisted, Action<Def, bool> setBlacklisted)
         {
             Find.WindowStack.Add(new Dialog_Blacklist(title, candidates, isBlacklisted, setBlacklisted));

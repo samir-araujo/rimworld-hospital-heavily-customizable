@@ -165,7 +165,8 @@ namespace Hospital.Patches
         }
 
         /// <summary>
-        /// Epidemiology L3 (+35% immunity gain) and Maternity/Recovery L1 (+30% immunity/recovery).
+        /// Epidemiology L3 (+35% immunity gain), Maternity/Recovery L1 (+30% immunity/recovery),
+        /// and ICU/Quarantine ward (+20% immunity gain in clean rooms when Room Tiers & Wards is enabled).
         /// </summary>
         [HarmonyPatch(typeof(ImmunityRecord), nameof(ImmunityRecord.ImmunityChangePerTick))]
         public static class ImmunityRecord_PatientImmunityBonus
@@ -173,17 +174,39 @@ namespace Hospital.Patches
             [HarmonyPostfix]
             public static void Postfix(Pawn pawn, bool sick, ref float __result)
             {
-                if (!sick || __result <= 0f || !HospitalSpecializations.IsActive) return;
-                if (pawn == null || !pawn.IsPatient(out HospitalMapComponent hospital) || hospital.Specializations == null)
+                if (!sick || __result <= 0f) return;
+                bool specsActive = HospitalSpecializations.IsActive;
+                bool wardsActive = HospitalMod.Settings.EnableRoomTiersAndWards;
+                if (!specsActive && !wardsActive) return;
+
+                if (pawn == null || !pawn.IsPatient(out HospitalMapComponent hospital))
                 {
                     return;
                 }
 
-                float mult = hospital.Specializations.GetDiseaseImmunityGainMultiplier();
-                float recoveryBonus = hospital.Specializations.GetMaternityOrRecoveryBonus();
-                if (recoveryBonus > 0f)
+                float mult = 1f;
+                if (specsActive && hospital.Specializations != null)
                 {
-                    mult *= 1f + recoveryBonus;
+                    mult *= hospital.Specializations.GetDiseaseImmunityGainMultiplier();
+                    float recoveryBonus = hospital.Specializations.GetMaternityOrRecoveryBonus();
+                    if (recoveryBonus > 0f)
+                    {
+                        mult *= 1f + recoveryBonus;
+                    }
+                }
+
+                if (wardsActive)
+                {
+                    Building_Bed bed = pawn.CurrentBed();
+                    CompHospitalBed comp = bed?.TryGetComp<CompHospitalBed>();
+                    if (comp != null && comp.WardType == HospitalWardType.IcuQuarantine)
+                    {
+                        Room room = bed.GetRoom();
+                        if (room != null && !room.PsychologicallyOutdoors && room.GetStat(RoomStatDefOf.Cleanliness) >= 0f)
+                        {
+                            mult *= 1.20f;
+                        }
+                    }
                 }
 
                 if (mult > 1f)

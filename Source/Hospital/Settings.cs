@@ -39,6 +39,7 @@ public class Settings : ModSettings
     public bool EnableReputationSystem = false;
     public bool EnableAlignmentSystem = false;
     public bool EnableSpecializations = false;
+    public bool EnableRoomTiersAndWards = false;
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
@@ -80,6 +81,7 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EnableReputationSystem, "enableReputationSystem", false);
         Scribe_Values.Look(ref EnableAlignmentSystem, "enableAlignmentSystem", false);
         Scribe_Values.Look(ref EnableSpecializations, "enableSpecializations", false);
+        Scribe_Values.Look(ref EnableRoomTiersAndWards, "enableRoomTiersAndWards", false);
         Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
@@ -93,7 +95,7 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1140f
+        float contentHeight = 1180f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f);
@@ -175,6 +177,11 @@ public class Settings : ModSettings
                 "ReputationXpMultiplierTooltip".Translate());
             ReputationXpMultiplier = Mathf.Round(ReputationXpMultiplier * 20f) / 20f;
         }
+
+        listingStandard.CheckboxLabeled(
+            "EnableRoomTiersAndWards".Translate(),
+            ref EnableRoomTiersAndWards,
+            "EnableRoomTiersAndWardsTooltip".Translate());
 
         listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
@@ -417,6 +424,7 @@ public class Settings : ModSettings
         EnableReputationSystem = false;
         EnableAlignmentSystem = false;
         EnableSpecializations = false;
+        EnableRoomTiersAndWards = false;
         SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
@@ -499,6 +507,7 @@ public class Settings : ModSettings
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
+        EnableRoomTiersAndWards = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -517,6 +526,7 @@ public class Settings : ModSettings
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
+        EnableRoomTiersAndWards = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -538,6 +548,7 @@ public class Settings : ModSettings
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
+        EnableRoomTiersAndWards = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -555,6 +566,7 @@ public class Settings : ModSettings
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
         EnableSpecializations = true;
+        EnableRoomTiersAndWards = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

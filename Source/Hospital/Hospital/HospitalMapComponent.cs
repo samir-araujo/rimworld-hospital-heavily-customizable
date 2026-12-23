@@ -27,6 +27,8 @@ namespace Hospital
         public List<HediffDef> refusedDiseases = new List<HediffDef>();
         public List<FactionDef> refusedFactions = new List<FactionDef>();
         public FoodPolicy PatientFoodPolicy;
+        public FoodPolicy PrivateFoodPolicy;
+        public FoodPolicy VipFoodPolicy;
         public bool MassCasualties;
         public bool AcceptSurgery;
         public bool AcceptDanger;
@@ -72,6 +74,8 @@ namespace Hospital
             Scribe_Collections.Look(ref Patients, "patients", LookMode.Reference, LookMode.Deep, ref _colonistsKeysWorkingList, ref _colonistsValuesWorkingList, logNullErrors: false);
             Scribe_References.Look(ref PatientFoodPolicy, "PatientFoodPolicy");
             PatientFoodPolicy ??= Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
+            Scribe_References.Look(ref PrivateFoodPolicy, "PrivateFoodPolicy");
+            Scribe_References.Look(ref VipFoodPolicy, "VipFoodPolicy");
             Scribe_Values.Look(ref MassCasualties, "massCasualties", false);
             Scribe_Values.Look(ref AcceptSurgery, "acceptSurgery", true);
             Scribe_Values.Look(ref AcceptDanger, "AcceptDanger", false);
@@ -332,6 +336,59 @@ namespace Hospital
         public void SetPatientFoodPolicy(FoodPolicy localRestriction)
         {
             PatientFoodPolicy = localRestriction;
+        }
+
+        public FoodPolicy GetFoodPolicyForClass(HospitalBedClass bedClass)
+        {
+            if (!HospitalMod.Settings.EnableRoomTiersAndWards)
+            {
+                return PatientFoodPolicy;
+            }
+            switch (bedClass)
+            {
+                case HospitalBedClass.VipSuite:
+                    return VipFoodPolicy ?? PrivateFoodPolicy ?? PatientFoodPolicy;
+                case HospitalBedClass.PrivateRoom:
+                    return PrivateFoodPolicy ?? PatientFoodPolicy;
+                default:
+                    return PatientFoodPolicy;
+            }
+        }
+
+        public void ApplyBedRoomToPatient(Pawn pawn, Building_Bed bed)
+        {
+            if (pawn == null || bed == null || !HospitalMod.Settings.EnableRoomTiersAndWards) return;
+            CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+            if (comp == null) return;
+
+            if (Patients.TryGetValue(pawn, out PatientData data))
+            {
+                data.LastBedClass = comp.BedClass;
+                data.LastRoomTier = RoomTierUtility.EvaluateBedRoom(bed).Tier;
+            }
+
+            FoodPolicy policy = GetFoodPolicyForClass(comp.BedClass);
+            if (policy != null && pawn.foodRestriction != null)
+            {
+                pawn.foodRestriction.CurrentFoodPolicy = policy;
+            }
+        }
+
+        public bool HasBedMatching(HospitalBedClass? requiredClass = null, HospitalWardType? requiredWard = null)
+        {
+            foreach (Building_Bed bed in map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                if (!bed.Medical || bed.ForPrisoners || !bed.def.building.bed_humanlike || bed.IsBurning() || !bed.Spawned || bed.IsForbidden(Faction.OfPlayer))
+                {
+                    continue;
+                }
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp == null || !comp.Hospital) continue;
+                if (requiredClass.HasValue && comp.BedClass != requiredClass.Value) continue;
+                if (requiredWard.HasValue && comp.WardType != requiredWard.Value) continue;
+                return true;
+            }
+            return false;
         }
 
         public bool IsFull()

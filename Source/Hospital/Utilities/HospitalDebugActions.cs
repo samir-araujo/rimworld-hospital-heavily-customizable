@@ -119,6 +119,61 @@ namespace Hospital.Utilities
             hospital.Specializations.TryRespec(ignoreCooldown: true);
         }
 
+        [DebugAction(Category, "Spawn VIP patient now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnVipPatientNow()
+        {
+            SpawnSpecialPatientDebug(isVip: true, isRehab: false);
+        }
+
+        [DebugAction(Category, "Spawn Rehab patient now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnRehabPatientNow()
+        {
+            SpawnSpecialPatientDebug(isVip: false, isRehab: true);
+        }
+
+        private static void SpawnSpecialPatientDebug(bool isVip, bool isRehab)
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+
+            Faction faction = null;
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (!f.IsPlayer && !f.defeated && !f.Hidden && f.AllyOrNeutralTo(Faction.OfPlayer) && f.def.humanlikeFaction)
+                {
+                    faction = f;
+                    break;
+                }
+            }
+            if (faction == null)
+            {
+                Messages.Message("[Hospital Debug] No eligible neutral/allied faction found.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Pawn pawn = IncidentHelper.GeneratePawn(faction);
+            IncidentHelper.SetUpNewPatient(pawn);
+            PatientType type = isRehab ? PatientType.Rehab : PatientType.Wounds;
+            PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, type)
+            {
+                IsVip = isVip
+            };
+
+            IntVec3 loc = DropCellFinder.TryFindSafeLandingSpotCloseToColony(map, IntVec2.Two);
+            GenSpawn.Spawn(pawn, loc, map);
+            PatientUtility.DamagePawn(pawn, data, hospital);
+            hospital.PatientArrived(pawn, data);
+            pawn.foodRestriction = new Pawn_FoodRestrictionTracker(pawn)
+            {
+                CurrentFoodPolicy = hospital.PatientFoodPolicy
+            };
+            Verse.AI.Group.LordMaker.MakeNewLord(faction, new LordJob_VisitColonyAsPatient(faction), map, new List<Pawn> { pawn });
+
+            string kind = isVip ? "VIP" : "Rehab";
+            Messages.Message($"[Hospital Debug] Spawned {kind} patient: {pawn.LabelShortCap}.", pawn, MessageTypeDefOf.PositiveEvent, false);
+        }
+
         [DebugAction(Category, "Cure & discharge patient", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void CurePatientNow(Pawn pawn)
         {
@@ -180,6 +235,7 @@ namespace Hospital.Utilities
             if (hospital.GetPatientData(pawn, out PatientData data))
             {
                 data.HasPendingSurgeryBill = false;
+                data.RehabStayEndTick = 0;
                 if (data.Bill <= 0f && data.SurgeryBill <= 0f)
                 {
                     data.Bill = 120f;

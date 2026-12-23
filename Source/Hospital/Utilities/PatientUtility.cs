@@ -64,6 +64,9 @@ namespace Hospital.Utilities
                     case PatientType.Surgery:
                         failed = SurgeryUtility.AddRandomSurgeryBill(pawn, patientData, hospital);
                         break;
+                    case PatientType.Rehab:
+                        SetupRehabPatient(patientData);
+                        break;
                 }
                 if (failed)
                 {
@@ -112,6 +115,10 @@ namespace Hospital.Utilities
 
             float daysSpent = Mathf.Max(0f, (GenDate.TicksGame - patientData.ArrivedAtTick) / 60000f);
             float baseFees = HospitalMod.Settings.BaseConsultationFee + (daysSpent * HospitalMod.Settings.BedCostPerDay);
+            if (patientData.Type == PatientType.Rehab)
+            {
+                baseFees += Mathf.Max(1f, daysSpent) * 300f;
+            }
             float surgeryRepMult = hospital?.Reputation != null ? hospital.Reputation.GetSurgerySilverMultiplier() : 1f;
             float surgerySpecMult = hospital?.Specializations != null ? hospital.Specializations.GetSurgerySilverMultiplier() : 1f;
             float careTotal = (patientData.Bill * HospitalMod.Settings.StandardCareSilverMultiplier)
@@ -125,6 +132,7 @@ namespace Hospital.Utilities
             {
                 total *= hospital.Specializations.GetMassCasualtyBonusMultiplier();
             }
+            total *= RoomTierUtility.GetRoomSilverMultiplier(patientData);
             if (HospitalMod.Settings.ChaosModeEnabled)
             {
                 total *= 1f + HospitalMod.Settings.ChaosPaymentBonus;
@@ -313,6 +321,16 @@ namespace Hospital.Utilities
             }
         }
 
+        public static void SetupRehabPatient(PatientData patientData)
+        {
+            if (patientData == null) return;
+            patientData.Type = PatientType.Rehab;
+            patientData.Diagnosis = "HospitalRehabDiagnosis".Translate();
+            patientData.Cure = "HospitalRehabCure".Translate();
+            // 1.5 to 3 days inpatient recovery stay
+            patientData.RehabStayEndTick = GenDate.TicksGame + Rand.RangeInclusive(90000, 180000);
+        }
+
         private static float Score(Pawn pawn, PatientData patientData, HospitalMapComponent hospital = null)
         {
             if (pawn.needs?.mood == null) return 0;
@@ -321,6 +339,7 @@ namespace Hospital.Utilities
             {
                 baseScore += hospital.Specializations.GetPatientRatingBonus();
             }
+            baseScore += RoomTierUtility.GetRoomRatingDelta(patientData);
             return baseScore;
         }
         

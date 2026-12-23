@@ -1,3 +1,4 @@
+using Hospital.Utilities;
 using Verse;
 
 namespace Hospital;
@@ -7,7 +8,8 @@ public enum PatientType
     Test = 0,
     Wounds = 1,
     Disease = 2,
-    Surgery = 3
+    Surgery = 3,
+    Rehab = 4
 }
 
 public class PatientData : IExposable
@@ -36,12 +38,17 @@ public class PatientData : IExposable
     public bool Dismissed;
     public bool HasPendingSurgeryBill;
     public bool FromMassCasualty;
+    public bool IsVip;
+    public int RehabStayEndTick;
+    public HospitalBedClass LastBedClass = HospitalBedClass.StandardWard;
+    public HospitalRoomTier LastRoomTier = HospitalRoomTier.Basic;
 
     public void ExposeData()
     {
         Scribe_Values.Look(ref ArrivedAtTick, "ArrivedAtTick");
         Scribe_Values.Look(ref InitialMarketValue, "InitialMarketValue");
         Scribe_Values.Look(ref InitialMood, "InitialMood");
+        Scribe_Values.Look(ref Type, "Type", PatientType.Wounds);
         Scribe_Values.Look(ref Bill, "Bill");
         Scribe_Values.Look(ref SurgeryBill, "SurgeryBill", 0f);
         Scribe_Values.Look(ref Cure, "Cure");
@@ -49,6 +56,10 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref Dismissed, "Dismissed");
         Scribe_Values.Look(ref HasPendingSurgeryBill, "HasPendingSurgeryBill");
         Scribe_Values.Look(ref FromMassCasualty, "FromMassCasualty", false);
+        Scribe_Values.Look(ref IsVip, "IsVip", false);
+        Scribe_Values.Look(ref RehabStayEndTick, "RehabStayEndTick", 0);
+        Scribe_Values.Look(ref LastBedClass, "LastBedClass", HospitalBedClass.StandardWard);
+        Scribe_Values.Look(ref LastRoomTier, "LastRoomTier", HospitalRoomTier.Basic);
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
     }
 }
