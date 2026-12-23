@@ -1,5 +1,35 @@
 # Hospital (Heavily Customizable)
 
+## 🏥 NEW: Full Overhaul — a completely new gameplay mode!
+
+**This mod is now two ways to play in one.** Besides the regular, highly customizable Hospital mod, it now includes **Full Overhaul**, a brand-new gameplay mode that turns running a hospital into the heart of your colony.
+
+| | 🩺 Simple Mode | 🏥 Full Overhaul **(NEW)** |
+|---|---|---|
+| **What it is** | The classic Hospital experience, with tons of customization | A completely new hospital-focused gameplay mode |
+| **What you get** | Patients, billing, arrivals, gifts and Chaos Mode, all tunable | Everything in Simple Mode **plus** all the new systems below |
+| **Best for** | Adding a hospital to any colony | Making the hospital the whole story |
+| **Presets** | *Vanilla Classic*, *Steady & Profitable*, *Relaxed Clinic*, *Busy ER* | *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, *Total Chaos* |
+
+**What Full Overhaul adds:**
+
+- ⭐ **Reputation & Prestige:** grow from a Medical Post into a World Medical Sanctuary
+- ⚖️ **Hospital Alignment:** become Altruistic, Corporate or Clandestine
+- 🧬 **Specialization Tree:** 5 medical tracks with 3 levels each
+- 🛏️ **Room Tiers, VIP Suites & Wards:** ICU, Rehab and Waiting Room
+- 🩸 **Blood Transfusions:** at the bedside, in the field and in combat
+- 🎲 **25 themed events:** crash rescues, outbreaks, fugitives and more
+- 📜 **Hospital Charters:** Neutral Sanctuary, Allied Medical Base or War Hospital
+- 🛡️ **Allied Reinforcements & Garrison:** allies who defend your hospital
+- 🎓 **Medical Academy:** Mentors, Residents and the Anatomy Study Desk
+- 🤝 **Faction Contracts & Emergency Logistics:** 15-day agreements and supply drops
+
+> **How to turn it on:** Full Overhaul is **OFF by default**. Go to `Options → Mod Settings → Hospital (Heavily Customizable)` and click any **Overhaul Preset** to enable all of its systems at once, or switch on only the modules you want.
+>
+> **Prefer the classic experience?** You don't need to change anything. Simple Mode is the default.
+
+---
+
 A RimWorld mod fork of [Hospital](https://github.com/tomvd/Hospital) by **Adamas** (Steam Workshop ID `2992224079`), licensed under **GNU GPL v3**.
 
 ## Why this fork?
@@ -12,7 +42,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 
 ### Quick Presets & Modular Overhaul
 - **One-Click Simple Mode Presets**: *Vanilla Classic*, *Steady & Profitable* (tuned for steady 50%–100% occupancy and rewarding standard care payouts), *Relaxed Clinic*, and *Busy ER* — keep all overhaul modules disabled.
-- **One-Click Overhaul Presets**: *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, and *Total Chaos* — enable Reputation, Alignment, Specializations, Room Tiers & Wards, and Blood Transfusions with themed tuning.
+- **One-Click Overhaul Presets**: *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, and *Total Chaos* — enable **all** overhaul modules at once with themed tuning.
 - **Hospital Reputation & Prestige (opt-in, default `OFF`)**: Tracks Hospital XP → Stars (`0★`–`5★`) → Prestige Tiers (*Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*), unlocking the **Overview & Reputation** tab in the Patients window, a recent reputation ledger, performance pillars, and progressive bonuses (`+5%` silver, goodwill, and gift chance per tier).
 - **Hospital Alignment (opt-in, default `OFF`)**: Organically shapes your hospital into **Altruistic**, **Corporate**, or **Clandestine** based on policies and outcomes, each with distinct bonuses and trade-offs.
 - **Hospital Specialization Tree (opt-in, default `OFF`)**: Prestige Tiers award Specialization Points (up to 5 points) across **5 medical tracks** with 3 levels each (*Surgery, Aesthetics & Bionics*; *Trauma & Emergency*; *Epidemiology & Pharmacy*; *Maternity & Fertility* with graceful non-Biotech fallback; *Diplomacy & Sanctuary*), complete with floating map feedback, top-left feed notifications, signature discharge bonuses (tech tips, pharmacy donations, allied medical supply drops, truce patients), and configurable **Respec cooldown** (`15` days default, `0` = free unlimited).
