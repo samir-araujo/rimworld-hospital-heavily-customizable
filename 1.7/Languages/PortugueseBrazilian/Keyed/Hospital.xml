@@ -118,7 +118,7 @@
     <!-- presets & overhaul modules -->
     <HospitalPresetsTitle>Presets Rápidos</HospitalPresetsTitle>
     <HospitalPresetsSimpleHeader>Presets Modo Simples (hospital clássico, módulos avançados desligados):</HospitalPresetsSimpleHeader>
-    <HospitalPresetsOverhaulHeader>Presets Overhaul (ativa módulos de Reputação &amp; Alinhamento):</HospitalPresetsOverhaulHeader>
+    <HospitalPresetsOverhaulHeader>Presets Full Overhaul (NOVO modo de jogo, ativa TODOS os módulos avançados):</HospitalPresetsOverhaulHeader>
     <HospitalPresetApplied>Preset do Hospital aplicado: {0}</HospitalPresetApplied>
     <Preset_VanillaClassic>Clássico Vanilla</Preset_VanillaClassic>
     <Preset_VanillaClassicTooltip>Restaura o ritmo e economia padrão originais do Hospital com todos os módulos avançados desativados.</Preset_VanillaClassicTooltip>
@@ -129,13 +129,13 @@
     <Preset_BusyER>Pronto-Socorro Cheio</Preset_BusyER>
     <Preset_BusyERTooltip>Alto fluxo de pacientes e picos frequentes com margens mais apertadas, mantendo o modo simples.</Preset_BusyERTooltip>
     <Preset_CozyHaven>Santuário Aconchegante</Preset_CozyHaven>
-    <Preset_CozyHavenTooltip>Ativa Reputação e Alinhamento com chegadas constantes amigáveis, presentes generosos e sem Modo Caos.</Preset_CozyHavenTooltip>
+    <Preset_CozyHavenTooltip>Ativa todos os módulos avançados com chegadas constantes amigáveis, presentes generosos e sem Modo Caos.</Preset_CozyHavenTooltip>
     <Preset_WarHospital>Hospital de Guerra</Preset_WarHospital>
-    <Preset_WarHospitalTooltip>Ativa Reputação, Alinhamento e Modo Caos com fluxo intenso, feridos caídos e emergências em massa frequentes.</Preset_WarHospitalTooltip>
+    <Preset_WarHospitalTooltip>Ativa todos os módulos avançados e o Modo Caos com fluxo intenso, feridos caídos e emergências em massa frequentes.</Preset_WarHospitalTooltip>
     <Preset_UndergroundClinic>Clínica Clandestina</Preset_UndergroundClinic>
-    <Preset_UndergroundClinicTooltip>Ativa Reputação e Alinhamento focado em cirurgias altamente lucrativas, facções ocultas e margem alta em suprimentos.</Preset_UndergroundClinicTooltip>
+    <Preset_UndergroundClinicTooltip>Ativa todos os módulos avançados, com foco em cirurgias altamente lucrativas, facções ocultas e margem alta em suprimentos.</Preset_UndergroundClinicTooltip>
     <Preset_TotalChaos>Caos Total</Preset_TotalChaos>
-    <Preset_TotalChaosTooltip>Ativa Reputação, Alinhamento e Modo Caos extremo com overbooking pesado, ferimentos graves e exaustão médica.</Preset_TotalChaosTooltip>
+    <Preset_TotalChaosTooltip>Ativa todos os módulos avançados e o Modo Caos extremo com overbooking pesado, ferimentos graves e exaustão médica.</Preset_TotalChaosTooltip>
 
     <OverhaulModulesSettings>Módulos Avançados (Overhaul)</OverhaulModulesSettings>
     <EnableReputationSystem>Ativar Reputação &amp; Prestígio do Hospital</EnableReputationSystem>

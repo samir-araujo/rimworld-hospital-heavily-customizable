@@ -118,7 +118,7 @@
     <!-- presets & overhaul modules -->
     <HospitalPresetsTitle>Quick Presets</HospitalPresetsTitle>
     <HospitalPresetsSimpleHeader>Simple Mode Presets (classic hospital, overhaul modules off):</HospitalPresetsSimpleHeader>
-    <HospitalPresetsOverhaulHeader>Overhaul Presets (enables Reputation &amp; Alignment modules):</HospitalPresetsOverhaulHeader>
+    <HospitalPresetsOverhaulHeader>Full Overhaul Presets (NEW gameplay mode, enables ALL overhaul modules):</HospitalPresetsOverhaulHeader>
     <HospitalPresetApplied>Applied Hospital preset: {0}</HospitalPresetApplied>
     <Preset_VanillaClassic>Vanilla Classic</Preset_VanillaClassic>
     <Preset_VanillaClassicTooltip>Restores the original default Hospital pacing and economy with all overhaul modules disabled.</Preset_VanillaClassicTooltip>
@@ -129,13 +129,13 @@
     <Preset_BusyER>Busy ER</Preset_BusyER>
     <Preset_BusyERTooltip>High patient throughput and frequent surges with tighter margins, keeping simple mode active.</Preset_BusyERTooltip>
     <Preset_CozyHaven>Cozy Medical Haven</Preset_CozyHaven>
-    <Preset_CozyHavenTooltip>Enables Reputation and Alignment with steady friendly arrivals, generous gifts, and no Chaos Mode.</Preset_CozyHavenTooltip>
+    <Preset_CozyHavenTooltip>Enables all Full Overhaul modules with steady friendly arrivals, generous gifts, and no Chaos Mode.</Preset_CozyHavenTooltip>
     <Preset_WarHospital>War Hospital</Preset_WarHospital>
-    <Preset_WarHospitalTooltip>Enables Reputation, Alignment, and Chaos Mode with heavy arrivals, downed casualties, and frequent Mass Casualty events.</Preset_WarHospitalTooltip>
+    <Preset_WarHospitalTooltip>Enables all Full Overhaul modules and Chaos Mode with heavy arrivals, downed casualties, and frequent Mass Casualty events.</Preset_WarHospitalTooltip>
     <Preset_UndergroundClinic>Underground Clinic</Preset_UndergroundClinic>
-    <Preset_UndergroundClinicTooltip>Enables Reputation and Alignment tuned for lucrative high-margin surgeries, hidden factions, and high supply markups.</Preset_UndergroundClinicTooltip>
+    <Preset_UndergroundClinicTooltip>Enables all Full Overhaul modules, tuned for lucrative high-margin surgeries, hidden factions, and high supply markups.</Preset_UndergroundClinicTooltip>
     <Preset_TotalChaos>Total Chaos</Preset_TotalChaos>
-    <Preset_TotalChaosTooltip>Enables Reputation, Alignment, and extreme Chaos Mode with heavy overbooking, severe injuries, and doctor fatigue.</Preset_TotalChaosTooltip>
+    <Preset_TotalChaosTooltip>Enables all Full Overhaul modules and extreme Chaos Mode with heavy overbooking, severe injuries, and doctor fatigue.</Preset_TotalChaosTooltip>
 
     <OverhaulModulesSettings>Overhaul Modules</OverhaulModulesSettings>
     <EnableReputationSystem>Enable Hospital Reputation &amp; Prestige</EnableReputationSystem>
