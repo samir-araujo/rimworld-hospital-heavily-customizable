@@ -10,12 +10,14 @@ namespace Hospital.MainTab
         private enum HospitalTab
         {
             Patients = 0,
-            Overview = 1
+            Overview = 1,
+            Specializations = 2
         }
 
         private static PawnTableDef pawnTableDef;
         private HospitalTab currentTab = HospitalTab.Patients;
         private Vector2 ledgerScrollPos = Vector2.zero;
+        private Vector2 specScrollPos = Vector2.zero;
 
         private static readonly Color GoldColor = new Color(1f, 0.84f, 0.25f);
         private static readonly Color MutedStarColor = new Color(0.45f, 0.45f, 0.45f);
@@ -36,9 +38,9 @@ namespace Hospital.MainTab
             get
             {
                 Vector2 baseSize = base.RequestedTabSize;
-                if (HospitalMod.Settings.EnableReputationSystem && currentTab == HospitalTab.Overview)
+                if (HospitalMod.Settings.EnableReputationSystem && currentTab != HospitalTab.Patients)
                 {
-                    return new Vector2(Mathf.Max(baseSize.x, 900f), Mathf.Max(baseSize.y, 460f));
+                    return new Vector2(Mathf.Max(baseSize.x, 940f), Mathf.Max(baseSize.y, 500f));
                 }
                 return baseSize;
             }
@@ -53,6 +55,11 @@ namespace Hospital.MainTab
                 return;
             }
 
+            if (currentTab == HospitalTab.Specializations && !HospitalMod.Settings.EnableSpecializations)
+            {
+                currentTab = HospitalTab.Overview;
+            }
+
             HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
             DrawTopBar(new Rect(rect.x, rect.y, rect.width, 32f), hospital);
 
@@ -60,21 +67,40 @@ namespace Hospital.MainTab
             {
                 base.DoWindowContents(rect);
             }
-            else
+            else if (currentTab == HospitalTab.Overview)
             {
                 Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
                 DrawOverview(bodyRect, hospital);
+            }
+            else
+            {
+                Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
+                DrawSpecializations(bodyRect, hospital);
             }
         }
 
         private void DrawTopBar(Rect barRect, HospitalMapComponent hospital)
         {
-            float tabWidth = 170f;
+            float tabWidth = 150f;
             Rect patientsTabRect = new Rect(barRect.x, barRect.y, tabWidth, 28f);
-            Rect overviewTabRect = new Rect(barRect.x + tabWidth + 6f, barRect.y, tabWidth + 20f, 28f);
+            Rect overviewTabRect = new Rect(patientsTabRect.xMax + 6f, barRect.y, tabWidth + 24f, 28f);
 
             DrawTabButton(patientsTabRect, "HospitalTabPatients".Translate(), currentTab == HospitalTab.Patients, () => currentTab = HospitalTab.Patients);
             DrawTabButton(overviewTabRect, "HospitalTabOverview".Translate(), currentTab == HospitalTab.Overview, () => currentTab = HospitalTab.Overview);
+
+            float rightStart = overviewTabRect.xMax + 12f;
+            if (HospitalMod.Settings.EnableSpecializations)
+            {
+                int avail = hospital?.Specializations != null && hospital.Reputation != null
+                    ? hospital.Specializations.GetAvailablePoints(hospital.Reputation)
+                    : 0;
+                string specTabLabel = avail > 0
+                    ? $"{("HospitalTabSpecializations".Translate())} ({avail})"
+                    : "HospitalTabSpecializations".Translate().ToString();
+                Rect specTabRect = new Rect(overviewTabRect.xMax + 6f, barRect.y, tabWidth + 24f, 28f);
+                DrawTabButton(specTabRect, specTabLabel, currentTab == HospitalTab.Specializations, () => currentTab = HospitalTab.Specializations);
+                rightStart = specTabRect.xMax + 12f;
+            }
 
             if (hospital?.Reputation == null) return;
 
@@ -91,7 +117,7 @@ namespace Hospital.MainTab
                 summary += $"  |  {"HospitalCharityBadge".Translate()}";
             }
 
-            Rect summaryRect = new Rect(overviewTabRect.xMax + 12f, barRect.y, barRect.xMax - (overviewTabRect.xMax + 12f), 28f);
+            Rect summaryRect = new Rect(rightStart, barRect.y, barRect.xMax - rightStart, 28f);
             Text.Anchor = TextAnchor.MiddleRight;
             GUI.color = GoldColor;
             Widgets.Label(summaryRect, summary);
@@ -178,13 +204,14 @@ namespace Hospital.MainTab
             Widgets.Label(new Rect(inner.x, y, inner.width, 40f),
                 "HospitalPrestigeBonuses".Translate(tierBonusPct, tierBonusPct, tierBonusPct));
 
-            // Combined effective totals (Settings + Prestige + Alignment + Chaos)
+            // Combined effective totals (Settings + Prestige + Alignment + Specializations + Chaos)
             y += 44f;
             bool charity = hospital != null && hospital.CharityMode;
+            HospitalSpecializations specs = hospital?.Specializations;
             string stdSilver = charity ? "0%" : rep.GetEffectiveStandardSilverMultiplier().ToString("0%");
-            string surgSilver = charity ? "0%" : rep.GetEffectiveSurgerySilverMultiplier().ToString("0%");
-            string goodwill = rep.GetEffectiveGoodwillMultiplier().ToString("0%");
-            string gifts = rep.GetEffectiveGiftChance(charity).ToString("0%");
+            string surgSilver = charity ? "0%" : rep.GetEffectiveSurgerySilverMultiplier(specs).ToString("0%");
+            string goodwill = rep.GetEffectiveGoodwillMultiplier(specs).ToString("0%");
+            string gifts = rep.GetEffectiveGiftChance(charity, specs).ToString("0%");
             GUI.color = new Color(0.82f, 0.92f, 1f);
             Widgets.Label(new Rect(inner.x, y, inner.width, 44f),
                 "HospitalEffectiveTotals".Translate(stdSilver, surgSilver, goodwill, gifts));
@@ -317,6 +344,158 @@ namespace Hospital.MainTab
             }
 
             Widgets.EndScrollView();
+        }
+
+        private void DrawSpecializations(Rect rect, HospitalMapComponent hospital)
+        {
+            if (hospital?.Reputation == null || hospital.Specializations == null) return;
+
+            HospitalReputation rep = hospital.Reputation;
+            HospitalSpecializations specs = hospital.Specializations;
+
+            int totalPoints = specs.GetTotalPoints(rep);
+            int availablePoints = specs.GetAvailablePoints(rep);
+
+            // Header bar with point count, hint, and Respec button
+            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 54f);
+            Widgets.DrawMenuSection(headerRect);
+            Rect hInner = headerRect.ContractedBy(10f);
+
+            Text.Font = GameFont.Medium;
+            GUI.color = availablePoints > 0 ? GoldColor : Color.white;
+            Widgets.Label(new Rect(hInner.x, hInner.y, 320f, 30f),
+                "HospitalSpecPointsHeader".Translate(availablePoints, totalPoints));
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+
+            float respecWidth = 210f;
+            Rect respecRect = new Rect(hInner.xMax - respecWidth, hInner.y + 2f, respecWidth, 28f);
+            float cooldownDays = specs.GetRespecCooldownDaysRemaining();
+            string respecLabel;
+            if (cooldownDays > 0f)
+            {
+                respecLabel = "HospitalSpecRespecCooldownButton".Translate(cooldownDays.ToString("0.0"));
+            }
+            else if (HospitalMod.Settings.SpecializationRespecCooldownDays <= 0)
+            {
+                respecLabel = "HospitalSpecRespecFreeButton".Translate();
+            }
+            else
+            {
+                respecLabel = "HospitalSpecRespecButton".Translate(HospitalMod.Settings.SpecializationRespecCooldownDays);
+            }
+
+            bool canRespec = specs.CanRespec();
+            GUI.color = canRespec ? Color.white : MutedStarColor;
+            if (Widgets.ButtonText(respecRect, respecLabel, active: canRespec) && canRespec)
+            {
+                specs.TryRespec();
+            }
+            GUI.color = Color.white;
+
+            Rect hintRect = new Rect(hInner.x + 324f, hInner.y + 4f, respecRect.x - (hInner.x + 334f), 28f);
+            GUI.color = new Color(0.82f, 0.86f, 0.92f);
+            Widgets.Label(hintRect, "HospitalSpecPointsHint".Translate());
+            GUI.color = Color.white;
+
+            // Scrollable list of the 5 specialization tracks
+            Rect listOuter = new Rect(rect.x, headerRect.yMax + 10f, rect.width, rect.height - headerRect.height - 10f);
+            float cardHeight = 132f;
+            float cardGap = 8f;
+            float viewHeight = HospitalSpecializations.TrackCount * (cardHeight + cardGap);
+            Rect viewRect = new Rect(0f, 0f, listOuter.width - 16f, viewHeight);
+
+            Widgets.BeginScrollView(listOuter, ref specScrollPos, viewRect);
+            for (int i = 0; i < HospitalSpecializations.TrackCount; i++)
+            {
+                HospitalSpecialization spec = (HospitalSpecialization)i;
+                Rect cardRect = new Rect(0f, i * (cardHeight + cardGap), viewRect.width, cardHeight);
+                DrawSpecializationCard(cardRect, spec, specs, rep, hospital.map);
+            }
+            Widgets.EndScrollView();
+        }
+
+        private static void DrawSpecializationCard(Rect rect, HospitalSpecialization spec, HospitalSpecializations specs, HospitalReputation rep, Map map)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(10f);
+
+            int level = specs.GetRawLevel(spec);
+            bool maxed = level >= HospitalSpecializations.MaxLevelPerTrack;
+            bool canUpgrade = specs.CanUpgrade(spec, rep);
+
+            // Top row: Track Name + Level badge + Unlock button
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(inner.x, inner.y, 420f, 26f), HospitalSpecializations.GetTrackLabel(spec));
+            Text.Font = GameFont.Small;
+
+            Rect levelBadge = new Rect(inner.x + 426f, inner.y + 2f, 110f, 24f);
+            GUI.color = level > 0 ? GoldColor : MutedStarColor;
+            Widgets.Label(levelBadge, "HospitalSpecLevelBadge".Translate(level, HospitalSpecializations.MaxLevelPerTrack));
+            GUI.color = Color.white;
+
+            float btnWidth = 175f;
+            Rect btnRect = new Rect(inner.xMax - btnWidth, inner.y, btnWidth, 26f);
+            if (maxed)
+            {
+                GUI.color = PositiveColor;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(btnRect, "HospitalSpecMaxed".Translate());
+                Text.Anchor = TextAnchor.UpperLeft;
+                GUI.color = Color.white;
+            }
+            else
+            {
+                string btnLabel = "HospitalSpecUnlockLevel".Translate(level + 1);
+                GUI.color = canUpgrade ? Color.white : MutedStarColor;
+                if (Widgets.ButtonText(btnRect, btnLabel, active: canUpgrade) && canUpgrade)
+                {
+                    specs.TryUpgrade(spec, rep, map);
+                }
+                GUI.color = Color.white;
+            }
+
+            // Track summary
+            float y = inner.y + 28f;
+            GUI.color = new Color(0.80f, 0.84f, 0.90f);
+            Widgets.Label(new Rect(inner.x, y, inner.width, 20f), HospitalSpecializations.GetTrackSummary(spec));
+            GUI.color = Color.white;
+
+            // 3 Level columns side by side
+            y += 24f;
+            float colGap = 8f;
+            float colWidth = (inner.width - colGap * 2f) / 3f;
+            float colHeight = inner.yMax - y;
+
+            for (int lvl = 1; lvl <= HospitalSpecializations.MaxLevelPerTrack; lvl++)
+            {
+                Rect box = new Rect(inner.x + (lvl - 1) * (colWidth + colGap), y, colWidth, colHeight);
+                bool unlocked = level >= lvl;
+                bool isNext = level + 1 == lvl;
+
+                Color bg = unlocked
+                    ? new Color(0.14f, 0.28f, 0.16f, 0.85f)
+                    : (isNext ? new Color(0.22f, 0.22f, 0.26f, 0.85f) : new Color(0.14f, 0.14f, 0.16f, 0.70f));
+                Widgets.DrawBoxSolid(box, bg);
+                if (unlocked)
+                {
+                    GUI.color = PositiveColor * 0.65f;
+                    Widgets.DrawBox(box, 1);
+                    GUI.color = Color.white;
+                }
+
+                Rect boxInner = box.ContractedBy(5f);
+                GUI.color = unlocked ? PositiveColor : (isNext ? GoldColor : MutedStarColor);
+                string tierHeader = "HospitalSpecTierPrefix".Translate(lvl);
+                Widgets.Label(new Rect(boxInner.x, boxInner.y, boxInner.width, 18f), tierHeader);
+
+                GUI.color = unlocked ? Color.white : new Color(0.75f, 0.75f, 0.75f);
+                Text.Font = GameFont.Tiny;
+                Widgets.Label(new Rect(boxInner.x, boxInner.y + 17f, boxInner.width, boxInner.height - 17f),
+                    HospitalSpecializations.GetLevelDescription(spec, lvl));
+                Text.Font = GameFont.Small;
+                GUI.color = Color.white;
+            }
         }
 
         private static string BuildStarsString(int filled, int total)

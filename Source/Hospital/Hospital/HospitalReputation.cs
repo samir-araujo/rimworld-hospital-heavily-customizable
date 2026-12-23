@@ -309,30 +309,34 @@ namespace Hospital
                  * chaosMult;
         }
 
-        public float GetEffectiveSurgerySilverMultiplier()
+        public float GetEffectiveSurgerySilverMultiplier(HospitalSpecializations specs = null)
         {
             float chaosMult = HospitalMod.Settings.ChaosModeEnabled ? (1f + HospitalMod.Settings.ChaosPaymentBonus) : 1f;
+            float specMult = specs != null ? specs.GetSurgerySilverMultiplier() : 1f;
             return HospitalMod.Settings.SilverMultiplier
                  * HospitalMod.Settings.SurgerySilverMultiplier
                  * GetSurgerySilverMultiplier()
                  * GetSilverMultiplier()
+                 * specMult
                  * chaosMult;
         }
 
-        public float GetEffectiveGoodwillMultiplier()
+        public float GetEffectiveGoodwillMultiplier(HospitalSpecializations specs = null)
         {
             float chaosMult = HospitalMod.Settings.ChaosModeEnabled ? (1f + HospitalMod.Settings.ChaosGoodwillGainBonus) : 1f;
-            return HospitalMod.Settings.GoodwillGainMultiplier * GetGoodwillMultiplier() * chaosMult;
+            float specMult = specs != null ? (specs.GetGoodwillMultiplier() * specs.GetFamilyGoodwillMultiplier()) : 1f;
+            return HospitalMod.Settings.GoodwillGainMultiplier * GetGoodwillMultiplier() * specMult * chaosMult;
         }
 
-        public float GetEffectiveGiftChance(bool charityCare)
+        public float GetEffectiveGiftChance(bool charityCare, HospitalSpecializations specs = null)
         {
-            return HospitalMod.Settings.PatientGiftChance + GetBonusGiftChance(charityCare);
+            float specBonus = specs != null ? specs.GetFamilyGiftChanceBonus() : 0f;
+            return HospitalMod.Settings.PatientGiftChance + GetBonusGiftChance(charityCare) + specBonus;
         }
 
         // --- Outcome recording ---
 
-        public void RecordPatientCured(Pawn pawn, PatientData data, float rating, float silverPaid, bool charityCare)
+        public void RecordPatientCured(Pawn pawn, PatientData data, float rating, float silverPaid, bool charityCare, HospitalSpecializations specs = null)
         {
             if (!HospitalMod.Settings.EnableReputationSystem) return;
 
@@ -371,6 +375,10 @@ namespace Hospital
 
             if (roomScore >= 65f) xp += 3f;
             if (charityCare) xp += 8f;
+            if (data.FromMassCasualty && specs != null)
+            {
+                xp *= specs.GetMassCasualtyBonusMultiplier();
+            }
 
             int deltaXp = Mathf.Max(1, Mathf.RoundToInt(xp * GetXpMultiplier()));
             string reasonKey = charityCare
@@ -407,12 +415,13 @@ namespace Hospital
             }
         }
 
-        public void RecordPatientDied(Pawn pawn)
+        public void RecordPatientDied(Pawn pawn, HospitalSpecializations specs = null)
         {
             if (!HospitalMod.Settings.EnableReputationSystem) return;
 
             TotalPatientsDied++;
-            int penalty = -Mathf.RoundToInt(30f * HospitalMod.Settings.ReputationXpMultiplier);
+            float penaltyMult = specs != null ? specs.GetPenaltyReductionMultiplier() : 1f;
+            int penalty = -Mathf.RoundToInt(30f * HospitalMod.Settings.ReputationXpMultiplier * penaltyMult);
             ApplyXpChange(penalty, "HospitalRepLogPatientDied".Translate(pawn.LabelShortCap), pawn.MapHeld);
 
             if (HospitalMod.Settings.EnableAlignmentSystem)
@@ -422,12 +431,13 @@ namespace Hospital
             }
         }
 
-        public void RecordSurgeryFailed(Pawn pawn)
+        public void RecordSurgeryFailed(Pawn pawn, HospitalSpecializations specs = null)
         {
             if (!HospitalMod.Settings.EnableReputationSystem) return;
 
             TotalSurgeriesFailed++;
-            int penalty = -Mathf.RoundToInt(15f * HospitalMod.Settings.ReputationXpMultiplier);
+            float penaltyMult = specs != null ? specs.GetPenaltyReductionMultiplier() : 1f;
+            int penalty = -Mathf.RoundToInt(15f * HospitalMod.Settings.ReputationXpMultiplier * penaltyMult);
             ApplyXpChange(penalty, "HospitalRepLogSurgeryFailed".Translate(pawn.LabelShortCap), pawn.MapHeld);
 
             if (HospitalMod.Settings.EnableAlignmentSystem)

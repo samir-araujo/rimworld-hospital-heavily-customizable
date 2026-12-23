@@ -32,12 +32,14 @@ namespace Hospital
         public bool AcceptDanger;
         public bool CharityMode;
         public HospitalReputation Reputation;
+        public HospitalSpecializations Specializations;
         
         public HospitalMapComponent(Map map) : base(map)
         {
             Patients = new Dictionary<Pawn, PatientData>();
             PatientFoodPolicy = Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
             Reputation = new HospitalReputation();
+            Specializations = new HospitalSpecializations();
         }
         
         public override void ExposeData()
@@ -76,6 +78,8 @@ namespace Hospital
             Scribe_Values.Look(ref CharityMode, "charityMode", false);
             Scribe_Deep.Look(ref Reputation, "reputation");
             Reputation ??= new HospitalReputation();
+            Scribe_Deep.Look(ref Specializations, "specializations");
+            Specializations ??= new HospitalSpecializations();
         }
 
         public override void MapComponentTick()
@@ -156,7 +160,7 @@ namespace Hospital
                     remainingSilver -= stack;
                 }
 
-                Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare);
+                Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare, Specializations);
                 PatientUtility.GivePatientGifts(pawn, this, charityCare);
 
                 RemoveFromPatientList(pawn);
@@ -178,11 +182,15 @@ namespace Hospital
                     {
                         penalty = Mathf.RoundToInt(penalty * (1f + HospitalMod.Settings.ChaosGoodwillLossPenalty));
                     }
+                    if (Specializations != null)
+                    {
+                        penalty = Mathf.RoundToInt(penalty * Specializations.GetPenaltyReductionMultiplier());
+                    }
                     Messages.Message("HospitalPatientDied".Translate(pawn.NameFullColored, penalty, pawn.Faction.name),
                         MessageTypeDefOf.PawnDeath);
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
                 }
-                Reputation?.RecordPatientDied(pawn);
+                Reputation?.RecordPatientDied(pawn, Specializations);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }
@@ -200,13 +208,17 @@ namespace Hospital
                     {
                         penalty = Mathf.RoundToInt(penalty * (1f + HospitalMod.Settings.ChaosGoodwillLossPenalty));
                     }
+                    if (Specializations != null)
+                    {
+                        penalty = Mathf.RoundToInt(penalty * Specializations.GetPenaltyReductionMultiplier());
+                    }
                     Messages.Message("HospitalSurgeryFailed".Translate(pawn.NameFullColored, penalty, pawn.Faction.name),
                         MessageTypeDefOf.PawnDeath);
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, -penalty, false);
                 }
                 patientData.Bill = 0f;
                 patientData.SurgeryBill = 0f;
-                Reputation?.RecordSurgeryFailed(pawn);
+                Reputation?.RecordSurgeryFailed(pawn, Specializations);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }

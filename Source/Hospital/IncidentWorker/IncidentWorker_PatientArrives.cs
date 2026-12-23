@@ -37,11 +37,12 @@ namespace Hospital
             }
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
             bool allowHidden = HospitalMod.Settings.AllowHiddenNeutralFactions;
+            bool allowTruce = hospital.Specializations != null && hospital.Specializations.AllowsTrucePatients();
             List<Faction> potentialPatientFactions = Find.FactionManager.AllFactions
                 .Where(f => !f.IsPlayer
                     && !f.defeated
                     && (!f.Hidden || allowHidden)
-                    && f.AllyOrNeutralTo(Faction.OfPlayer)
+                    && (f.AllyOrNeutralTo(Faction.OfPlayer) || (allowTruce && !f.def.permanentEnemy))
                     && f.def.humanlikeFaction
                     && !f.def.defName.ToUpper().Contains("VREA")
                     && hospital.IsFactionAllowed(f.def))

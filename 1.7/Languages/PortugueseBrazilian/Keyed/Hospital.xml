@@ -196,4 +196,61 @@
     <HospitalTierPromotedLabel>Hospital Promovido: {0}</HospitalTierPromotedLabel>
     <HospitalTierPromotedText>A fama do seu centro médico se espalhou pela região! Seu hospital alcançou o Nível de Prestígio {0}, aumentando pagamentos, ganho de boa vontade e chances de presentes.</HospitalTierPromotedText>
     <HospitalStarGained>O hospital ganhou uma estrela! ({0}/{1} em {2})</HospitalStarGained>
+
+    <!-- Fase 2.1: Especializações do Hospital -->
+    <EnableSpecializations>Ativar Especializações do Hospital (Opcional)</EnableSpecializations>
+    <EnableSpecializationsTooltip>Níveis de Prestígio concedem Pontos de Especialização que podem ser investidos em 5 trilhas médicas (Cirurgia, Trauma, Epidemiologia, Maternidade/Recuperação e Diplomacia) para moldar a identidade do seu hospital.</EnableSpecializationsTooltip>
+    <SpecializationRespecCooldownDays>Tempo de recarga para redefinir especializações</SpecializationRespecCooldownDays>
+    <SpecializationRespecCooldownDaysTooltip>Tempo de espera em dias após redefinir (respec) os pontos de especialização. Defina como 0 para permitir troca livre e ilimitada a qualquer momento.</SpecializationRespecCooldownDaysTooltip>
+    <HospitalSpecRespecFree>Livre (0 dias)</HospitalSpecRespecFree>
+    <HospitalSpecRespecDays>{0} dias</HospitalSpecRespecDays>
+
+    <HospitalTabSpecializations>Especializações</HospitalTabSpecializations>
+    <HospitalSpecPointsHeader>Pontos de Especialização: {0} disponíveis / {1} totais</HospitalSpecPointsHeader>
+    <HospitalSpecPointsHint>Ganhe 1 ponto por Nível de Prestígio promovido (+1 bônus ao atingir 5 estrelas em Santuário Médico Mundial).</HospitalSpecPointsHint>
+    <HospitalSpecRespecButton>Redefinir Pontos (recarga {0}d)</HospitalSpecRespecButton>
+    <HospitalSpecRespecFreeButton>Redefinir Pontos (Livre)</HospitalSpecRespecFreeButton>
+    <HospitalSpecRespecCooldownButton>Redefinir pronto em {0}d</HospitalSpecRespecCooldownButton>
+    <HospitalSpecRespecDone>Os pontos de especialização do hospital foram redefinidos.</HospitalSpecRespecDone>
+    <HospitalSpecUnlockedMessage>Especialização desbloqueada: {0} (Nível {1})!</HospitalSpecUnlockedMessage>
+    <HospitalSpecLevelBadge>Nível {0} / {1}</HospitalSpecLevelBadge>
+    <HospitalSpecMaxed>Dominada</HospitalSpecMaxed>
+    <HospitalSpecUnlockLevel>Desbloquear Nível {0}</HospitalSpecUnlockLevel>
+    <HospitalSpecTierPrefix>Nível {0}</HospitalSpecTierPrefix>
+
+    <HospitalSpec_Surgery_Name>Cirurgia, Estética &amp; Biônicos</HospitalSpec_Surgery_Name>
+    <HospitalSpec_Surgery_Desc>Especialize-se em operações de alta precisão, reconstrução biônica e cirurgias de alta margem.</HospitalSpec_Surgery_Desc>
+    <HospitalSpec_Surgery_L1>+10% de chance de sucesso cirúrgico em pacientes do hospital.</HospitalSpec_Surgery_L1>
+    <HospitalSpec_Surgery_L2>25% de chance de poupar 1 unidade de medicina em cirurgias concluídas.</HospitalSpec_Surgery_L2>
+    <HospitalSpec_Surgery_L3>+20% de prata em cirurgias de pacientes (desbloqueia eventos cirúrgicos de elite).</HospitalSpec_Surgery_L3>
+
+    <HospitalSpec_Trauma_Name>Trauma &amp; Emergência</HospitalSpec_Trauma_Name>
+    <HospitalSpec_Trauma_Desc>Focado em estabilização rápida, controle de hemorragias graves e grandes ondas de Mass Casualty.</HospitalSpec_Trauma_Desc>
+    <HospitalSpec_Trauma_L1>+15% de velocidade de atendimento médico em pacientes do hospital.</HospitalSpec_Trauma_L1>
+    <HospitalSpec_Trauma_L2>-30% na taxa de sangramento de pacientes internados.</HospitalSpec_Trauma_L2>
+    <HospitalSpec_Trauma_L3>+25% de prata e XP de reputação em pacientes de Mass Casualty.</HospitalSpec_Trauma_L3>
+
+    <HospitalSpec_Epidemiology_Name>Epidemiologia &amp; Farmácia</HospitalSpec_Epidemiology_Name>
+    <HospitalSpec_Epidemiology_Desc>Transforme o atendimento clínico em pesquisa médica enquanto domina doenças e economia de remédios.</HospitalSpec_Epidemiology_Desc>
+    <HospitalSpec_Epidemiology_L1>Médicos geram progresso na pesquisa ativa ao tratar pacientes.</HospitalSpec_Epidemiology_L1>
+    <HospitalSpec_Epidemiology_L2>+15% de qualidade no tratamento de doenças e 20% de chance de poupar medicina.</HospitalSpec_Epidemiology_L2>
+    <HospitalSpec_Epidemiology_L3>+15% na velocidade de ganho de imunidade de pacientes internados.</HospitalSpec_Epidemiology_L3>
+
+    <HospitalSpec_Maternity_Name>Maternidade &amp; Fertilidade</HospitalSpec_Maternity_Name>
+    <HospitalSpec_Maternity_Desc>Ofereça cuidados obstétricos seguros e hospitalidade familiar acolhedora para toda a região.</HospitalSpec_Maternity_Desc>
+    <HospitalSpec_Maternity_L1>+15% de eficácia em cuidados obstétricos e recuperação de pacientes.</HospitalSpec_Maternity_L1>
+    <HospitalSpec_Maternity_L2>Prepara o hospital para receber gestantes de facções amigáveis.</HospitalSpec_Maternity_L2>
+    <HospitalSpec_Maternity_L3>+25% de chance de presentes e +15% de boa vontade ao dar alta.</HospitalSpec_Maternity_L3>
+
+    <HospitalSpec_MaternityFallback_Name>Recuperação Intensiva &amp; Cuidados</HospitalSpec_MaternityFallback_Name>
+    <HospitalSpec_MaternityFallback_Desc>Focado em recuperação restauradora, conforto e famílias gratas pela internação.</HospitalSpec_MaternityFallback_Desc>
+    <HospitalSpec_MaternityFallback_L1>+15% na velocidade de imunidade e recuperação de pacientes internados.</HospitalSpec_MaternityFallback_L1>
+    <HospitalSpec_MaternityFallback_L2>Prepara o hospital para pacientes frágeis de longa recuperação.</HospitalSpec_MaternityFallback_L2>
+    <HospitalSpec_MaternityFallback_L3>+25% de chance de presentes e +15% de boa vontade ao dar alta.</HospitalSpec_MaternityFallback_L3>
+
+    <HospitalSpec_Diplomacy_Name>Diplomacia &amp; Santuário</HospitalSpec_Diplomacy_Name>
+    <HospitalSpec_Diplomacy_Desc>Construa confiança regional, atenda feridos sob trégua e amenize incidentes diplomáticos.</HospitalSpec_Diplomacy_Desc>
+    <HospitalSpec_Diplomacy_L1>+15% de boa vontade ganha com facções ao curar pacientes.</HospitalSpec_Diplomacy_L1>
+    <HospitalSpec_Diplomacy_L2>Permite pacientes de trégua de facções hostis não-permanentes.</HospitalSpec_Diplomacy_L2>
+    <HospitalSpec_Diplomacy_L3>-30% nas penalidades de boa vontade e reputação em mortes ou falhas cirúrgicas.</HospitalSpec_Diplomacy_L3>
 </LanguageData>

@@ -52,13 +52,14 @@ Settings will offer two groups of one-click presets:
 
 ## Phase 2 — Specializations, Room Tiers, Blood Transfusions & Niche Events
 
-### 2.1 Hospital Specialization Tree (Doctrines / Certifications)
+### 2.1 Hospital Specialization Tree (Doctrines / Certifications) ✅ Completed
 Prestige Tiers grant specialization points to shape the hospital's identity and unlock niche events:
-- **Surgery & Aesthetics / Bionics:** Improved surgery success chance, reduced medicine consumption during operations, unlocks high-value bionic and cosmetic surgery clients.
-- **Trauma & Emergency:** Faster tending speed, slower patient bleed-out, bonuses during Mass Casualty events.
-- **Epidemiology & Pharmacy:** Doctors generate medical research progress while tending, medicine crafting/supply efficiencies, unlocks outbreak containment tools.
-- **Maternity & Fertility *(Biotech optional)*:** Unlocks safe delivery and fertility/birth-crisis patients from outside factions.
-- **Diplomacy & Sanctuary:** Higher goodwill gains, enables truce patients from hostile factions, unlocks allied defense tiers.
+- [x] **Surgery & Aesthetics / Bionics:** Improved surgery success chance, reduced medicine consumption during operations, surgical payout bonus (prepares elite surgical events).
+- [x] **Trauma & Emergency:** Faster tending speed, slower patient bleed-out, bonuses during Mass Casualty events.
+- [x] **Epidemiology & Pharmacy:** Doctors generate medical research progress while tending, disease tend quality & medicine conservation, faster immunity gain.
+- [x] **Maternity & Fertility *(Biotech optional)*:** Obstetric/recovery bonus, unlocks expectant-mother / fragile-recovery readiness, gift & goodwill bonuses (with graceful non-Biotech fallback).
+- [x] **Diplomacy & Sanctuary:** Higher goodwill gains, enables truce patients from non-permanent hostile factions, reduced accident penalties.
+- [x] **Specializations UI, Configurable Respec & Dev Tools:** Dedicated tab in `MainTabWindow_Hospital`, configurable respec cooldown (15 days default, 0 = free unlimited), and Dev Mode actions.
 
 ### 2.2 Room Tiers, Bed Classes & Wards
 - **Room Quality & Privacy Detection:** Automatically evaluates whether a hospital bed is in a shared ward or a private room, along with room Impressiveness, Comfort, and Cleanliness.

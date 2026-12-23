@@ -100,7 +100,38 @@ public class Billing_Surgery_Patch
 
             hospital.AddSurgeryBill(pawn, surgeryBill);
 
+            // Surgery & Aesthetics L2: chance to conserve 1 medicine unit on completed patient surgeries
+            float freeMedChance = hospital.Specializations != null
+                ? hospital.Specializations.GetSurgeryFreeMedicineChance()
+                : 0f;
+            if (freeMedChance > 0f && Rand.Chance(freeMedChance) && pawn.Map != null)
+            {
+                ThingDef medDef = ResolveConservedMedicineDef(pawn);
+                if (medDef != null)
+                {
+                    Thing conserved = ThingMaker.MakeThing(medDef);
+                    conserved.stackCount = 1;
+                    GenPlace.TryPlaceThing(conserved, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+                }
+            }
+
             patientData.HasPendingSurgeryBill = false;
+        }
+
+        private static ThingDef ResolveConservedMedicineDef(Pawn pawn)
+        {
+            MedicalCareCategory care = pawn?.playerSettings != null ? pawn.playerSettings.medCare : MedicalCareCategory.NormalOrWorse;
+            switch (care)
+            {
+                case MedicalCareCategory.HerbalOrWorse:
+                    return ThingDefOf.MedicineHerbal;
+                case MedicalCareCategory.NormalOrWorse:
+                    return ThingDefOf.MedicineIndustrial;
+                case MedicalCareCategory.Best:
+                    return ThingDefOf.MedicineUltratech ?? ThingDefOf.MedicineIndustrial;
+                default:
+                    return null;
+            }
         }
 
         /// <summary>

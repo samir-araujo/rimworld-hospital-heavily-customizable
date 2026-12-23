@@ -101,6 +101,24 @@ namespace Hospital.Utilities
             Messages.Message("[Hospital Debug] Reputation and Alignment reset.", MessageTypeDefOf.NeutralEvent, false);
         }
 
+        [DebugAction(Category, "Add +1 Specialization Point", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void AddSpecializationPoint()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Specializations == null) return;
+            hospital.Specializations.BonusDebugPoints++;
+            int avail = hospital.Specializations.GetAvailablePoints(hospital.Reputation);
+            Messages.Message($"[Hospital Debug] +1 Specialization Point (Available: {avail}).", MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction(Category, "Reset Specializations (free)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void ResetSpecializationsFree()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Specializations == null) return;
+            hospital.Specializations.TryRespec(ignoreCooldown: true);
+        }
+
         [DebugAction(Category, "Cure & discharge patient", actionType = DebugActionType.ToolMapForPawns, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void CurePatientNow(Pawn pawn)
         {

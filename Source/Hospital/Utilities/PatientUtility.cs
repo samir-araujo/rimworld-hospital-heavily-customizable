@@ -113,12 +113,17 @@ namespace Hospital.Utilities
             float daysSpent = Mathf.Max(0f, (GenDate.TicksGame - patientData.ArrivedAtTick) / 60000f);
             float baseFees = HospitalMod.Settings.BaseConsultationFee + (daysSpent * HospitalMod.Settings.BedCostPerDay);
             float surgeryRepMult = hospital?.Reputation != null ? hospital.Reputation.GetSurgerySilverMultiplier() : 1f;
+            float surgerySpecMult = hospital?.Specializations != null ? hospital.Specializations.GetSurgerySilverMultiplier() : 1f;
             float careTotal = (patientData.Bill * HospitalMod.Settings.StandardCareSilverMultiplier)
-                            + (patientData.SurgeryBill * HospitalMod.Settings.SurgerySilverMultiplier * surgeryRepMult);
+                            + (patientData.SurgeryBill * HospitalMod.Settings.SurgerySilverMultiplier * surgeryRepMult * surgerySpecMult);
             float total = (baseFees + careTotal) * HospitalMod.Settings.SilverMultiplier;
             if (hospital?.Reputation != null)
             {
                 total *= hospital.Reputation.GetSilverMultiplier();
+            }
+            if (patientData.FromMassCasualty && hospital?.Specializations != null)
+            {
+                total *= hospital.Specializations.GetMassCasualtyBonusMultiplier();
             }
             if (HospitalMod.Settings.ChaosModeEnabled)
             {
@@ -154,6 +159,11 @@ namespace Hospital.Utilities
             if (hospital?.Reputation != null)
             {
                 gainMult *= hospital.Reputation.GetGoodwillMultiplier();
+            }
+            if (hospital?.Specializations != null)
+            {
+                gainMult *= hospital.Specializations.GetGoodwillMultiplier();
+                gainMult *= hospital.Specializations.GetFamilyGoodwillMultiplier();
             }
             if (HospitalMod.Settings.ChaosModeEnabled)
             {
@@ -198,6 +208,10 @@ namespace Hospital.Utilities
             if (hospital?.Reputation != null)
             {
                 chance += hospital.Reputation.GetBonusGiftChance(charityCare);
+            }
+            if (hospital?.Specializations != null)
+            {
+                chance += hospital.Specializations.GetFamilyGiftChanceBonus();
             }
             if (chance <= 0f) return;
 

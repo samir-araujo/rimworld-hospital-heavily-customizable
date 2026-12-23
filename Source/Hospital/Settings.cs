@@ -38,6 +38,8 @@ public class Settings : ModSettings
     // Modular Overhaul Systems (opt-in so classic Simple Mode remains untouched by default)
     public bool EnableReputationSystem = false;
     public bool EnableAlignmentSystem = false;
+    public bool EnableSpecializations = false;
+    public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
     // Difficulty tuning - all defaults reproduce the original hardcoded behaviour.
@@ -77,6 +79,8 @@ public class Settings : ModSettings
 
         Scribe_Values.Look(ref EnableReputationSystem, "enableReputationSystem", false);
         Scribe_Values.Look(ref EnableAlignmentSystem, "enableAlignmentSystem", false);
+        Scribe_Values.Look(ref EnableSpecializations, "enableSpecializations", false);
+        Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
@@ -91,7 +95,8 @@ public class Settings : ModSettings
     {
         float contentHeight = 1140f
             + (ChaosModeEnabled ? 200f : 0f)
-            + (EnableReputationSystem ? 80f : 0f);
+            + (EnableReputationSystem ? 110f : 0f)
+            + (EnableReputationSystem && EnableSpecializations ? 45f : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
@@ -139,6 +144,27 @@ public class Settings : ModSettings
                 "EnableAlignmentSystem".Translate(),
                 ref EnableAlignmentSystem,
                 "EnableAlignmentSystemTooltip".Translate());
+
+            listingStandard.CheckboxLabeled(
+                "EnableSpecializations".Translate(),
+                ref EnableSpecializations,
+                "EnableSpecializationsTooltip".Translate());
+
+            if (EnableSpecializations)
+            {
+                float respecDays = SpecializationRespecCooldownDays;
+                string respecLabel = SpecializationRespecCooldownDays <= 0
+                    ? "HospitalSpecRespecFree".Translate().ToString()
+                    : "HospitalSpecRespecDays".Translate(SpecializationRespecCooldownDays).ToString();
+                listingStandard.SliderLabeled(
+                    "SpecializationRespecCooldownDays".Translate(),
+                    ref respecDays,
+                    respecLabel,
+                    0f,
+                    60f,
+                    "SpecializationRespecCooldownDaysTooltip".Translate());
+                SpecializationRespecCooldownDays = Mathf.Clamp(Mathf.RoundToInt(respecDays), 0, 60);
+            }
 
             listingStandard.SliderLabeled(
                 "ReputationXpMultiplier".Translate(),
@@ -390,6 +416,8 @@ public class Settings : ModSettings
 
         EnableReputationSystem = false;
         EnableAlignmentSystem = false;
+        EnableSpecializations = false;
+        SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
         GoodwillGainMultiplier = 1f;
@@ -470,6 +498,7 @@ public class Settings : ModSettings
         ResetToDefaults();
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
+        EnableSpecializations = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -487,6 +516,7 @@ public class Settings : ModSettings
         ResetToDefaults();
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
+        EnableSpecializations = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -507,6 +537,7 @@ public class Settings : ModSettings
         ResetToDefaults();
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
+        EnableSpecializations = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -523,6 +554,7 @@ public class Settings : ModSettings
         ResetToDefaults();
         EnableReputationSystem = true;
         EnableAlignmentSystem = true;
+        EnableSpecializations = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;
