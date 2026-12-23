@@ -119,18 +119,8 @@ namespace Hospital
             {
                 FromMassCasualty = true
             };
-            //TryFindEntryCell(map, out var cell);
-            //GenSpawn.Spawn(pawn, cell, map);
-            // RandomElementWithFallback (not RandomElement) so an empty result - i.e. the player
-            // has not built a Patient Landing Spot - falls back silently instead of warning.
-            var spot = map.listerBuildings.AllBuildingsColonistOfDef(ThingDef.Named("PatientLandingSpot")).RandomElementWithFallback();
-            var loc = DropCellFinder.TryFindSafeLandingSpotCloseToColony(map, IntVec2.Two);
-            if (spot != null)
-            {
-                loc = spot.Position;
-            }
-
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
+            IntVec3 loc = IncidentHelper.ResolveArrivalLandingCell(map, hospital);
 
             // Spawn the pawn on the map first so it has a valid Map while we apply damage/disease.
             // Damaging an unspawned pawn (pawn.Map == null) collides with hediff comps and other

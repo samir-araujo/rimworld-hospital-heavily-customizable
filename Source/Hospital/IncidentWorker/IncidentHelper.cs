@@ -84,4 +84,43 @@ public static class IncidentHelper
         pawn.equipment.DestroyAllEquipment(); // avoid exploits
         pawn.inventory.DestroyAll();
     }
+
+    public static IntVec3 ResolveArrivalLandingCell(Map map, HospitalMapComponent hospital)
+    {
+        // When all hospital beds are currently occupied (e.g. Chaos Mode overbooking queue),
+        // prefer landing at/right outside the HospitalWaitingSpot if one exists.
+        if (hospital != null && hospital.FreeMedicalBeds() <= 0)
+        {
+            ThingDef waitingDef = DefDatabase<ThingDef>.GetNamedSilentFail("HospitalWaitingSpot");
+            if (waitingDef != null)
+            {
+                Building waitingSpot = map.listerBuildings.AllBuildingsColonistOfDef(waitingDef).RandomElementWithFallback();
+                if (waitingSpot != null)
+                {
+                    if (!waitingSpot.Position.Roofed(map))
+                    {
+                        return waitingSpot.Position;
+                    }
+                    // Waiting room is roofed: land just outside the nearest unroofed standable cell so pods don't punch through the roof
+                    if (CellFinder.TryFindRandomCellNear(waitingSpot.Position, map, 12,
+                        c => c.InBounds(map) && c.Standable(map) && !c.Roofed(map) && !c.Fogged(map)
+                            && map.reachability.CanReach(c, waitingSpot.Position, Verse.AI.PathEndMode.OnCell, TraverseParms.For(TraverseMode.PassDoors)),
+                        out IntVec3 nearDoor))
+                    {
+                        return nearDoor;
+                    }
+                }
+            }
+        }
+
+        ThingDef landingDef = DefDatabase<ThingDef>.GetNamedSilentFail("PatientLandingSpot");
+        Building spot = landingDef != null
+            ? map.listerBuildings.AllBuildingsColonistOfDef(landingDef).RandomElementWithFallback()
+            : null;
+        if (spot != null)
+        {
+            return spot.Position;
+        }
+        return DropCellFinder.TryFindSafeLandingSpotCloseToColony(map, IntVec2.Two);
+    }
 }
