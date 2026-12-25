@@ -69,6 +69,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **Dev Mode Debug Actions (`Hospital` category)**: One-click `Build test hospital complex`, spawn normal/VIP/Rehab/downed patients, spawn blood packs, cure & discharge single or ALL patients, full-heal any colonist (restoring missing limbs & conditions), and adjust Reputation, Alignment, or Specialization Points.
 
 ### Patient Arrivals
+- **Prevent patients from joining colony (default `ON`)**: Stops rescued hospital patients from automatically joining your colony via RimWorld's vanilla rescue gratitude mechanic — ideal for limited-colony runs.
 - **Patient arrival frequency (`10%` – `2000%`, default `100%`)**: Multiplier for how frequently patients arrive at your hospital.
 - **Average patients per arrival (`1.0` – `10.0`, default `1.0`)**: Average number of patients arriving per event (Gaussian distribution around the average, capped by available capacity). Multiple arriving patients get individual Lords so they leave independently when healed, and a single grouped arrival letter/message.
 - **Scale arrival frequency with free beds (default `ON`)**: Toggle the original `freeBeds / 20` scaling. Uncheck to use the full arrival frequency whenever at least 1 slot is free.
@@ -100,6 +101,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - Cached `HospitalMapComponent` and `IncidentDef` lookups in `IncidentScheduler`, skipping bed scans when closed.
 - Allocation-free `BedCount()` / `FreeMedicalBeds()` (ignoring forbidden beds and beds occupied by non-patients) and single-pass scored `Patients_BedFinder_Patch`.
 - Automatic rescue of downed active hospital patients by colony doctors (`WorkGiver_RescueDowned` patch).
+- Fixed Waiting Room (`HospitalWaitingSpot`) AI so patients resting in hospital beds are never pulled out of bed to sit in chairs, and waiting-room patients automatically head to a hospital bed as soon as one opens up.
 - Added retry cap (`maxAttempts = 20`) during patient generation to prevent potential infinite loops with non-bleeding factions.
 
 ---
