@@ -109,6 +109,14 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **Required:** Harmony
 - **Incompatible with:** Original `Hospital` (`Adamas.Hospital`) — do not enable both at the same time.
 
+### Built-in Mod Compatibility
+- **IV Drug Infuser:** automatically bills admitted patients for drugs, medicine tend boosts, serums, and hemogen packs administered by IV Drug Infusers (with no price cap, respecting your `Supply price markup` and silver multipliers).
+- **Combat Extended:** prevents admitted patients from getting up to perform CE tactical self-tend.
+- **Enemy Self Preservation:** prevents arriving patients from fleeing when arrival wounds or diseases are applied.
+- **Modded Surgeries & Implants** (*Integrated Implants*, *More Injuries*, etc.): generic medical bill completion hook ensures custom recipes and implants are properly billed regardless of their worker class.
+- **RimWorld Multiplayer:** built-in Multiplayer API sync for hospital controls and policies.
+- **Biotech (optional DLC):** native `HemogenPack` integration for Blood Transfusions and Maternity & Fertility specialization bonuses (automatically falls back to `Hospital_BloodBag` and non-Biotech bonuses when inactive).
+
 ## Credits & License
 - **Adamas:** original author ([tomvd/Hospital](https://github.com/tomvd/Hospital), [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2992224079))
 - **Samir Araujo (SujiroKimimame):** this fork
