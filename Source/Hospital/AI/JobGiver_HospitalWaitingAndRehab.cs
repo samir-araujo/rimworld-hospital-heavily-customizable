@@ -23,16 +23,45 @@ namespace Hospital
                 return null;
             }
 
-            if (hospital.GetPatientData(pawn, out PatientData data)
+            hospital.GetPatientData(pawn, out PatientData data);
+            bool isActiveRehab = data != null
                 && data.Type == PatientType.Rehab
-                && GenDate.TicksGame < data.RehabStayEndTick)
+                && GenDate.TicksGame < data.RehabStayEndTick;
+            bool hasPendingSurgery = data != null && data.HasPendingSurgeryBill;
+            bool needsHospitalBed = isActiveRehab
+                || hasPendingSurgery
+                || pawn.health.surgeryBills.Count > 0
+                || pawn.health.HasHediffsNeedingTend()
+                || HealthAIUtility.ShouldSeekMedicalRest(pawn);
+
+            // Never pull a patient out of a hospital bed to go sit in the waiting room.
+            if (pawn.InBed())
             {
-                Building_Bed rehabBed = RestUtility.FindBedFor(pawn, pawn, checkSocialProperness: false, guestStatus: pawn.GuestStatus);
-                if (rehabBed != null && pawn.CanReserveAndReach(rehabBed, PathEndMode.OnCell, Danger.Some))
+                Building_Bed currentBed = pawn.CurrentBed();
+                CompHospitalBed currentComp = currentBed?.TryGetComp<CompHospitalBed>();
+                if (needsHospitalBed && currentBed != null && currentBed.Medical && currentComp != null && currentComp.Hospital)
                 {
-                    Job layJob = JobMaker.MakeJob(JobDefOf.LayDown, rehabBed);
-                    layJob.expiryInterval = 2500;
-                    return layJob;
+                    Job keepLaying = JobMaker.MakeJob(JobDefOf.LayDown, currentBed);
+                    keepLaying.expiryInterval = 2500;
+                    return keepLaying;
+                }
+                return null;
+            }
+
+            // Always prefer an open hospital bed over the waiting room.
+            // This also brings seated waiting-room patients back to bed as soon as one opens up.
+            if (needsHospitalBed)
+            {
+                Building_Bed availableBed = RestUtility.FindBedFor(pawn, pawn, checkSocialProperness: false, guestStatus: pawn.GuestStatus);
+                if (availableBed != null && availableBed.Medical && pawn.CanReserveAndReach(availableBed, PathEndMode.OnCell, Danger.Some))
+                {
+                    CompHospitalBed bedComp = availableBed.TryGetComp<CompHospitalBed>();
+                    if (bedComp != null && bedComp.Hospital)
+                    {
+                        Job layJob = JobMaker.MakeJob(JobDefOf.LayDown, availableBed);
+                        layJob.expiryInterval = 2500;
+                        return layJob;
+                    }
                 }
             }
 
@@ -58,14 +87,16 @@ namespace Hospital
 
             if (nearestSpot == null) return null;
 
-            // If already seated on a chair near the waiting spot, stay seated there comfortably
+            // If already seated on a chair near the waiting spot, wait briefly and re-check for free beds
             Building currentEdifice = pawn.Position.GetEdifice(pawn.Map);
             if (currentEdifice != null
                 && currentEdifice.def?.building != null
                 && currentEdifice.def.building.isSittable
                 && currentEdifice.Position.DistanceToSquared(nearestSpot.Position) <= 100)
             {
-                return JobMaker.MakeJob(JobDefOf.Wait, 450);
+                Job waitSeated = JobMaker.MakeJob(JobDefOf.Wait, 200);
+                waitSeated.checkOverrideOnExpire = true;
+                return waitSeated;
             }
 
             // Try to find an UNOCCUPIED & UNTARGETED chair near the waiting spot
@@ -90,7 +121,7 @@ namespace Hospital
             if (bestChair != null)
             {
                 Job goSit = JobMaker.MakeJob(JobDefOf.Goto, bestChair);
-                goSit.expiryInterval = 600;
+                goSit.expiryInterval = 400;
                 return goSit;
             }
 
@@ -101,12 +132,14 @@ namespace Hospital
                 if (targetCell.IsValid && pawn.CanReach(targetCell, PathEndMode.OnCell, Danger.Some))
                 {
                     Job goWait = JobMaker.MakeJob(JobDefOf.Goto, targetCell);
-                    goWait.expiryInterval = 600;
+                    goWait.expiryInterval = 400;
                     return goWait;
                 }
             }
 
-            return JobMaker.MakeJob(JobDefOf.Wait, 300);
+            Job waitStanding = JobMaker.MakeJob(JobDefOf.Wait, 200);
+            waitStanding.checkOverrideOnExpire = true;
+            return waitStanding;
         }
 
         private static bool IsChairOccupiedOrTargeted(Pawn seeker, Building chair)

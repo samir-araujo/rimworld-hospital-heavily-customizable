@@ -9,6 +9,7 @@ public class Settings : ModSettings
 {
     public bool ShowMessageAtArrival;
     public bool PreventIncapacitatedArrivals = true;
+    public bool PreventPatientsFromJoining = true;
 
     // Patient arrival tuning - defaults reproduce the original hardcoded behaviour.
     public float PatientArrivalFrequencyMultiplier = 1f;
@@ -65,6 +66,7 @@ public class Settings : ModSettings
     {
         Scribe_Values.Look(ref ShowMessageAtArrival, "showMessageAtArrival", false);
         Scribe_Values.Look(ref PreventIncapacitatedArrivals, "preventIncapacitatedArrivals", true);
+        Scribe_Values.Look(ref PreventPatientsFromJoining, "preventPatientsFromJoining", true);
         Scribe_Values.Look(ref PatientArrivalFrequencyMultiplier, "patientArrivalFrequencyMultiplier", 1f);
         Scribe_Values.Look(ref AveragePatientsPerArrival, "averagePatientsPerArrival", 1f);
         Scribe_Values.Look(ref ScaleFrequencyWithFreeBeds, "scaleFrequencyWithFreeBeds", true);
@@ -113,7 +115,7 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1385f
+        float contentHeight = 1415f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
@@ -275,6 +277,7 @@ public class Settings : ModSettings
         listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
         listingStandard.CheckboxLabeled("PreventIncapacitatedArrivals".Translate(), ref PreventIncapacitatedArrivals, "PreventIncapacitatedArrivalsTooltip".Translate());
+        listingStandard.CheckboxLabeled("PreventPatientsFromJoining".Translate(), ref PreventPatientsFromJoining, "PreventPatientsFromJoiningTooltip".Translate());
         listingStandard.CheckboxLabeled("EnableDebugLogging".Translate(), ref EnableDebugLogging, "EnableDebugLoggingTooltip".Translate());
 
         // --- Patient Arrivals ---
@@ -488,6 +491,7 @@ public class Settings : ModSettings
     private void ResetToDefaults()
     {
         PreventIncapacitatedArrivals = true;
+        PreventPatientsFromJoining = true;
         PatientArrivalFrequencyMultiplier = 1f;
         AveragePatientsPerArrival = 1f;
         ScaleFrequencyWithFreeBeds = true;

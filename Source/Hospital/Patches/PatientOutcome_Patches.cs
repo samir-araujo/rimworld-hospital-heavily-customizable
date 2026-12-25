@@ -2,6 +2,7 @@ using HarmonyLib;
 using Hospital.Utilities;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace Hospital.Patches;
 
@@ -69,6 +70,54 @@ public class PatientOutcome_Patches
         {
             if (newFaction != Faction.OfPlayer) return;
             __instance?.MapHeld?.GetComponent<HospitalMapComponent>()?.StopBeingPatient(__instance);
+        }
+    }
+
+    /*
+     * Prevent rescued hospital patients from randomly joining the player's colony via
+     * RimWorld's vanilla "rescued pawn joins colony" mechanic. Uses FindHospitalOf so
+     * both active patients and freshly discharged patients still leaving the map are covered.
+     */
+    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.AnythingPreventsJoiningColonyIfRescued), MethodType.Getter)]
+    public static class AnythingPreventsJoiningColonyIfRescued_Patch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn_MindState __instance, ref bool __result)
+        {
+            if (__result || !HospitalMod.Settings.PreventPatientsFromJoining) return;
+            if (__instance?.pawn != null && HospitalMapComponent.FindHospitalOf(__instance.pawn) != null)
+            {
+                __result = true;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.WillJoinColonyIfRescued), MethodType.Getter)]
+    public static class WillJoinColonyIfRescued_Patch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn_MindState __instance, ref bool __result)
+        {
+            if (!__result || !HospitalMod.Settings.PreventPatientsFromJoining) return;
+            if (__instance?.pawn != null && HospitalMapComponent.FindHospitalOf(__instance.pawn) != null)
+            {
+                __result = false;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.JoinColonyBecauseRescuedBy))]
+    public static class JoinColonyBecauseRescuedBy_Patch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(Pawn_MindState __instance)
+        {
+            if (!HospitalMod.Settings.PreventPatientsFromJoining) return true;
+            if (__instance?.pawn != null && HospitalMapComponent.FindHospitalOf(__instance.pawn) != null)
+            {
+                return false;
+            }
+            return true;
         }
     }
 }

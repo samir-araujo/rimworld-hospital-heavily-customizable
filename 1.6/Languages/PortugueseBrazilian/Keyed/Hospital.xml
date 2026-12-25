@@ -102,6 +102,8 @@
     <ShowMessageAtArrivalTooltip>Exibe uma mensagem discreta em vez de uma carta quando um novo paciente chega.</ShowMessageAtArrivalTooltip>
     <PreventIncapacitatedArrivals>Impedir chegadas incapacitadas</PreventIncapacitatedArrivals>
     <PreventIncapacitatedArrivalsTooltip>Os pacientes param de receber ferimentos pouco antes de desmaiar, chegando feridos mas andando. Desative para emergências mais difíceis com pacientes caídos que precisam de resgate.</PreventIncapacitatedArrivalsTooltip>
+    <PreventPatientsFromJoining>Impedir pacientes de entrar na colônia</PreventPatientsFromJoining>
+    <PreventPatientsFromJoiningTooltip>Impede que pacientes resgatados do hospital entrem automaticamente na sua colônia pela mecânica vanilla de gratidão por resgate do RimWorld. Recomendado para manter uma colônia com tamanho limitado. (padrão: ativado)</PreventPatientsFromJoiningTooltip>
     <MassCasualties>Ativar emergências em massa (MCE)</MassCasualties>
     <MassCasualtiesTooltip>Eventos de emergência em massa podem sobrecarregar seu hospital esporadicamente com vários feridos.</MassCasualtiesTooltip>
     <!-- button -->
