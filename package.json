@@ -1,0 +1,15 @@
+{
+  "name": "rimworld-hospital-heavily-customizable-docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official bilingual wiki for Hospital (Heavily Customizable) RimWorld mod",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "mermaid": "^11.4.1",
+    "vitepress": "^1.6.3"
+  }
+}

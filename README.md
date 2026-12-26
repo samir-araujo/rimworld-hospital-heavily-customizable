@@ -2,6 +2,9 @@
 
 # Hospital (Heavily Customizable)
 
+📖 **Official Wiki (EN & PT-BR):** [Read the Guides & FAQ](https://samir-araujo.github.io/rimworld-hospital-heavily-customizable/) ([Português](https://samir-araujo.github.io/rimworld-hospital-heavily-customizable/pt-br/))  
+🐛 **Bugs, Mod Compatibility & Suggestions:** [GitHub Issues](https://github.com/samir-araujo/rimworld-hospital-heavily-customizable/issues/new/choose) • [Steam Workshop Discussions](https://steamcommunity.com/sharedfiles/filedetails/?id=3860973353)
+
 ## 🏥 NEW: Full Overhaul — a completely new gameplay mode!
 
 **This mod is now two ways to play in one.** Besides the regular, highly customizable Hospital mod, it now includes **Full Overhaul**, a brand-new gameplay mode that turns running a hospital into the heart of your colony.

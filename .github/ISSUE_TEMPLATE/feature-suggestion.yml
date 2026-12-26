@@ -1,0 +1,29 @@
+name: Feature Suggestion
+description: Suggest a new mechanic, setting, preset, or improvement for Hospital (Heavily Customizable).
+title: "[Suggestion]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check our [Living Hospital Roadmap](https://samir-araujo.github.io/rimworld-hospital-heavily-customizable/roadmap) to see if your idea is already planned!
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe your idea
+      description: What problem does it solve or what fun gameplay moment does it create?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Where does this fit best?
+      options:
+        - "Simple Mode / Settings"
+        - "Full Overhaul / Living Hospital"
+        - "UI / Quality of Life"
+        - "Wiki / Documentation"
+    validations:
+      required: false

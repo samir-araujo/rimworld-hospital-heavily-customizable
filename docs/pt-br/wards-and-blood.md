@@ -1,0 +1,82 @@
+# Alas, Suítes VIP e Transfusão de Sangue
+
+<div class="module-tags">
+  <span class="module-tags-label">Módulos:</span>
+  <ModuleTag id="wards" />
+  <ModuleTag id="blood" />
+</div>
+
+<div class="quick-box">
+<strong>Em 15 segundos:</strong><br>
+• <strong>O que faz:</strong> Adiciona classes de cama (Comum, Privada, Suíte VIP), alas especializadas (UTI, Rehab, Sala de Espera) e Transfusão de Sangue em 4 cenários.<br>
+• <strong>Como ativar:</strong> Ligue <em>Níveis de Quarto, Suítes VIP e Alas</em> e/ou <em>Sistema de Transfusão de Sangue</em> nas Configurações do Mod.<br>
+• <strong>Dica rápida:</strong> Clique em qualquer cama hospitalar para mudar a Classe ou Ala — as cores dos lençóis mudam automaticamente para facilitar a leitura visual.
+</div>
+
+## Níveis de Quarto e Classes de Cama
+
+<div class="module-tags">
+  <span class="module-tags-label">Requer:</span>
+  <ModuleTag id="wards" />
+</div>
+
+O mod avalia automaticamente a privacidade e qualidade do quarto de cada cama e exibe o resultado no painel de inspeção:
+- **Básico** — enfermaria compartilhada ou quarto simples
+- **Confortável** — quarto privado limpo e agradável
+- **Luxo VIP** — suíte privada, impressionante e bem equipada
+
+### Classes de Cama e Políticas Alimentares
+
+| Classe de Cama | Melhor Para | Comportamento Especial |
+| :--- | :--- | :--- |
+| **Enfermaria Comum** | Pacientes comuns e acidentes em massa | Cor de lençol padrão; usa política alimentar de Enfermaria Comum |
+| **Quarto Privado** | Recuperação confortável | Cor distinta; usa política alimentar de Quarto Privado |
+| **Suíte VIP** | **Pacientes VIP** | Cor distinta; VIPs dão **`+75%` prata e avaliação** quando satisfeitos (e penalizam se ficarem em enfermaria básica compartilhada) |
+| **Alojamento da Guarnição** *(Defesa Aliada)* | Guardas aliados estacionados | Lençóis verde-oliva; guardas dormem exclusivamente aqui |
+
+---
+
+## Alas Especializadas
+
+| Ala / Estrutura | Função | Mecânicas Principais |
+| :--- | :--- | :--- |
+| **UTI / Isolamento** | Sangramento grave e doenças perigosas | **`+20%` ganho de imunidade** em salas limpas; priorizada automaticamente para casos críticos |
+| **Ala Psiquiátrica / Rehab** | Internação de vários dias | Estadias prolongadas cobradas por dia |
+| **Sala de Espera (`HospitalWaitingSpot`)** | Fila e superlotação | Pacientes na fila vão para perto do ponto e se distribuem nas cadeiras livres. Quem já está descansando em cama nunca é tirado de lá, e quem está esperando vai para a cama assim que uma vaga abre |
+
+### Exemplo de Planta de Clínica
+
+```mermaid
+flowchart TB
+    Entrance["Entrada Principal"] --> Wait["Sala de Espera\n(HospitalWaitingSpot + Cadeiras)"]
+    Wait --> ICU["UTI / Isolamento\nPiso Estéril +\nMonitor Vital"]
+    Wait --> Ward["Enfermaria Comum\nCamas\nCompartilhadas"]
+    Wait --> VIP["Ala VIP\nSuítes Privadas\nde Luxo"]
+    Ward --> Rehab["Ala Psiquiátrica / Rehab"]
+```
+
+---
+
+## Sistema de Transfusão de Sangue
+
+<div class="module-tags">
+  <span class="module-tags-label">Requer:</span>
+  <ModuleTag id="blood" />
+</div>
+
+Funciona perfeitamente com ou sem a **DLC Biotech**:
+- **Com Biotech ativa:** Usa `HemogenPack` nativamente.
+- **Sem Biotech:** Usa automaticamente `Hospital_BloodBag` (`-35%` Perda de Sangue por bolsa).
+
+### 4 Cenários de Estabilização
+1. **Transfusão Automática no Leito:** Médicos aplicam transfusão automaticamente quando a Perda de Sangue ultrapassa o limite configurável (`15% – 80%`, padrão `35%`).
+2. **Transfusão na Fila de Espera:** Mesmo pacientes aguardando vaga são estabilizados se o sangramento cruzar o limite.
+3. **Transfusão em Campo + Resgate:** Clique direito com um médico em qualquer sobrevivente caído no mapa para aplicar sangue no local e resgatá-lo.
+4. **Transfusão em Combate (Recrutado):** Médicos recrutados podem fazer transfusão no meio da batalha (usando primeiro bolsas do próprio inventário).
+
+### Banco de Sangue
+- Agende a operação voluntária **`Coletar bolsa de sangue`** em colonos saudáveis para manter seu estoque sempre cheio.
+
+<div class="search-keywords">
+Palavras-chave: vip, suite vip, nivel de quarto, classe de cama, uti, isolamento, rehab, psiquiatrica, sala de espera, cadeiras, transfusao de sangue, hemogen, bolsa de sangue, perda de sangue, biotech
+</div>

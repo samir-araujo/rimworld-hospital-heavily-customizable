@@ -1,1 +1,12 @@
 .vscode/obj
+Source/Hospital/bin/
+Source/Hospital/obj/
+
+# Planejamento interno (não publicar no GitHub)
+planning/
+
+# VitePress / Wiki (arquivos gerados)
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+

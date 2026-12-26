@@ -1,0 +1,40 @@
+name: Mod Compatibility Request
+description: Request compatibility with another RimWorld mod or report a mod conflict.
+title: "[Compat]: "
+labels: ["compatibility"]
+body:
+  - type: input
+    id: mod-name
+    attributes:
+      label: Other Mod Name & Steam Workshop Link
+      placeholder: "Example: Dubs Bad Hygiene — https://steamcommunity.com/sharedfiles/filedetails/?id=..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rw-version
+    attributes:
+      label: RimWorld Version
+      options:
+        - "1.6"
+        - "1.7"
+        - "Both 1.6 and 1.7"
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happens currently vs. what should happen?
+      description: Explain the conflict or the integration you'd like to see.
+      placeholder: Example — Patients using X item from mod Y are not being billed on discharge...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Log (if any)
+      render: text
+    validations:
+      required: false

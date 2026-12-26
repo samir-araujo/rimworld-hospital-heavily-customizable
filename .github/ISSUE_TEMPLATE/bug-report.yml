@@ -1,0 +1,58 @@
+name: Bug Report
+description: Report a bug, crash, or unexpected behavior in Hospital (Heavily Customizable).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Before submitting, please check the [FAQ & Troubleshooting](https://samir-araujo.github.io/rimworld-hospital-heavily-customizable/faq) page.
+
+  - type: dropdown
+    id: rw-version
+    attributes:
+      label: RimWorld Version
+      options:
+        - "1.6"
+        - "1.7"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Gameplay Mode
+      options:
+        - "Simple Mode (default)"
+        - "Full Overhaul (preset or custom modules)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly and what you expected to happen instead.
+      placeholder: Example — After enabling Chaos Mode, a patient got stuck near the waiting spot...
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Enable module X in Mod Settings
+        2. Wait for patient Y to arrive
+        3. Observe...
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: HugsLib Log / Player.log / Debug Log
+      description: Paste a HugsLib log link or the relevant error lines (enabling "Enable debug logging" in Mod Settings helps a lot!).
+      render: text
+    validations:
+      required: false
