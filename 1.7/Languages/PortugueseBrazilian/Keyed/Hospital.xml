@@ -17,6 +17,7 @@
     <HospitalPatientDied>{0} morreu: -{1} ({2})</HospitalPatientDied>
     <HospitalSurgeryFailed>Cirurgia de {0} falhou: -{1} ({2})</HospitalSurgeryFailed>
     <HospitalPatientDismissed>{0} foi dispensado(a).</HospitalPatientDismissed>
+    <HospitalPatientSurgeryTimeout>{0} desistiu de esperar por {1} por falta de ingredientes e está deixando o hospital.</HospitalPatientSurgeryTimeout>
     <HospitalBlacklisted>{0} adicionado(a) à lista de bloqueio.</HospitalBlacklisted>
     <HospitalPatientGift>{0} deixou um presente de agradecimento: {1}.</HospitalPatientGift>
     <!-- blacklists -->
@@ -79,6 +80,12 @@
     <AllowHiddenNeutralFactionsTooltip>Permite que facções humanoides neutras/aliadas ocultas (como refugiados ou antigos) enviem pacientes, mesmo se todas as facções regulares forem hostis.</AllowHiddenNeutralFactionsTooltip>
     <MassCasualtyIntervalDays>Intervalo de emergência em massa (dias)</MassCasualtyIntervalDays>
     <MassCasualtyIntervalDaysTooltip>Quantos dias entre checagens de Eventos de Emergência em Massa (MCE) quando ativados nas Políticas do Hospital. (padrão: 7)</MassCasualtyIntervalDaysTooltip>
+    <OnlyAcceptExecutableSurgeries>Aceitar apenas cirurgias realizáveis</OnlyAcceptExecutableSurgeries>
+    <OnlyAcceptExecutableSurgeriesTooltip>Quando ativado, pacientes de cirurgia só solicitarão operações cujos órgãos, implantes e insumos necessários estejam disponíveis e permitidos na colônia (descontando ingredientes já comprometidos por outros pacientes pendentes). Desative para receber pedidos de órgãos que você ainda não tem em estoque. (padrão: ativado)</OnlyAcceptExecutableSurgeriesTooltip>
+    <SurgeryMissingIngredientsMaxWaitHours>Espera máxima sem ingredientes para cirurgia</SurgeryMissingIngredientsMaxWaitHours>
+    <SurgeryMissingIngredientsMaxWaitHoursTooltip>Tempo máximo no jogo que um paciente de cirurgia aguarda quando faltam órgãos ou ingredientes necessários antes de desistir, cancelar a operação e ir embora do mapa. Defina como 0 para desativar. (padrão: 48 h)</SurgeryMissingIngredientsMaxWaitHoursTooltip>
+    <HospitalSurgeryWaitDisabled>Desativado (ilimitado)</HospitalSurgeryWaitDisabled>
+    <HospitalSurgeryWaitHoursValue>{0} h ({1} d)</HospitalSurgeryWaitHoursValue>
     <EnableDebugLogging>Ativar logs de depuração</EnableDebugLogging>
     <EnableDebugLoggingTooltip>Registra no console de debug do RimWorld as checagens de chegada, motivos de cancelamento e variações de reputação.</EnableDebugLoggingTooltip>
     <MultiplePatientsArrivedLabel>{0} novos pacientes chegaram</MultiplePatientsArrivedLabel>

@@ -24,6 +24,8 @@
 | **Escalar frequência com camas livres** | `ON` / `OFF` (`ON`) | Mantém a fórmula clássica `camasLivres / 20`. Desative para usar 100% da frequência sempre que houver pelo menos 1 vaga. |
 | **Permitir facções neutras ocultas** | `ON` / `OFF` (`OFF`) | Permite que facções humanas neutras ocultas (refugiados, antigos) enviem pacientes mesmo se todas as facções principais forem hostis. |
 | **Intervalo de Acidente em Massa** | `1 – 30 dias` (`7`) | Intervalo entre checagens de eventos de Acidente em Massa (quando ativados nas Políticas). |
+| **Aceitar apenas cirurgias realizáveis** | `ON` / `OFF` (`ON`) | Valida se a colônia possui os órgãos, implantes e insumos necessários disponíveis e permitidos no mapa (descontando ingredientes já comprometidos por outros pacientes pendentes) antes de aceitar um paciente de cirurgia. |
+| **Espera máxima sem ingredientes para cirurgia** | `0 – 240 h` (`48 h`) | Tempo máximo no jogo que um paciente de cirurgia aguarda quando faltam órgãos/ingredientes antes de desistir, cancelar a operação pendente e ir embora do mapa (`0` = desativado). |
 
 ---
 

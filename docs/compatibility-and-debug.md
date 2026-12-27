@@ -22,7 +22,7 @@
 | **IV Drug Infuser** | Automatically bills admitted patients for drugs, medicine tend boosts, serums, and hemogen packs administered via IV Drug Infusers (no price cap; respects your `Supply price markup` and silver multipliers). |
 | **Combat Extended (CE)** | Prevents admitted hospital patients from getting out of bed to perform CE tactical self-tending. |
 | **Enemy Self Preservation** | Prevents arriving patients from fleeing when arrival wounds or diseases are applied. |
-| **Modded Surgeries & Implants** *(Integrated Implants, More Injuries, etc.)* | Generic medical bill completion hook bills custom recipes and implants regardless of their recipe worker class. |
+| **Modded Surgeries & Implants** *(Integrated Implants, More Injuries, Questionable Ethics Enhanced, etc.)* | Generic medical bill completion hook bills custom recipes and implants regardless of their worker class; strict ingredient & subclass validation prevents stuck patients requesting unavailable organs. |
 | **RimWorld Multiplayer** | Built-in Multiplayer API synchronization for hospital controls and policies. |
 | **Biotech DLC** *(Optional)* | Native `HemogenPack` integration for Blood Transfusions and Maternity & Fertility specialization perks, with automatic fallback when inactive. |
 

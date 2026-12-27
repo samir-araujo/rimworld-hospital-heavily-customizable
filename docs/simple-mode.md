@@ -24,6 +24,8 @@
 | **Scale frequency with free beds** | `ON` / `OFF` (`ON`) | Classic `freeBeds / 20` scaling. Disable to run at full arrival speed whenever at least 1 slot is free. |
 | **Allow hidden neutral factions** | `ON` / `OFF` (`OFF`) | Lets hidden neutral humanlike factions (refugees, ancients, etc.) send patients even if all major factions are hostile. |
 | **Mass casualty event interval** | `1 – 30 days` (`7`) | Check interval when Mass Casualty Events are enabled in Hospital Policies. |
+| **Only accept executable surgeries** | `ON` / `OFF` (`ON`) | Validates that required organs, implants, and supplies are currently available and unforbidden on the map (subtracting ingredients already committed to other pending patients) before admitting a surgery patient. |
+| **Max wait for missing surgery ingredients** | `0 – 240 h` (`48 h`) | Maximum in-game time a surgery patient waits when required organs/ingredients are missing before giving up, cancelling the pending surgery bill, and leaving the map normally (`0` = disabled). |
 
 ---
 

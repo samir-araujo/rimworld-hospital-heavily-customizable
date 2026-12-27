@@ -33,9 +33,151 @@ public class SurgeryUtility
                 return ThingDefOf.Human.AllRecipes.Where(IsBlacklistableSurgery).Distinct();
         }
 
+        /// <summary>
+        /// Checks whether the map currently has enough accessible, non-forbidden ingredients to perform
+        /// <paramref name="recipe"/>, optionally subtracting fixed ingredients already committed to other
+        /// active surgery patients in the same hospital.
+        /// </summary>
+        public static bool HasRequiredIngredientsForSurgery(Map map, RecipeDef recipe, HospitalMapComponent hospital, Pawn excludePawn = null, bool subtractCommittedByOtherPatients = true)
+        {
+                if (map == null || recipe == null) return false;
+                if (recipe.ingredients == null || recipe.ingredients.Count == 0) return true;
+
+                Dictionary<ThingDef, int> committedFixed = null;
+                if (subtractCommittedByOtherPatients && hospital?.Patients != null)
+                {
+                        committedFixed = CollectCommittedFixedIngredients(hospital, excludePawn);
+                }
+
+                for (int i = 0; i < recipe.ingredients.Count; i++)
+                {
+                        IngredientCount ing = recipe.ingredients[i];
+                        if (ing == null) continue;
+
+                        int needed = Mathf.Max(1, Mathf.CeilToInt(ing.GetBaseCount()));
+
+                        if (ing.IsFixedIngredient)
+                        {
+                                ThingDef fixedDef = ing.FixedIngredient;
+                                if (fixedDef == null) return false;
+
+                                int available = CountAvailableThingDef(map, fixedDef);
+                                if (committedFixed != null && committedFixed.TryGetValue(fixedDef, out int committed))
+                                {
+                                        available -= committed;
+                                }
+                                if (available < needed)
+                                {
+                                        return false;
+                                }
+                        }
+                        else if (ing.filter != null)
+                        {
+                                int available = 0;
+                                foreach (ThingDef allowedDef in ing.filter.AllowedThingDefs)
+                                {
+                                        if (allowedDef == null) continue;
+                                        int defAvail = CountAvailableThingDef(map, allowedDef);
+                                        if (committedFixed != null && committedFixed.TryGetValue(allowedDef, out int committed))
+                                        {
+                                                defAvail = Mathf.Max(0, defAvail - committed);
+                                        }
+                                        available += defAvail;
+                                        if (available >= needed)
+                                        {
+                                                break;
+                                        }
+                                }
+                                if (available < needed)
+                                {
+                                        return false;
+                                }
+                        }
+                }
+
+                return true;
+        }
+
+        /// <summary>
+        /// Returns true if any pending medical bill on <paramref name="pawn"/> is currently missing
+        /// required ingredients/organs on the patient's map.
+        /// </summary>
+        public static bool IsMissingIngredientsForPendingSurgery(Pawn pawn, HospitalMapComponent hospital)
+        {
+                if (pawn == null || pawn.Map == null || pawn.health?.surgeryBills == null) return false;
+                List<Bill> bills = pawn.health.surgeryBills.Bills;
+                if (bills == null || bills.Count == 0) return false;
+
+                for (int i = 0; i < bills.Count; i++)
+                {
+                        if (bills[i] is Bill_Medical medBill && medBill.recipe != null)
+                        {
+                                if (!HasRequiredIngredientsForSurgery(pawn.Map, medBill.recipe, hospital, excludePawn: pawn, subtractCommittedByOtherPatients: false))
+                                {
+                                        return true;
+                                }
+                        }
+                }
+                return false;
+        }
+
+        private static int CountAvailableThingDef(Map map, ThingDef def)
+        {
+                List<Thing> things = map.listerThings.ThingsOfDef(def);
+                if (things == null || things.Count == 0) return 0;
+
+                int total = 0;
+                for (int i = 0; i < things.Count; i++)
+                {
+                        Thing t = things[i];
+                        if (t == null || t.Destroyed || !t.Spawned || t.IsBurning()) continue;
+                        if (t.IsForbidden(Faction.OfPlayer)) continue;
+                        if (t.Position.Fogged(map)) continue;
+                        total += t.stackCount;
+                }
+                return total;
+        }
+
+        private static Dictionary<ThingDef, int> CollectCommittedFixedIngredients(HospitalMapComponent hospital, Pawn excludePawn)
+        {
+                Dictionary<ThingDef, int> committed = null;
+                foreach (var pair in hospital.Patients)
+                {
+                        Pawn other = pair.Key;
+                        PatientData otherData = pair.Value;
+                        if (other == null || other == excludePawn || other.Destroyed || other.Dead) continue;
+                        if (otherData == null || otherData.Dismissed || !otherData.HasPendingSurgeryBill) continue;
+                        List<Bill> bills = other.health?.surgeryBills?.Bills;
+                        if (bills == null) continue;
+
+                        for (int b = 0; b < bills.Count; b++)
+                        {
+                                if (bills[b] is not Bill_Medical medBill || medBill.recipe?.ingredients == null) continue;
+                                List<IngredientCount> ings = medBill.recipe.ingredients;
+                                for (int k = 0; k < ings.Count; k++)
+                                {
+                                        IngredientCount ing = ings[k];
+                                        if (ing == null || !ing.IsFixedIngredient || ing.FixedIngredient == null) continue;
+                                        committed ??= new Dictionary<ThingDef, int>();
+                                        int needed = Mathf.Max(1, Mathf.CeilToInt(ing.GetBaseCount()));
+                                        if (committed.TryGetValue(ing.FixedIngredient, out int existing))
+                                        {
+                                                committed[ing.FixedIngredient] = existing + needed;
+                                        }
+                                        else
+                                        {
+                                                committed[ing.FixedIngredient] = needed;
+                                        }
+                                }
+                        }
+                }
+                return committed;
+        }
+
         public static bool AddRandomSurgeryBill(Pawn pawn, PatientData patientData, HospitalMapComponent hospital)
         {
 	        List<RecipeDef> list = new List<RecipeDef>();
+	        bool requireExecutable = HospitalMod.Settings.OnlyAcceptExecutableSurgeries;
 	        //Log.Message($"pawn.def.AllRecipes " + pawn.def.AllRecipes.Count);
 	        foreach (RecipeDef recipe in pawn.def.AllRecipes)
 	        {
@@ -61,17 +203,27 @@ public class SurgeryUtility
 			        {
 				        continue;
 			        }
-			        if (!recipe.PotentiallyMissingIngredients(null, pawn.MapHeld).Any())
+			        if (requireExecutable)
+			        {
+				        if (HasRequiredIngredientsForSurgery(pawn.MapHeld, recipe, hospital, excludePawn: pawn)
+				            && !recipe.PotentiallyMissingIngredients(null, pawn.MapHeld).Any())
+				        {
+					        list.Add(recipe);
+				        }
+			        }
+			        else
 			        {
 				        list.Add(recipe);
-				        //Log.Message($"surgery recipe added:" + recipe.defName);
 			        }
 		        }
 	        }
 
 	        if (list.Count == 0) {
-		        Log.Message($"tried to find surgery but could not find one");
-		        return true; // in case someone blacklisted all possible surgery recipes
+		        if (HospitalMod.Settings.EnableDebugLogging)
+		        {
+			        Log.Message($"[Hospital] AddRandomSurgeryBill: no eligible surgery found (OnlyAcceptExecutableSurgeries={requireExecutable}). Falling back to wounds.");
+		        }
+		        return true; // in case someone blacklisted all possible surgery recipes or lacks ingredients
 			}
 
 	        RecipeDef selectedRecipe = list.RandomElement();
@@ -164,8 +316,9 @@ public class SurgeryUtility
 		        pawn.health.AddHediff(hediff, part);
 		        patientData.Diagnosis = selectedRecipe.removesHediff.label;
 	        }
-	        else if (selectedRecipe.workerClass == typeof(Recipe_InstallArtificialBodyPart) ||
-	                 selectedRecipe.workerClass == typeof(Recipe_InstallNaturalBodyPart))
+	        else if (selectedRecipe.workerClass != null &&
+	                 (typeof(Recipe_InstallArtificialBodyPart).IsAssignableFrom(selectedRecipe.workerClass) ||
+	                  typeof(Recipe_InstallNaturalBodyPart).IsAssignableFrom(selectedRecipe.workerClass)))
 	        {
 		        /*
 				* if we are installing an artificial body part, it is more fun to amputate the body part first

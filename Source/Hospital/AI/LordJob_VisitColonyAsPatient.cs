@@ -45,13 +45,24 @@ public class LordJob_VisitColonyAsPatient : LordJob
         
         public override bool ShouldRemovePawn(Pawn p, PawnLostCondition reason)
         {
-            if (reason == PawnLostCondition.Incapped) return false; // they are incapped when under surgery
+            if (reason == PawnLostCondition.Incapped
+                && p != null
+                && !p.Dead
+                && !p.Destroyed
+                && p.MapHeld == lord?.Map)
+            {
+                return false; // they are incapped when under surgery
+            }
             return true;
         }
 
         public override void Notify_PawnLost(Pawn pawn, PawnLostCondition condition)
         {
-            //Log.Message($"{pawn.NameFullColored} lost because of {condition}");
-            (pawn.MapHeld ?? lord?.Map)?.GetComponent<HospitalMapComponent>()?.DismissPatient(pawn);
+            if (pawn == null) return;
+            HospitalMapComponent hospital = HospitalMapComponent.FindHospitalOf(pawn)
+                ?? (pawn.MapHeld ?? lord?.Map)?.GetComponent<HospitalMapComponent>();
+            // Do not call lordManager.RemoveLord synchronously from inside Lord.Notify_PawnLost,
+            // as RimWorld's Lord.Notify_PawnLost may itself remove the lord right after this returns.
+            hospital?.HandlePawnLostAbruptly(pawn, condition, removeEmptyLordsNow: false);
         }
 }

@@ -78,6 +78,8 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **Scale arrival frequency with free beds (default `ON`)**: Toggle the original `freeBeds / 20` scaling. Uncheck to use the full arrival frequency whenever at least 1 slot is free.
 - **Allow hidden neutral factions (default `OFF`)**: Allows hidden neutral/allied humanlike factions (such as refugees or ancients) to send patients even if all regular factions are hostile.
 - **Mass casualty event interval (`1` – `30` days, default `7`)**: Configure how often Mass Casualty Events are checked when enabled in Hospital Policies.
+- **Only accept executable surgeries (default `ON`)**: Validates that your colony actually has enough unforbidden, non-fogged organs, implants, and supplies on the map (subtracting ingredients already committed to other active surgery patients) before generating a surgery patient. Turn off to allow requests for organs you do not currently have in stock.
+- **Max wait for missing surgery ingredients (`0` – `240` hours, default `48 h`)**: Maximum in-game time a surgery patient will wait when required organs/ingredients are missing before giving up, cancelling the pending surgery bill, and leaving the map normally (`0` = unlimited).
 
 ### Economy & Billing
 - **Global silver multiplier (`0%` – `5000%`, default `100%`)**: Global multiplier applied to the patient's entire final bill.
@@ -106,6 +108,9 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - Automatic rescue of downed active hospital patients by colony doctors (`WorkGiver_RescueDowned` patch).
 - Fixed Waiting Room (`HospitalWaitingSpot`) AI so patients resting in hospital beds are never pulled out of bed to sit in chairs, and waiting-room patients automatically head to a hospital bed as soon as one opens up.
 - Added retry cap (`maxAttempts = 20`) during patient generation to prevent potential infinite loops with non-bleeding factions.
+- Automatic sanitization on save load (`FinalizeInit`) and periodically (`MapComponentTick`) cleans up stale/off-map patient entries and orphaned or empty `LordJob_VisitColonyAsPatient` instances in `map.lordManager`.
+- Safe handling for abrupt patient removal (including Dev Mode `Pass to world`, forced despawn, external destruction, or recruitment), preventing `NullReferenceException` errors and lingering guest/Lord state.
+- Fixed surgery recipe class checks (`IsAssignableFrom` instead of strict equality) so modded natural/artificial body part transplant recipes (such as *Questionable Ethics Enhanced*) properly apply missing/damaged part hediffs instead of spawning healthy wandering patients.
 
 ---
 
@@ -118,7 +123,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **IV Drug Infuser:** automatically bills admitted patients for drugs, medicine tend boosts, serums, and hemogen packs administered by IV Drug Infusers (with no price cap, respecting your `Supply price markup` and silver multipliers).
 - **Combat Extended:** prevents admitted patients from getting up to perform CE tactical self-tend.
 - **Enemy Self Preservation:** prevents arriving patients from fleeing when arrival wounds or diseases are applied.
-- **Modded Surgeries & Implants** (*Integrated Implants*, *More Injuries*, etc.): generic medical bill completion hook ensures custom recipes and implants are properly billed regardless of their worker class.
+- **Modded Surgeries & Implants** (*Integrated Implants*, *More Injuries*, *Questionable Ethics Enhanced*, etc.): generic medical bill completion hook bills custom recipes and implants regardless of their worker class, and strict ingredient/subclass validation prevents stuck patients requesting unavailable modded organs.
 - **RimWorld Multiplayer:** built-in Multiplayer API sync for hospital controls and policies.
 - **Biotech (optional DLC):** native `HemogenPack` integration for Blood Transfusions and Maternity & Fertility specialization bonuses (automatically falls back to `Hospital_BloodBag` and non-Biotech bonuses when inactive).
 

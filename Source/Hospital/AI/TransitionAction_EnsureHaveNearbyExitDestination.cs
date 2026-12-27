@@ -9,16 +9,24 @@ namespace Hospital
 	{
 		public override void DoAction(Transition trans)
 		{
-			var target = (LordToil_Travel) trans.target;
+			if (trans?.target is not LordToil_Travel target) return;
 			if (target.HasDestination()) return;
-			var searcher = target.lord.ownedPawns.RandomElement();
+			if (target.lord?.ownedPawns == null || target.lord.ownedPawns.Count == 0) return;
+
+			var validPawns = target.lord.ownedPawns
+				.Where(p => p != null && p.Spawned && !p.Dead && !p.Destroyed && p.Map != null)
+				.ToList();
+			if (validPawns.Count == 0) return;
+
+			var searcher = validPawns.RandomElement();
+			var map = searcher.Map;
 
 			var closestTarget = IntVec3.Invalid;
-			var roots = target.lord.ownedPawns.Select(p => p.Position).ToArray();
+			var roots = validPawns.Select(p => p.Position).ToArray();
 
 			bool Processor(IntVec3 x)
 			{
-				if (x.OnEdge(searcher.Map))
+				if (x.OnEdge(map))
 				{
 					closestTarget = x;
 					return true;
@@ -29,27 +37,30 @@ namespace Hospital
 
 			bool PassCheck(IntVec3 x, Danger maxDanger)
 			{
-				return x.Walkable(searcher.Map) && x.GetDangerFor(searcher, searcher.Map) <= maxDanger && (!(x.GetEdifice(searcher.Map) is Building_Door edifice) || edifice.CanPhysicallyPass(searcher));
+				return x.Walkable(map) && x.GetDangerFor(searcher, map) <= maxDanger && (!(x.GetEdifice(map) is Building_Door edifice) || edifice.CanPhysicallyPass(searcher));
 			}
 
 			// First try, for no danger
-			searcher.Map.floodFiller.FloodFill(searcher.Position, x => PassCheck(x, Danger.None), Processor, int.MaxValue, false, roots);
+			map.floodFiller.FloodFill(searcher.Position, x => PassCheck(x, Danger.None), Processor, int.MaxValue, false, roots);
 
 			// Second try, some danger
 			if (!closestTarget.IsValid)
 			{
-				searcher.Map.floodFiller.FloodFill(searcher.Position, x => PassCheck(x, Danger.Some), Processor, int.MaxValue, false, roots);
+				map.floodFiller.FloodFill(searcher.Position, x => PassCheck(x, Danger.Some), Processor, int.MaxValue, false, roots);
 			}
 
 			// Third try, any edge cell
 			if (!closestTarget.IsValid)
 			{
 				//Log.Message($"{searcher.NameShortColored}: Couldn't find path to edge cell.");
-				RCellFinder.TryFindRandomPawnEntryCell(out closestTarget, searcher.Map, 0.0f);
+				RCellFinder.TryFindRandomPawnEntryCell(out closestTarget, map, 0.0f);
 			}
 			//Log.Message($"{searcher.NameShortColored}: Found closest edge cell: {closestTarget}");
 
-			target.SetDestination(closestTarget);
+			if (closestTarget.IsValid)
+			{
+				target.SetDestination(closestTarget);
+			}
 		}
 	}
 }

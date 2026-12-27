@@ -1,8 +1,10 @@
 using HarmonyLib;
 using Hospital.Utilities;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace Hospital.Patches;
 
@@ -53,6 +55,35 @@ public class PatientOutcome_Patches
                 return false;
             }
             return true;
+        }
+    }
+
+    /*
+     * Dev Mode "Pass to world" or external mod despawn+PassToWorld bypasses normal discharge and
+     * Faction.Notify_MemberExitedMap. Clean up the patient roster, hostFaction, and any patient Lord
+     * immediately so no NullReferenceException or orphaned Lord occurs.
+     */
+    [HarmonyPatch(typeof(WorldPawns), nameof(WorldPawns.PassToWorld))]
+    public static class PassToWorld_CleanupPatient
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn pawn)
+        {
+            if (pawn == null) return;
+            HospitalMapComponent hospital = HospitalMapComponent.FindHospitalOf(pawn);
+            if (hospital != null)
+            {
+                hospital.HandlePawnLostAbruptly(pawn, PawnLostCondition.Vanished);
+                return;
+            }
+            // Even if already removed from Patients, make sure no patient Lord on any map still owns this pawn
+            if (Find.Maps != null)
+            {
+                for (int i = 0; i < Find.Maps.Count; i++)
+                {
+                    Find.Maps[i]?.GetComponent<HospitalMapComponent>()?.RemovePawnFromPatientLords(pawn);
+                }
+            }
         }
     }
 

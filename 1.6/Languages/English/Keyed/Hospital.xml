@@ -17,6 +17,7 @@
     <HospitalPatientDied>{0} died: -{1} {2}</HospitalPatientDied>
     <HospitalSurgeryFailed>{0} failed: -{1} {2}</HospitalSurgeryFailed>
     <HospitalPatientDismissed>{0} dismissed.</HospitalPatientDismissed>
+    <HospitalPatientSurgeryTimeout>{0} gave up waiting for {1} due to missing ingredients and is leaving the hospital.</HospitalPatientSurgeryTimeout>
     <HospitalBlacklisted>{0} blacklisted.</HospitalBlacklisted>
     <HospitalPatientGift>{0} left a thank-you gift: {1}.</HospitalPatientGift>
     <!-- blacklists -->
@@ -79,6 +80,12 @@
     <AllowHiddenNeutralFactionsTooltip>Allows neutral or allied hidden humanlike factions (such as refugees or ancients) to send patients, even if all regular factions are hostile.</AllowHiddenNeutralFactionsTooltip>
     <MassCasualtyIntervalDays>Mass casualty event interval (days)</MassCasualtyIntervalDays>
     <MassCasualtyIntervalDaysTooltip>How many days between Mass Casualty Event checks when MCE is enabled in Hospital Policies. (default: 7)</MassCasualtyIntervalDaysTooltip>
+    <OnlyAcceptExecutableSurgeries>Only accept executable surgeries</OnlyAcceptExecutableSurgeries>
+    <OnlyAcceptExecutableSurgeriesTooltip>When enabled, surgery patients will only request operations whose required organs, implants, and supplies are currently available and unforbidden in your colony (accounting for ingredients already committed to other pending patients). Disable to allow patients requesting organs you do not currently have in stock. (default: on)</OnlyAcceptExecutableSurgeriesTooltip>
+    <SurgeryMissingIngredientsMaxWaitHours>Max wait for missing surgery ingredients</SurgeryMissingIngredientsMaxWaitHours>
+    <SurgeryMissingIngredientsMaxWaitHoursTooltip>Maximum in-game time a surgery patient will wait when required organs or ingredients are missing before giving up, cancelling the surgery bill, and leaving the map. Set to 0 to disable. (default: 48 h)</SurgeryMissingIngredientsMaxWaitHoursTooltip>
+    <HospitalSurgeryWaitDisabled>Disabled (unlimited)</HospitalSurgeryWaitDisabled>
+    <HospitalSurgeryWaitHoursValue>{0} h ({1} d)</HospitalSurgeryWaitHoursValue>
     <EnableDebugLogging>Enable debug logging</EnableDebugLogging>
     <EnableDebugLoggingTooltip>Logs patient arrival checks and skip reasons to the RimWorld debug log.</EnableDebugLoggingTooltip>
     <MultiplePatientsArrivedLabel>{0} new patients arrived</MultiplePatientsArrivedLabel>

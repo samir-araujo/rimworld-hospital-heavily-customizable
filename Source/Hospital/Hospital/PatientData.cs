@@ -37,6 +37,7 @@ public class PatientData : IExposable
     public RecipeDef CureRecipe;
     public bool Dismissed;
     public bool HasPendingSurgeryBill;
+    public int MissingSurgeryIngredientsSinceTick = -1;
     public bool FromMassCasualty;
     public bool IsVip;
     public int RehabStayEndTick;
@@ -55,6 +56,7 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref Diagnosis, "Diagnosis");
         Scribe_Values.Look(ref Dismissed, "Dismissed");
         Scribe_Values.Look(ref HasPendingSurgeryBill, "HasPendingSurgeryBill");
+        Scribe_Values.Look(ref MissingSurgeryIngredientsSinceTick, "MissingSurgeryIngredientsSinceTick", -1);
         Scribe_Values.Look(ref FromMassCasualty, "FromMassCasualty", false);
         Scribe_Values.Look(ref IsVip, "IsVip", false);
         Scribe_Values.Look(ref RehabStayEndTick, "RehabStayEndTick", 0);

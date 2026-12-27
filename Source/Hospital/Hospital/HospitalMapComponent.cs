@@ -5,6 +5,7 @@ using Hospital.Utilities;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI.Group;
 
 namespace Hospital
 {
@@ -109,13 +110,21 @@ namespace Hospital
             Contracts ??= new HospitalContracts();
         }
 
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            SanitizePatientsAndLords(onLoad: true);
+            TickSurgeryWaitTimeouts(onLoad: true);
+        }
+
         public override void MapComponentTick()
         {
             base.MapComponentTick();
             int ticks = Find.TickManager.TicksGame;
             if (ticks % 2000 == 0)
             {
-                RemoveLostPatients();
+                SanitizePatientsAndLords(onLoad: false);
+                TickSurgeryWaitTimeouts(onLoad: false);
                 AlliedGarrisonUtility.TickGarrisonMaintenance(map, this);
                 Contracts?.TickContracts(map, this);
             }
@@ -126,12 +135,245 @@ namespace Hospital
         }
 
         // Safety net for patients that left without passing one of our hooks (kidnapped, carried
-        // off the map, destroyed by another mod, ...). They would keep a bed reserved forever.
-        private void RemoveLostPatients()
+        // off the map, Pass to world, destroyed by another mod, ...) and for orphaned/empty
+        // LordJob_VisitColonyAsPatient instances left behind in map.lordManager.
+        public void SanitizePatientsAndLords(bool onLoad)
         {
-            if (Patients.RemoveAll(pair => pair.Key == null || pair.Key.Destroyed || pair.Key.MapHeld != map) > 0)
+            int removedPatients = 0;
+            if (Patients != null && Patients.Count > 0)
+            {
+                List<Pawn> toRemove = null;
+                foreach (var pair in Patients)
+                {
+                    Pawn p = pair.Key;
+                    if (p == null || p.Destroyed || p.Dead || p.MapHeld != map || p.Faction == Faction.OfPlayer)
+                    {
+                        toRemove ??= new List<Pawn>();
+                        toRemove.Add(p);
+                    }
+                }
+                if (toRemove != null)
+                {
+                    for (int i = 0; i < toRemove.Count; i++)
+                    {
+                        Pawn p = toRemove[i];
+                        Patients.Remove(p);
+                        removedPatients++;
+                        ClearPatientStateSafely(p);
+                    }
+                }
+            }
+
+            int removedLords = CleanupOrphanedPatientLords();
+
+            if (removedPatients > 0)
             {
                 MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
+            }
+            if (HospitalMod.Settings.EnableDebugLogging && (removedPatients > 0 || removedLords > 0))
+            {
+                Log.Message($"[Hospital] SanitizePatientsAndLords(onLoad={onLoad}): removed {removedPatients} stale patient(s) and {removedLords} orphaned/empty patient lord(s).");
+            }
+        }
+
+        private int CleanupOrphanedPatientLords()
+        {
+            if (map?.lordManager?.lords == null) return 0;
+            int removedLords = 0;
+            List<Lord> lords = map.lordManager.lords;
+            for (int i = lords.Count - 1; i >= 0; i--)
+            {
+                Lord lord = lords[i];
+                if (lord == null || lord.LordJob is not LordJob_VisitColonyAsPatient) continue;
+
+                if (lord.ownedPawns != null && lord.ownedPawns.Count > 0)
+                {
+                    for (int j = lord.ownedPawns.Count - 1; j >= 0; j--)
+                    {
+                        Pawn p = lord.ownedPawns[j];
+                        if (p == null)
+                        {
+                            lord.ownedPawns.RemoveAt(j);
+                        }
+                        else if (p.Destroyed || p.Dead || p.MapHeld != map || p.Faction == Faction.OfPlayer)
+                        {
+                            lord.RemovePawn(p);
+                        }
+                    }
+                }
+
+                bool hasPawns = lord.ownedPawns != null && lord.ownedPawns.Count > 0;
+                bool hasBuildings = lord.ownedBuildings != null && lord.ownedBuildings.Count > 0;
+                if (!hasPawns && !hasBuildings)
+                {
+                    map.lordManager.RemoveLord(lord);
+                    removedLords++;
+                }
+            }
+            return removedLords;
+        }
+
+        private void TickSurgeryWaitTimeouts(bool onLoad)
+        {
+            if (Patients == null || Patients.Count == 0) return;
+            int maxWaitHours = HospitalMod.Settings.SurgeryMissingIngredientsMaxWaitHours;
+            int now = Find.TickManager.TicksGame;
+            List<KeyValuePair<Pawn, PatientData>> timedOut = null;
+
+            foreach (var pair in Patients)
+            {
+                Pawn pawn = pair.Key;
+                PatientData data = pair.Value;
+                if (pawn == null || data == null || data.Dismissed || !data.HasPendingSurgeryBill) continue;
+                if (pawn.Destroyed || pawn.Dead || !pawn.Spawned || pawn.Map != map) continue;
+
+                if (pawn.health?.surgeryBills == null || pawn.health.surgeryBills.Count == 0)
+                {
+                    data.HasPendingSurgeryBill = false;
+                    data.MissingSurgeryIngredientsSinceTick = -1;
+                    continue;
+                }
+
+                if (maxWaitHours <= 0)
+                {
+                    data.MissingSurgeryIngredientsSinceTick = -1;
+                    continue;
+                }
+
+                if (SurgeryUtility.IsMissingIngredientsForPendingSurgery(pawn, this))
+                {
+                    if (data.MissingSurgeryIngredientsSinceTick < 0)
+                    {
+                        // On save load, anchor to arrival tick so already-stuck patients from older saves can leave right away.
+                        data.MissingSurgeryIngredientsSinceTick = onLoad ? data.ArrivedAtTick : now;
+                    }
+                    int maxWaitTicks = maxWaitHours * GenDate.TicksPerHour;
+                    if (now - data.MissingSurgeryIngredientsSinceTick >= maxWaitTicks)
+                    {
+                        timedOut ??= new List<KeyValuePair<Pawn, PatientData>>();
+                        timedOut.Add(pair);
+                    }
+                }
+                else
+                {
+                    data.MissingSurgeryIngredientsSinceTick = -1;
+                }
+            }
+
+            if (timedOut != null)
+            {
+                for (int i = 0; i < timedOut.Count; i++)
+                {
+                    GiveUpMissingIngredientsSurgery(timedOut[i].Key, timedOut[i].Value);
+                }
+            }
+        }
+
+        public void GiveUpMissingIngredientsSurgery(Pawn pawn, PatientData patientData)
+        {
+            if (pawn == null || patientData == null || patientData.Dismissed) return;
+
+            string recipeLabel = patientData.CureRecipe?.LabelCap.ToString()
+                ?? (!string.IsNullOrEmpty(patientData.Cure) ? patientData.Cure : "surgery");
+
+            // Clear pending flag BEFORE deleting surgery bills so ClearPendingSurgeryOnBillRemoval
+            // does not treat this timeout as a player-cancelled surgery.
+            patientData.HasPendingSurgeryBill = false;
+            patientData.MissingSurgeryIngredientsSinceTick = -1;
+            patientData.Dismissed = true;
+
+            if (pawn.health?.surgeryBills != null)
+            {
+                List<Bill> bills = pawn.health.surgeryBills.Bills;
+                for (int i = bills.Count - 1; i >= 0; i--)
+                {
+                    if (bills[i] is Bill_Medical)
+                    {
+                        pawn.health.surgeryBills.Delete(bills[i]);
+                    }
+                }
+            }
+
+            RemoveFromPatientList(pawn);
+
+            Messages.Message(
+                "HospitalPatientSurgeryTimeout".Translate(pawn.NameFullColored, recipeLabel),
+                pawn,
+                MessageTypeDefOf.NeutralEvent);
+
+            if (HospitalMod.Settings.EnableDebugLogging)
+            {
+                Log.Message($"[Hospital] Patient '{pawn.LabelShort}' gave up waiting for surgery '{recipeLabel}' due to missing ingredients.");
+            }
+        }
+
+        public void HandlePawnLostAbruptly(Pawn pawn, PawnLostCondition condition, bool removeEmptyLordsNow = true)
+        {
+            if (pawn == null) return;
+
+            PatientData data = null;
+            bool wasInRoster = Patients != null && Patients.TryGetValue(pawn, out data);
+            bool alreadyDismissed = wasInRoster && data != null && data.Dismissed;
+
+            if (wasInRoster)
+            {
+                Patients.Remove(pawn);
+            }
+
+            ClearPatientStateSafely(pawn);
+            if (removeEmptyLordsNow)
+            {
+                RemovePawnFromPatientLords(pawn);
+            }
+
+            if (wasInRoster)
+            {
+                if (!alreadyDismissed && condition == PawnLostCondition.ForcedByPlayerAction && !pawn.Dead && !pawn.Destroyed && pawn.MapHeld == map)
+                {
+                    Messages.Message("HospitalPatientDismissed".Translate(pawn.NameFullColored), MessageTypeDefOf.NeutralEvent);
+                }
+                MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
+            }
+        }
+
+        private static void ClearPatientStateSafely(Pawn pawn)
+        {
+            if (pawn == null || pawn.Destroyed) return;
+            if (!pawn.Dead)
+            {
+                if (pawn.playerSettings != null)
+                {
+                    pawn.playerSettings.selfTend = true;
+                }
+                if (pawn.guest != null && pawn.guest.HostFaction == Faction.OfPlayer && pawn.Faction != Faction.OfPlayer)
+                {
+                    pawn.guest.SetGuestStatus(null);
+                }
+            }
+            if (pawn.mindState?.duty?.def != null && pawn.mindState.duty.def.defName == "Patient")
+            {
+                pawn.mindState.duty = null;
+            }
+        }
+
+        public void RemovePawnFromPatientLords(Pawn pawn)
+        {
+            if (pawn == null || map?.lordManager?.lords == null) return;
+            List<Lord> lords = map.lordManager.lords;
+            for (int i = lords.Count - 1; i >= 0; i--)
+            {
+                Lord lord = lords[i];
+                if (lord == null || lord.LordJob is not LordJob_VisitColonyAsPatient) continue;
+                if (lord.ownedPawns != null && lord.ownedPawns.Contains(pawn))
+                {
+                    lord.RemovePawn(pawn);
+                }
+                bool hasPawns = lord.ownedPawns != null && lord.ownedPawns.Count > 0;
+                bool hasBuildings = lord.ownedBuildings != null && lord.ownedBuildings.Count > 0;
+                if (!hasPawns && !hasBuildings)
+                {
+                    map.lordManager.RemoveLord(lord);
+                }
             }
         }
 
@@ -294,18 +536,36 @@ namespace Hospital
 
         private void RemoveFromPatientList(Pawn pawn)
         {
+            if (pawn == null) return;
             if (Patients.TryGetValue(pawn, out var patientData))
             {
                 patientData.Dismissed = true;
+                patientData.MissingSurgeryIngredientsSinceTick = -1;
             }
-            pawn.playerSettings.selfTend = true; // in case the patient gets hurt while walking home
-            pawn.guest.SetGuestStatus(null); // might fix the "patients stay hanging around" issue
+            if (!pawn.Destroyed && !pawn.Dead)
+            {
+                if (pawn.playerSettings != null)
+                {
+                    pawn.playerSettings.selfTend = true; // in case the patient gets hurt while walking home
+                }
+                if (pawn.guest != null && pawn.guest.HostFaction == Faction.OfPlayer && pawn.Faction != Faction.OfPlayer)
+                {
+                    pawn.guest.SetGuestStatus(null); // might fix the "patients stay hanging around" issue
+                }
+            }
             MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
         }
         
         public void PatientLeftTheMap(Pawn pawn)
         {
-            Patients.Remove(pawn);
+            if (pawn == null) return;
+            bool removed = Patients.Remove(pawn);
+            ClearPatientStateSafely(pawn);
+            RemovePawnFromPatientLords(pawn);
+            if (removed)
+            {
+                MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
+            }
         }
 
         // A patient the player captured and recruited is now a colonist. Purge any lingering
@@ -328,6 +588,7 @@ namespace Hospital
             {
                 pawn.mindState.duty = null;
             }
+            RemovePawnFromPatientLords(pawn);
             if (wasKnown) MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
         }
 

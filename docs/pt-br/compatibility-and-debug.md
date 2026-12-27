@@ -22,7 +22,7 @@
 | **IV Drug Infuser** | Cobra automaticamente dos pacientes drogas, impulsos de medicina, soros e bolsas de hemogen administrados via IV Drug Infuser (sem teto de preço; respeita sua `Margem sobre suprimentos` e multiplicadores de prata). |
 | **Combat Extended (CE)** | Impede que pacientes internados levantem da cama para fazer auto-tratamento tático do CE. |
 | **Enemy Self Preservation** | Impede que pacientes fujam ao receber ferimentos ou doenças na chegada. |
-| **Cirurgias e Implantes de Mods** *(Integrated Implants, More Injuries, etc.)* | Hook genérico de conclusão de procedimentos médicos garante cobrança correta para receitas e implantes customizados. |
+| **Cirurgias e Implantes de Mods** *(Integrated Implants, More Injuries, Questionable Ethics Enhanced, etc.)* | Hook genérico de conclusão de procedimentos médicos garante cobrança correta para receitas e implantes customizados; validação rigorosa de ingredientes e subclasses evita pacientes presos pedindo órgãos indisponíveis. |
 | **RimWorld Multiplayer** | Sincronização nativa com a Multiplayer API para controles e políticas do hospital. |
 | **DLC Biotech** *(Opcional)* | Integração nativa com `HemogenPack` para Transfusões de Sangue e bônus de Maternidade e Fertilidade, com fallback automático quando inativa. |
 

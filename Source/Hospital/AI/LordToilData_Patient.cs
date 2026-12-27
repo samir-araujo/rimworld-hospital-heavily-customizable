@@ -44,17 +44,24 @@ namespace Hospital
 
         private void Leave()
         {
+            if (Map == null || lord?.ownedPawns == null) return;
             var hospital = Map.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
             foreach (var pawn in lord.ownedPawns.ToArray())
             {
+                if (pawn == null || pawn.Destroyed || pawn.Dead) continue;
                 hospital.PatientLeaves(pawn);
             }
         }
         public override void UpdateAllDuties()
         {
-            foreach (Pawn pawn in lord.ownedPawns)
+            if (lord?.ownedPawns == null) return;
+            DutyDef patientDuty = DefDatabase<DutyDef>.GetNamed("Patient");
+            for (int i = 0; i < lord.ownedPawns.Count; i++)
             {
-                pawn.mindState.duty = new PawnDuty(DefDatabase<DutyDef>.GetNamed("Patient"), pawn.Position, Data.radius);
+                Pawn pawn = lord.ownedPawns[i];
+                if (pawn == null || pawn.Destroyed || pawn.Dead || !pawn.Spawned || pawn.mindState == null) continue;
+                pawn.mindState.duty = new PawnDuty(patientDuty, pawn.Position, Data.radius);
             }
         }
     }

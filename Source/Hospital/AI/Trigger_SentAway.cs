@@ -13,7 +13,11 @@ namespace Hospital
         {
             if (signal.type == TriggerSignalType.Tick && Find.TickManager.TicksAbs % 250 == 0)
             {
-                return lord?.ownedPawns.Any(SentAway) == true;
+                if (lord?.ownedPawns == null || lord.ownedPawns.Count == 0) return false;
+                for (int i = 0; i < lord.ownedPawns.Count; i++)
+                {
+                    if (SentAway(lord.ownedPawns[i])) return true;
+                }
             }
             return false;
         }
@@ -21,14 +25,22 @@ namespace Hospital
         // fire the patient from the hospital when cured
         private static bool SentAway(Pawn pawn)
         {
-            //Log.Message($"SentAway? HasHediffsNeedingTend? {pawn.health.HasHediffsNeedingTend()} ShouldSeekMedicalRest? {HealthAIUtility.ShouldSeekMedicalRest(pawn)} pawn.health.surgeryBills.Count? {pawn.health.surgeryBills.Count } pawn.health.healthState? {pawn.health.healthState}");
-            if (pawn?.Map == null) return false; // has not arrived yet...
+            if (pawn == null || pawn.Destroyed || pawn.Dead || !pawn.Spawned || pawn.Map == null || pawn.health == null)
+            {
+                return false; // has not arrived yet or already gone
+            }
             
             // Check if patient has pending surgery billing or an active multi-day Rehab stay
             bool hasPendingSurgery = false;
             bool stillInRehab = false;
             if (pawn.IsPatient(out var hospital) && hospital.GetPatientData(pawn, out var patientData))
             {
+                if (patientData.HasPendingSurgeryBill && pawn.health.surgeryBills.Count == 0)
+                {
+                    // Self-heal inconsistent state where pending flag remained set with no actual bill
+                    patientData.HasPendingSurgeryBill = false;
+                    patientData.MissingSurgeryIngredientsSinceTick = -1;
+                }
                 hasPendingSurgery = patientData.HasPendingSurgeryBill;
                 stillInRehab = patientData.Type == PatientType.Rehab && GenDate.TicksGame < patientData.RehabStayEndTick;
             }
@@ -39,20 +51,14 @@ namespace Hospital
                                    && !hasPendingSurgery
                                    && !stillInRehab
                                    && pawn.health.healthState == PawnHealthState.Mobile);
-            //Log.Message("result=" + canbedismissed);
             // sometimes patients have to be reminded to stay in bed :)
-            if (pawn.IsPatient(out _) && !canbedismissed && (pawn.mindState.duty == null || !pawn.mindState.duty.def.defName.Equals("Patient")))
+            if (pawn.IsPatient(out _) && !canbedismissed && pawn.mindState != null
+                && (pawn.mindState.duty == null || !pawn.mindState.duty.def.defName.Equals("Patient")))
             {
                 pawn.mindState.duty = new PawnDuty(DefDatabase<DutyDef>.GetNamed("Patient"), pawn.Position, 100f);
             }
             
             if (PatientUtility.DangersOnMap(pawn.Map, out var reasons) && pawn.IsPatient(out _)) return false; //do not send cured patients into dangerous map
-            
-            // we indicate that the patient is just resting to get his anesthetic worked out
-            /*if (pawn.IsPatient() && !canbedismissed && pawn.health.surgeryBills.Count == 0 && pawn.health.healthState == PawnHealthState.Down)
-            {
-                pawn.Map..treatment = "resting";
-            }*/
 
             return canbedismissed || !pawn.IsPatient(out _, true);
         }

@@ -17,6 +17,8 @@ public class Settings : ModSettings
     public bool ScaleFrequencyWithFreeBeds = true;
     public bool AllowHiddenNeutralFactions = false;
     public int MassCasualtyIntervalDays = 7;
+    public bool OnlyAcceptExecutableSurgeries = true;
+    public int SurgeryMissingIngredientsMaxWaitHours = 48;
     public bool EnableDebugLogging = false;
 
     // Economy & billing tuning
@@ -72,6 +74,8 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref ScaleFrequencyWithFreeBeds, "scaleFrequencyWithFreeBeds", true);
         Scribe_Values.Look(ref AllowHiddenNeutralFactions, "allowHiddenNeutralFactions", false);
         Scribe_Values.Look(ref MassCasualtyIntervalDays, "massCasualtyIntervalDays", 7);
+        Scribe_Values.Look(ref OnlyAcceptExecutableSurgeries, "onlyAcceptExecutableSurgeries", true);
+        Scribe_Values.Look(ref SurgeryMissingIngredientsMaxWaitHours, "surgeryMissingIngredientsMaxWaitHours", 48);
         Scribe_Values.Look(ref EnableDebugLogging, "enableDebugLogging", false);
 
         Scribe_Values.Look(ref SilverMultiplier, "silverMultiplier", 1f);
@@ -115,7 +119,7 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1415f
+        float contentHeight = 1495f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
@@ -324,6 +328,24 @@ public class Settings : ModSettings
             "MassCasualtyIntervalDaysTooltip".Translate());
         MassCasualtyIntervalDays = Mathf.Clamp(Mathf.RoundToInt(mceDays), 1, 30);
 
+        listingStandard.CheckboxLabeled(
+            "OnlyAcceptExecutableSurgeries".Translate(),
+            ref OnlyAcceptExecutableSurgeries,
+            "OnlyAcceptExecutableSurgeriesTooltip".Translate());
+
+        float maxSurgeryWaitHours = SurgeryMissingIngredientsMaxWaitHours;
+        string maxSurgeryWaitLabel = SurgeryMissingIngredientsMaxWaitHours <= 0
+            ? "HospitalSurgeryWaitDisabled".Translate().ToString()
+            : "HospitalSurgeryWaitHoursValue".Translate(SurgeryMissingIngredientsMaxWaitHours, (SurgeryMissingIngredientsMaxWaitHours / 24f).ToString("0.0")).ToString();
+        listingStandard.SliderLabeled(
+            "SurgeryMissingIngredientsMaxWaitHours".Translate(),
+            ref maxSurgeryWaitHours,
+            maxSurgeryWaitLabel,
+            0f,
+            240f,
+            "SurgeryMissingIngredientsMaxWaitHoursTooltip".Translate());
+        SurgeryMissingIngredientsMaxWaitHours = Mathf.Clamp(Mathf.RoundToInt(maxSurgeryWaitHours / 6f) * 6, 0, 240);
+
         // --- Economy & Billing ---
         listingStandard.GapLine();
         Text.Font = GameFont.Medium;
@@ -497,6 +519,8 @@ public class Settings : ModSettings
         ScaleFrequencyWithFreeBeds = true;
         AllowHiddenNeutralFactions = false;
         MassCasualtyIntervalDays = 7;
+        OnlyAcceptExecutableSurgeries = true;
+        SurgeryMissingIngredientsMaxWaitHours = 48;
         EnableDebugLogging = false;
 
         SilverMultiplier = 1f;
