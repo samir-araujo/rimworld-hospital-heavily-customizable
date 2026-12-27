@@ -17,6 +17,8 @@
 
 Every cured patient, high-quality room, successful surgery, or event outcome awards **Hospital XP** (tunable via `Reputation XP multiplier` from `25%` to `500%`). Deaths and failed surgeries reduce XP.
 
+- **Uncapped per-patient XP scaling:** XP is **not** capped per patient. Beyond the base cure/surgery XP, rating, and room bonuses, performing **multiple surgeries** on the same patient adds `+10` XP per additional surgery, high-value **bionics & implants** add `+1` XP per `100` base surgical value above `250`, **VIP** patients add `+5` XP, and **Psychiatric / Rehab** stays add `+6` XP — rewarding boutique bionics and specialist clinics just as much as high-volume ERs.
+
 ```mermaid
 flowchart TD
     T0["Tier 0 — Medical Post (0★ → 5★)"] --> T1["Tier 1 — Local Clinic (0★ → 5★)"]

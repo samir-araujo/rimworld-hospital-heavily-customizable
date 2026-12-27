@@ -131,6 +131,10 @@ namespace Hospital
                 {
                     p.playerSettings.selfTend = false;
                 }
+                if (HospitalMod.Settings.PreventPatientsFromJoining && p.mindState != null)
+                {
+                    p.mindState.WillJoinColonyIfRescued = false;
+                }
 
                 PatientData data = new PatientData(GenDate.TicksGame, p.MarketValue, p.needs?.mood?.curLevelInt ?? 0.5f, PatientType.Wounds)
                 {

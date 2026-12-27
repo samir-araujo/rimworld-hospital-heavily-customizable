@@ -17,6 +17,8 @@
 
 Cada paciente curado, quarto de alta qualidade, cirurgia bem-sucedida ou evento resolvido gera **XP do Hospital** (ajustável pelo `Multiplicador de XP de Reputação` de `25%` a `500%`). Mortes e falhas cirúrgicas reduzem o XP.
 
+- **XP sem teto por paciente:** O ganho de XP **não** tem limite fixo por paciente. Além do XP base de cura/cirurgia, avaliação e quarto, realizar **múltiplas cirurgias** no mesmo paciente concede `+10` XP por cirurgia adicional, **biônicos e implantes** de alto valor concedem `+1` XP a cada `100` de valor cirúrgico base acima de `250`, pacientes **VIP** concedem `+5` XP e internações **Psiquiátricas / Rehab** concedem `+6` XP — recompensando clínicas cirúrgicas e de biônicos tanto quanto prontos-socorros de alto volume.
+
 ```mermaid
 flowchart TD
     T0["Tier 0 — Posto Médico (0★ → 5★)"] --> T1["Tier 1 — Clínica Local (0★ → 5★)"]

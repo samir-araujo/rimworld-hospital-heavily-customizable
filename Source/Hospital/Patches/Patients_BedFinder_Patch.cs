@@ -167,4 +167,27 @@ public class Patients_BedFinder_Patch
             }
         }
     }
+
+    /// <summary>
+    /// Psychiatric/Rehab patients have no wounds, diseases, or surgery bills, so vanilla
+    /// HealthAIUtility.ShouldSeekMedicalRest returns false. Because RestUtility.IsValidBedFor
+    /// rejects medical beds when ShouldSeekMedicalRest is false (and Toils_LayDown wakes them up),
+    /// Rehab patients could never claim Psychiatric/Rehab beds and sat in the waiting room instead.
+    /// </summary>
+    [HarmonyPatch(typeof(HealthAIUtility), nameof(HealthAIUtility.ShouldSeekMedicalRest))]
+    public static class RehabShouldSeekMedicalRest_Patch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Pawn pawn, ref bool __result)
+        {
+            if (__result || pawn == null || pawn.Dead || pawn.Map == null) return;
+            if (pawn.IsPatient(out HospitalMapComponent hospital)
+                && hospital.GetPatientData(pawn, out PatientData data)
+                && data.Type == PatientType.Rehab
+                && GenDate.TicksGame < data.RehabStayEndTick)
+            {
+                __result = true;
+            }
+        }
+    }
 }

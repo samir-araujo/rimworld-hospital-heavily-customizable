@@ -80,6 +80,10 @@ public static class IncidentHelper
     {
         pawn.guest.SetGuestStatus(Faction.OfPlayer); // mark as guest otherwise the pawn just wanders off again
         pawn.playerSettings.selfTend = false; // otherwise they will start self tending :p
+        if (HospitalMod.Settings.PreventPatientsFromJoining && pawn.mindState != null)
+        {
+            pawn.mindState.WillJoinColonyIfRescued = false;
+        }
 
         pawn.equipment.DestroyAllEquipment(); // avoid exploits
         pawn.inventory.DestroyAll();

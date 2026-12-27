@@ -367,8 +367,29 @@ namespace Hospital
                 RoomScoreCount++;
             }
 
-            // Base XP for curing a patient
+            // Base XP for curing a patient (scales with multiple surgeries & bionic/implant complexity without a hard cap)
             float xp = wasSurgery ? 16f : 10f;
+            if (wasSurgery)
+            {
+                int extraSurgeries = Math.Max(0, data.SurgeriesCompleted - 1);
+                if (extraSurgeries > 0)
+                {
+                    xp += extraSurgeries * 10f;
+                }
+                if (data.SurgeryBill > 250f)
+                {
+                    xp += (data.SurgeryBill - 250f) / 100f;
+                }
+            }
+            if (data.Type == PatientType.Rehab)
+            {
+                xp += 6f;
+            }
+            if (data.IsVip)
+            {
+                xp += 5f;
+            }
+
             if (clampedRating >= 80f) xp += 6f;
             else if (clampedRating >= 60f) xp += 3f;
             else if (clampedRating < 30f) xp -= 2f;

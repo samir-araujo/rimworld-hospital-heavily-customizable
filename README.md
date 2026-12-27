@@ -48,7 +48,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 ### Quick Presets & Modular Overhaul
 - **One-Click Simple Mode Presets**: *Vanilla Classic*, *Steady & Profitable* (tuned for steady 50%–100% occupancy and rewarding standard care payouts), *Relaxed Clinic*, and *Busy ER* — keep all overhaul modules disabled.
 - **One-Click Overhaul Presets**: *Cozy Medical Haven*, *War Hospital*, *Underground Clinic*, and *Total Chaos* — enable **all** overhaul modules at once with themed tuning.
-- **Hospital Reputation & Prestige (opt-in, default `OFF`)**: Tracks Hospital XP → Stars (`0★`–`5★`) → Prestige Tiers (*Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*), unlocking the **Overview & Reputation** tab in the Patients window, a recent reputation ledger, performance pillars, and progressive bonuses (`+5%` silver, goodwill, and gift chance per tier).
+- **Hospital Reputation & Prestige (opt-in, default `OFF`)**: Tracks Hospital XP → Stars (`0★`–`5★`) → Prestige Tiers (*Medical Post → Local Clinic → Regional Hospital → Trauma Center → World Medical Sanctuary*), unlocking the **Overview & Reputation** tab in the Patients window, a recent reputation ledger, performance pillars, uncapped per-patient XP scaling for multiple surgeries, high-value bionics/implants, VIPs, and Psychiatric/Rehab stays, and progressive bonuses (`+5%` silver, goodwill, and gift chance per tier).
 - **Hospital Alignment (opt-in, default `OFF`)**: Organically shapes your hospital into **Altruistic**, **Corporate**, or **Clandestine** based on policies and outcomes, each with distinct bonuses and trade-offs.
 - **Hospital Specialization Tree (opt-in, default `OFF`)**: Prestige Tiers award Specialization Points (up to 5 points) across **5 medical tracks** with 3 levels each (*Surgery, Aesthetics & Bionics*; *Trauma & Emergency*; *Epidemiology & Pharmacy*; *Maternity & Fertility* with graceful non-Biotech fallback; *Diplomacy & Sanctuary*), complete with floating map feedback, top-left feed notifications, signature discharge bonuses (tech tips, pharmacy donations, allied medical supply drops, truce patients), and configurable **Respec cooldown** (`15` days default, `0` = free unlimited).
 - **Room Tiers, Bed Classes, VIP Suites & Specialized Wards (opt-in, default `OFF`)**:
@@ -111,6 +111,8 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - Automatic sanitization on save load (`FinalizeInit`) and periodically (`MapComponentTick`) cleans up stale/off-map patient entries and orphaned or empty `LordJob_VisitColonyAsPatient` instances in `map.lordManager`.
 - Safe handling for abrupt patient removal (including Dev Mode `Pass to world`, forced despawn, external destruction, or recruitment), preventing `NullReferenceException` errors and lingering guest/Lord state.
 - Fixed surgery recipe class checks (`IsAssignableFrom` instead of strict equality) so modded natural/artificial body part transplant recipes (such as *Questionable Ethics Enhanced*) properly apply missing/damaged part hediffs instead of spawning healthy wandering patients.
+- Fixed **Psychiatric / Rehab Ward** patients getting stuck in the waiting room instead of claiming `Ward: Psychiatric` beds (`HealthAIUtility.ShouldSeekMedicalRest` postfix for active Rehab stays).
+- Hardened **Prevent patients from joining colony** across rescue/relations/faction-change hooks and failed-surgery recovery so non-prisoner patients never auto-join while still allowing intentional prisoner recruitment.
 
 ---
 

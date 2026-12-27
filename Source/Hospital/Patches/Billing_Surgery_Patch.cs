@@ -100,6 +100,7 @@ public class Billing_Surgery_Patch
             if (surgeryBill <= 0f) surgeryBill = Mathf.Clamp(recipe.workAmount / 100f, 10f, 100f);
 
             hospital.AddSurgeryBill(pawn, surgeryBill);
+            patientData.SurgeriesCompleted++;
 
             // Surgery & Aesthetics L2: chance to conserve 1 medicine unit on completed patient surgeries
             float freeMedChance = hospital.Specializations != null

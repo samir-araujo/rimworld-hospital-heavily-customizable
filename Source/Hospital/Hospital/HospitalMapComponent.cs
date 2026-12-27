@@ -12,6 +12,7 @@ namespace Hospital
     public class HospitalMapComponent : MapComponent
     {
         public Dictionary<Pawn, PatientData> Patients;
+        private readonly HashSet<int> _knownPatientThingIds = new HashSet<int>();
         private List<Pawn> _colonistsKeysWorkingList;
         private List<PatientData> _colonistsValuesWorkingList;
         
@@ -113,6 +114,13 @@ namespace Hospital
         public override void FinalizeInit()
         {
             base.FinalizeInit();
+            if (Patients != null)
+            {
+                foreach (Pawn p in Patients.Keys)
+                {
+                    if (p != null) _knownPatientThingIds.Add(p.thingIDNumber);
+                }
+            }
             SanitizePatientsAndLords(onLoad: true);
             TickSurgeryWaitTimeouts(onLoad: true);
         }
@@ -158,6 +166,7 @@ namespace Hospital
                     {
                         Pawn p = toRemove[i];
                         Patients.Remove(p);
+                        if (p != null) _knownPatientThingIds.Remove(p.thingIDNumber);
                         removedPatients++;
                         ClearPatientStateSafely(p);
                     }
@@ -390,6 +399,25 @@ namespace Hospital
             return null;
         }
 
+        // Covers active patients, dismissed patients walking out, and recently dropped/failed-surgery
+        // patients still on the map so vanilla rescue-join checks never recruit them.
+        public static bool IsHospitalPatientOrRecent(Pawn pawn)
+        {
+            if (pawn == null) return false;
+            if (FindHospitalOf(pawn) != null) return true;
+            if (Find.Maps == null) return false;
+            int id = pawn.thingIDNumber;
+            for (int i = 0; i < Find.Maps.Count; i++)
+            {
+                var hospital = Find.Maps[i]?.GetComponent<HospitalMapComponent>();
+                if (hospital != null && hospital._knownPatientThingIds.Contains(id))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public bool IsOpen()
         {
             if (!openForBusiness) return false;
@@ -399,6 +427,11 @@ namespace Hospital
         public void PatientArrived(Pawn pawn, PatientData data)
         {
             Patients.Add(pawn, data);
+            _knownPatientThingIds.Add(pawn.thingIDNumber);
+            if (HospitalMod.Settings.PreventPatientsFromJoining && pawn.mindState != null)
+            {
+                pawn.mindState.WillJoinColonyIfRescued = false;
+            }
             MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
         }
         
@@ -507,8 +540,9 @@ namespace Hospital
                 patientData.SurgeryBill = 0f;
                 Reputation?.RecordSurgeryFailed(pawn, Specializations);
                 Academy?.NotifyProcedureFailedOrDied(map);
+                // Keep pawn tracked in Patients (marked Dismissed) until they actually exit the map
+                // so they cannot trigger vanilla rescue-join while recovering from failed surgery.
                 RemoveFromPatientList(pawn);
-                PatientLeftTheMap(pawn);
             }
             // else - was not a patient?
         }        
@@ -560,6 +594,10 @@ namespace Hospital
         {
             if (pawn == null) return;
             bool removed = Patients.Remove(pawn);
+            if (pawn.Dead || pawn.Destroyed || !pawn.Spawned || pawn.MapHeld != map)
+            {
+                _knownPatientThingIds.Remove(pawn.thingIDNumber);
+            }
             ClearPatientStateSafely(pawn);
             RemovePawnFromPatientLords(pawn);
             if (removed)
