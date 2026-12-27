@@ -57,6 +57,11 @@ public class Patients_BedFinder_Patch
 
             if (!sleeper.IsPatient(out HospitalMapComponent hospital))
             {
+                // Non-patient colonists should not auto-pick psychiatric restraint beds unless restrained
+                if (__result is Building_HospitalRestraintBed && !PsychiatricContainmentUtility.IsRestrained(sleeper))
+                {
+                    __result = null;
+                }
                 return;
             }
 
@@ -79,6 +84,11 @@ public class Patients_BedFinder_Patch
 
             bool wantsSurgery = sleeper.health.surgeryBills.Count > 0;
             bool roomTiersEnabled = HospitalMod.Settings.EnableRoomTiersAndWards;
+            bool requiresRestraintBed = data != null
+                && data.NeedsRestraintBed
+                && PsychiatricContainmentUtility.HasAnyRestraintBed(sleeper.Map);
+            bool isPsychiatricPatient = data != null
+                && (data.Type == PatientType.Rehab || data.NeedsRestraintBed || data.RestraintState != RestraintState.None);
 
             if (!roomTiersEnabled)
             {
@@ -86,10 +96,17 @@ public class Patients_BedFinder_Patch
                 foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
                 {
                     if (!bed.Medical) continue;
+                    if (bed is Building_HospitalRestraintBed && !isPsychiatricPatient) continue;
+                    if (requiresRestraintBed && !(bed is Building_HospitalRestraintBed)) continue;
                     CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
                     if (comp == null || !comp.Hospital) continue;
                     if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false)) continue;
 
+                    if (isPsychiatricPatient && bed is Building_HospitalRestraintBed)
+                    {
+                        __result = bed;
+                        return;
+                    }
                     if (comp.Surgery == wantsSurgery)
                     {
                         __result = bed;
@@ -119,6 +136,8 @@ public class Patients_BedFinder_Patch
             foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
             {
                 if (!bed.Medical) continue;
+                if (bed is Building_HospitalRestraintBed && !isPsychiatricPatient) continue;
+                if (requiresRestraintBed && !(bed is Building_HospitalRestraintBed)) continue;
                 CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
                 if (comp == null || !comp.Hospital) continue;
                 if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false)) continue;

@@ -90,6 +90,20 @@ public class Settings : ModSettings
     public bool EnableWaitingRoomVomit = true;
     public float WaitingRoomVomitBaseChance = 0.08f;
 
+    // Phase 3: Wheelchairs, Companions, Psychiatric Containment & Hospital Pharmacy
+    public bool EnableWheelchairs = false;
+    public bool EnableCompanions = false;
+    public float CompanionArrivalChance = 0.35f;
+    public int VisitingHoursStart = 10;
+    public int VisitingHoursEnd = 20;
+    public bool EnableCompanionGriefOutburst = true;
+    public bool EnablePsychiatricContainment = false;
+    public float CalmingShotDurationHours = 12f;
+    public float RestraintWearRateMultiplier = 1.0f;
+    public bool AllowRestrainColonists = true;
+    public bool EnableHospitalPharmacy = false;
+    public bool AutoAdministerImmunitySerum = true;
+
     // Difficulty tuning - all defaults reproduce the original hardcoded behaviour.
     public float GoodwillGainMultiplier = 1f;
     public int DeathGoodwillPenalty = 10;
@@ -174,6 +188,19 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EnableWaitingRoomVomit, "enableWaitingRoomVomit", true);
         Scribe_Values.Look(ref WaitingRoomVomitBaseChance, "waitingRoomVomitBaseChance", 0.08f);
 
+        Scribe_Values.Look(ref EnableWheelchairs, "enableWheelchairs", false);
+        Scribe_Values.Look(ref EnableCompanions, "enableCompanions", false);
+        Scribe_Values.Look(ref CompanionArrivalChance, "companionArrivalChance", 0.35f);
+        Scribe_Values.Look(ref VisitingHoursStart, "visitingHoursStart", 10);
+        Scribe_Values.Look(ref VisitingHoursEnd, "visitingHoursEnd", 20);
+        Scribe_Values.Look(ref EnableCompanionGriefOutburst, "enableCompanionGriefOutburst", true);
+        Scribe_Values.Look(ref EnablePsychiatricContainment, "enablePsychiatricContainment", false);
+        Scribe_Values.Look(ref CalmingShotDurationHours, "calmingShotDurationHours", 12f);
+        Scribe_Values.Look(ref RestraintWearRateMultiplier, "restraintWearRateMultiplier", 1.0f);
+        Scribe_Values.Look(ref AllowRestrainColonists, "allowRestrainColonists", true);
+        Scribe_Values.Look(ref EnableHospitalPharmacy, "enableHospitalPharmacy", false);
+        Scribe_Values.Look(ref AutoAdministerImmunitySerum, "autoAdministerImmunitySerum", true);
+
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
         Scribe_Values.Look(ref DeathGoodwillPenalty, "deathGoodwillPenalty", 10);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
@@ -191,6 +218,10 @@ public class Settings : ModSettings
             + (EnableReputationSystem && EnableSpecializations ? 50f : 0f)
             + (EnablePanoramicVisuals ? 175f : 0f)
             + (EnableClinicalStagingAndReception ? 265f : 0f)
+            + 120f
+            + (EnableCompanions ? 190f : 0f)
+            + (EnablePsychiatricContainment ? 150f : 0f)
+            + (EnableHospitalPharmacy ? 45f : 0f)
             + 70f
             + (EnableBloodTransfusions ? 50f : 0f)
             + (EnableNicheEvents ? 50f : 0f)
@@ -486,6 +517,100 @@ public class Settings : ModSettings
                     step: 0.02f,
                     isPercent: true);
             }
+        }
+
+        listingStandard.CheckboxLabeled(
+            "EnableWheelchairs".Translate(),
+            ref EnableWheelchairs,
+            "EnableWheelchairsTooltip".Translate());
+
+        listingStandard.CheckboxLabeled(
+            "EnableCompanions".Translate(),
+            ref EnableCompanions,
+            "EnableCompanionsTooltip".Translate());
+
+        if (EnableCompanions)
+        {
+            listingStandard.SliderLabeled(
+                "CompanionArrivalChance".Translate(),
+                ref CompanionArrivalChance,
+                null,
+                0.05f,
+                1.0f,
+                "CompanionArrivalChanceTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
+
+            listingStandard.SliderLabeled(
+                "VisitingHoursStart".Translate(),
+                ref VisitingHoursStart,
+                null,
+                0f,
+                23f,
+                "VisitingHoursStartTooltip".Translate(),
+                step: 1f,
+                unit: "h");
+
+            listingStandard.SliderLabeled(
+                "VisitingHoursEnd".Translate(),
+                ref VisitingHoursEnd,
+                null,
+                1f,
+                24f,
+                "VisitingHoursEndTooltip".Translate(),
+                step: 1f,
+                unit: "h");
+
+            listingStandard.CheckboxLabeled(
+                "EnableCompanionGriefOutburst".Translate(),
+                ref EnableCompanionGriefOutburst,
+                "EnableCompanionGriefOutburstTooltip".Translate());
+        }
+
+        listingStandard.CheckboxLabeled(
+            "EnablePsychiatricContainment".Translate(),
+            ref EnablePsychiatricContainment,
+            "EnablePsychiatricContainmentTooltip".Translate());
+
+        if (EnablePsychiatricContainment)
+        {
+            listingStandard.SliderLabeled(
+                "CalmingShotDurationHours".Translate(),
+                ref CalmingShotDurationHours,
+                null,
+                4f,
+                36f,
+                "CalmingShotDurationHoursTooltip".Translate(),
+                step: 2f,
+                unit: "h");
+
+            listingStandard.SliderLabeled(
+                "RestraintWearRateMultiplier".Translate(),
+                ref RestraintWearRateMultiplier,
+                null,
+                0.25f,
+                3.0f,
+                "RestraintWearRateMultiplierTooltip".Translate(),
+                step: 0.25f,
+                isPercent: true);
+
+            listingStandard.CheckboxLabeled(
+                "AllowRestrainColonists".Translate(),
+                ref AllowRestrainColonists,
+                "AllowRestrainColonistsTooltip".Translate());
+        }
+
+        listingStandard.CheckboxLabeled(
+            "EnableHospitalPharmacy".Translate(),
+            ref EnableHospitalPharmacy,
+            "EnableHospitalPharmacyTooltip".Translate());
+
+        if (EnableHospitalPharmacy)
+        {
+            listingStandard.CheckboxLabeled(
+                "AutoAdministerImmunitySerum".Translate(),
+                ref AutoAdministerImmunitySerum,
+                "AutoAdministerImmunitySerumTooltip".Translate());
         }
 
         listingStandard.GapLine();
@@ -881,6 +1006,19 @@ public class Settings : ModSettings
         EnableWaitingRoomVomit = true;
         WaitingRoomVomitBaseChance = 0.08f;
 
+        EnableWheelchairs = false;
+        EnableCompanions = false;
+        CompanionArrivalChance = 0.35f;
+        VisitingHoursStart = 10;
+        VisitingHoursEnd = 20;
+        EnableCompanionGriefOutburst = true;
+        EnablePsychiatricContainment = false;
+        CalmingShotDurationHours = 12f;
+        RestraintWearRateMultiplier = 1.0f;
+        AllowRestrainColonists = true;
+        EnableHospitalPharmacy = false;
+        AutoAdministerImmunitySerum = true;
+
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         SurgeryFailGoodwillPenalty = 1;
@@ -970,6 +1108,10 @@ public class Settings : ModSettings
         EnablePanoramicVisuals = true;
         EnableStaffSchedule = true;
         EnableClinicalStagingAndReception = true;
+        EnableWheelchairs = true;
+        EnableCompanions = true;
+        EnablePsychiatricContainment = true;
+        EnableHospitalPharmacy = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -998,6 +1140,10 @@ public class Settings : ModSettings
         EnablePanoramicVisuals = true;
         EnableStaffSchedule = true;
         EnableClinicalStagingAndReception = true;
+        EnableWheelchairs = true;
+        EnableCompanions = true;
+        EnablePsychiatricContainment = true;
+        EnableHospitalPharmacy = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -1029,6 +1175,10 @@ public class Settings : ModSettings
         EnablePanoramicVisuals = true;
         EnableStaffSchedule = true;
         EnableClinicalStagingAndReception = true;
+        EnableWheelchairs = true;
+        EnableCompanions = true;
+        EnablePsychiatricContainment = true;
+        EnableHospitalPharmacy = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -1056,6 +1206,10 @@ public class Settings : ModSettings
         EnablePanoramicVisuals = true;
         EnableStaffSchedule = true;
         EnableClinicalStagingAndReception = true;
+        EnableWheelchairs = true;
+        EnableCompanions = true;
+        EnablePsychiatricContainment = true;
+        EnableHospitalPharmacy = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

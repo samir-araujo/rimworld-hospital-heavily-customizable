@@ -233,13 +233,18 @@ namespace Hospital
         {
             IncidentHelper.SetUpNewPatient(pawn);
             PatientType type = (PatientType)Rand.Range(1, hospital.AcceptSurgery ? 4 : 3);
-            if (HospitalMod.Settings.EnableRoomTiersAndWards
-                && hospital.HasBedMatching(requiredWard: HospitalWardType.PsychiatricRehab)
-                && Rand.Chance(0.18f))
+            bool hasPsychWard = (HospitalMod.Settings.EnableRoomTiersAndWards
+                    && hospital.HasBedMatching(requiredWard: HospitalWardType.PsychiatricRehab))
+                || PsychiatricContainmentUtility.HasAnyRestraintBed(map);
+            if (hasPsychWard && Rand.Chance(0.18f))
             {
                 type = PatientType.Rehab;
             }
             PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, type);
+            if (type == PatientType.Rehab && PsychiatricContainmentUtility.HasAnyRestraintBed(map))
+            {
+                data.NeedsRestraintBed = true;
+            }
             if (HospitalMod.Settings.EnableRoomTiersAndWards)
             {
                 VipAttractivenessBreakdown vip = HospitalBeautyUtility.ComputeVipAttractiveness(map, hospital);
@@ -281,6 +286,10 @@ namespace Hospital
             if (data.IsCharityPatient && hospital.CharityProgram != null)
             {
                 hospital.CharityProgram.ApplyCharityPolicies(pawn);
+            }
+            if (CompanionUtility.IsEnabled)
+            {
+                CompanionUtility.TrySpawnCompanionFor(map, hospital, pawn, data);
             }
             return data;
         }

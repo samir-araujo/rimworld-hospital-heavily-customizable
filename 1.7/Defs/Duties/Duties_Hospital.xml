@@ -16,4 +16,16 @@
             </subNodes>
         </thinkNode>
     </DutyDef>
+    <DutyDef>
+        <defName>Hospital_Companion</defName>
+        <alwaysShowWeapon>false</alwaysShowWeapon>
+        <thinkNode Class="ThinkNode_Priority">
+            <subNodes>
+                <li Class="Hospital.JobGiver_HospitalCompanion" />
+                <li Class="JobGiver_WanderNearDutyLocation">
+                    <wanderRadius>6</wanderRadius>
+                </li>
+            </subNodes>
+        </thinkNode>
+    </DutyDef>
 </Defs>

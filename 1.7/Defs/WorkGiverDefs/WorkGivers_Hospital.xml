@@ -111,4 +111,82 @@
       <li>Moving</li>
     </requiredCapacities>
   </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_WheelchairTransfer</defName>
+    <label>transfer patients by wheelchair</label>
+    <giverClass>Hospital.WorkGiver_WheelchairTransfer</giverClass>
+    <workType>Doctor</workType>
+    <verb>wheel</verb>
+    <gerund>wheeling</gerund>
+    <priorityInType>114</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+      <li>Moving</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_AdministerCalmingShot</defName>
+    <label>administer calming shots</label>
+    <giverClass>Hospital.WorkGiver_AdministerCalmingShot</giverClass>
+    <workType>Doctor</workType>
+    <verb>sedate</verb>
+    <gerund>sedating</gerund>
+    <priorityInType>98</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_TightenRestraints</defName>
+    <label>check psychiatric restraints</label>
+    <giverClass>Hospital.WorkGiver_TightenRestraints</giverClass>
+    <workType>Doctor</workType>
+    <verb>check restraints on</verb>
+    <gerund>checking restraints on</gerund>
+    <priorityInType>96</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_SubdueOutburst</defName>
+    <label>subdue hospital outbursts</label>
+    <giverClass>Hospital.WorkGiver_SubdueOutburst</giverClass>
+    <workType>Warden</workType>
+    <verb>subdue</verb>
+    <gerund>subduing</gerund>
+    <priorityInType>105</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+      <li>Moving</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_AdministerImmunitySerum</defName>
+    <label>administer immunity serum</label>
+    <giverClass>Hospital.WorkGiver_AdministerImmunitySerum</giverClass>
+    <workType>Doctor</workType>
+    <verb>administer serum to</verb>
+    <gerund>administering serum to</gerund>
+    <priorityInType>90</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_DoBillsPharmacy</defName>
+    <label>compound hospital pharmacy items</label>
+    <giverClass>WorkGiver_DoBill</giverClass>
+    <workType>Doctor</workType>
+    <priorityInType>28</priorityInType>
+    <fixedBillGiverDefs>
+      <li>Hospital_PharmacyBench</li>
+    </fixedBillGiverDefs>
+    <verb>compound at</verb>
+    <gerund>compounding at</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
 </Defs>

@@ -61,4 +61,46 @@
     <reportString>staffing reception at TargetA.</reportString>
     <casualInterruptible>true</casualInterruptible>
   </JobDef>
+  <JobDef>
+    <defName>Hospital_WheelchairTransfer</defName>
+    <driverClass>Hospital.JobDriver_WheelchairTransfer</driverClass>
+    <reportString>wheeling TargetA to bed.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_CompanionVisit</defName>
+    <driverClass>Hospital.JobDriver_CompanionVisit</driverClass>
+    <reportString>visiting TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_CompanionStroll</defName>
+    <driverClass>Hospital.JobDriver_CompanionStroll</driverClass>
+    <reportString>strolling through the hospital.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_AdministerCalmingShot</defName>
+    <driverClass>Hospital.JobDriver_AdministerCalmingShot</driverClass>
+    <reportString>administering calming shot to TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_TightenRestraints</defName>
+    <driverClass>Hospital.JobDriver_TightenRestraints</driverClass>
+    <reportString>checking restraints on TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_SubdueAndRestrain</defName>
+    <driverClass>Hospital.JobDriver_SubdueAndRestrain</driverClass>
+    <reportString>subduing TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_AdministerImmunitySerum</defName>
+    <driverClass>Hospital.JobDriver_AdministerImmunitySerum</driverClass>
+    <reportString>administering immunity serum to TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
 </Defs>

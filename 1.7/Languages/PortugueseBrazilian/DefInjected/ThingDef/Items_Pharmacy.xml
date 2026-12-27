@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Hospital_CalmingShot.label>seringa calmante</Hospital_CalmingShot.label>
+  <Hospital_CalmingShot.description>Sedativo clínico sem risco de vício formulado na farmácia do hospital. Acalma pacientes e colonos agitados em camas de contenção e trava o desgaste das amarras por várias horas.</Hospital_CalmingShot.description>
+  <Hospital_EnrichedBloodBag.label>bolsa de sangue enriquecida</Hospital_EnrichedBloodBag.label>
+  <Hospital_EnrichedBloodBag.description>Bolsa de sangue fortificada com plasma e nutrientes na farmácia do hospital. Restaura muito mais perda de sangue por transfusão do que bolsas comuns.</Hospital_EnrichedBloodBag.description>
+  <Hospital_ImmunitySerum.label>soro de imunidade</Hospital_ImmunitySerum.label>
+  <Hospital_ImmunitySerum.description>Reforço antiviral e antibacteriano concentrado manipulado na farmácia do hospital. Quando aplicado em um paciente ou colono doente, acelera substancialmente o ganho de imunidade por dois dias.</Hospital_ImmunitySerum.description>
+  <Hospital_SurgicalKit.label>kit cirúrgico hospitalar</Hospital_SurgicalKit.label>
+  <Hospital_SurgicalKit.description>Kit estéril de alta precisão com instrumentos cirúrgicos e insumos de trauma montado na farmácia do hospital. Funciona como medicina de alta potência em cirurgias e rende ótimo valor na venda.</Hospital_SurgicalKit.description>
+</LanguageData>

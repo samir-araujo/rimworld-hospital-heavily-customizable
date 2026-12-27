@@ -19,7 +19,16 @@ public enum PatientStage
     CriticalIcu = 2,
     Surgery = 3,
     Recovery = 4,
-    ReadyForDischarge = 5
+    ReadyForDischarge = 5,
+    Restrained = 6
+}
+
+public enum RestraintState
+{
+    None = 0,
+    LooseOutburst = 1,
+    RestrainedAgitated = 2,
+    Sedated = 3
 }
 
 public class PatientData : IExposable
@@ -67,6 +76,13 @@ public class PatientData : IExposable
     public float ObservedCorridorBeautySum;
     public int ObservedCorridorBeautySamples;
 
+    // Phase 3: Wheelchairs, Psychiatric Containment & Restraints
+    public RestraintState RestraintState = RestraintState.None;
+    public float RestraintIntegrity = 1f;
+    public bool NeedsRestraintBed;
+    public int LastWheelchairTransferTick = -99999;
+    public int LastOutburstTick = -99999;
+
     public float AverageObservedCorridorBeauty =>
         ObservedCorridorBeautySamples > 0 ? ObservedCorridorBeautySum / ObservedCorridorBeautySamples : 0f;
 
@@ -98,6 +114,11 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref LastVipRoomServiceTick, "LastVipRoomServiceTick", -99999);
         Scribe_Values.Look(ref ObservedCorridorBeautySum, "ObservedCorridorBeautySum", 0f);
         Scribe_Values.Look(ref ObservedCorridorBeautySamples, "ObservedCorridorBeautySamples", 0);
+        Scribe_Values.Look(ref RestraintState, "RestraintState", RestraintState.None);
+        Scribe_Values.Look(ref RestraintIntegrity, "RestraintIntegrity", 1f);
+        Scribe_Values.Look(ref NeedsRestraintBed, "NeedsRestraintBed", false);
+        Scribe_Values.Look(ref LastWheelchairTransferTick, "LastWheelchairTransferTick", -99999);
+        Scribe_Values.Look(ref LastOutburstTick, "LastOutburstTick", -99999);
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
     }
 }

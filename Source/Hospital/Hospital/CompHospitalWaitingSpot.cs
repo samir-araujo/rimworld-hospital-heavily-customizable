@@ -371,6 +371,48 @@ namespace Hospital
             }
         }
 
+        public static Building FindBestWaitingSpotForCompanion(Map map)
+        {
+            if (map == null) return null;
+            waitingSpotDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("HospitalWaitingSpot");
+            if (waitingSpotDef == null) return null;
+            List<Building> spots = map.listerBuildings.AllBuildingsColonistOfDef(waitingSpotDef);
+            if (spots == null || spots.Count == 0) return null;
+
+            Building best = null;
+            float bestScore = -1f;
+            for (int i = 0; i < spots.Count; i++)
+            {
+                Building b = spots[i];
+                if (b == null || !b.Spawned) continue;
+                CompHospitalWaitingSpot comp = b.TryGetComp<CompHospitalWaitingSpot>();
+                float score = 20f;
+                if (comp != null)
+                {
+                    if (comp.AllowCompanions)
+                    {
+                        score = 60f;
+                        if (!comp.AllowDisease) score += 20f;
+                        if (!comp.AllowStandard && !comp.AllowVip && !comp.AllowCharity) score += 40f;
+                    }
+                    else if (comp.AllowOverflow)
+                    {
+                        score = 5f;
+                    }
+                    else
+                    {
+                        score = -1f;
+                    }
+                }
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = b;
+                }
+            }
+            return best;
+        }
+
         public static void TriggerWaitingRoomVomit(Pawn sickPawn, Map map, List<Pawn> nearbyPawns = null)
         {
             if (sickPawn == null || !sickPawn.Spawned || map == null) return;

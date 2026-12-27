@@ -49,9 +49,9 @@
     <graphicData>
       <texPath>Things/Building/Misc/VendingMachine_Full</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,1)</drawSize>
+      <drawSize>(1,2)</drawSize>
     </graphicData>
-    <size>(1,1)</size>
+    <size>(1,2)</size>
     <rotatable>false</rotatable>
     <hasInteractionCell>true</hasInteractionCell>
     <interactionCellOffset>(0,0,-1)</interactionCellOffset>
@@ -67,13 +67,148 @@
       <Mass>40</Mass>
     </statBases>
     <designationCategory>Misc</designationCategory>
-    <passability>PassThroughOnly</passability>
-    <pathCost>60</pathCost>
-    <fillPercent>0.65</fillPercent>
+    <passability>Impassable</passability>
+    <blockWind>true</blockWind>
+    <fillPercent>1</fillPercent>
     <altitudeLayer>Building</altitudeLayer>
     <uiOrder>2004</uiOrder>
     <building>
       <ai_chillDestination>false</ai_chillDestination>
     </building>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_Wheelchair</defName>
+    <label>hospital wheelchair</label>
+    <description>A lightweight clinical wheelchair parked near the reception or hallways. Nurses use it to transfer patients between wards and perform rapid indoor rescues exclusively on floored hospital interiors.</description>
+    <thingClass>Hospital.Building_HospitalWheelchair</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Misc/Wheelchair</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <costList>
+      <Steel>35</Steel>
+      <Cloth>15</Cloth>
+    </costList>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Flammability>0.5</Flammability>
+      <Beauty>1</Beauty>
+      <Mass>14</Mass>
+    </statBases>
+    <designationCategory>Misc</designationCategory>
+    <passability>Standable</passability>
+    <pathCost>14</pathCost>
+    <fillPercent>0.3</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2005</uiOrder>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="BedWithQualityBase">
+    <defName>Hospital_RestraintBed</defName>
+    <label>psychiatric restraint bed</label>
+    <description>A reinforced medical bed fitted with heavy safety rails and locking restraint straps. Designed for drug detoxification patients, psychiatric outbursts, and stabilizing colonists during mental breaks. Supports standard, private, and VIP ward classes.</description>
+    <thingClass>Hospital.Building_HospitalRestraintBed</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <graphicData>
+      <texPath>Things/Building/Furniture/Bed/HospitalBed</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(2,2)</drawSize>
+      <damageData>
+        <rect>(0,0.05,1,1.95)</rect>
+      </damageData>
+    </graphicData>
+    <size>(1,2)</size>
+    <costList>
+      <Steel>90</Steel>
+      <Cloth>25</Cloth>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>260</MaxHitPoints>
+      <Flammability>0.4</Flammability>
+      <WorkToBuild>3200</WorkToBuild>
+      <Mass>65</Mass>
+      <Beauty>1</Beauty>
+      <BedRestEffectiveness>1.0</BedRestEffectiveness>
+      <Comfort>0.78</Comfort>
+      <ImmunityGainSpeedFactor>1.08</ImmunityGainSpeedFactor>
+      <MedicalTendQualityOffset>0.06</MedicalTendQualityOffset>
+      <SurgerySuccessChanceFactor>1.0</SurgerySuccessChanceFactor>
+    </statBases>
+    <designationCategory>Misc</designationCategory>
+    <uiOrder>2006</uiOrder>
+    <building>
+      <bed_showSleeperBody>true</bed_showSleeperBody>
+      <bed_healPerDay>8</bed_healPerDay>
+      <bed_defaultMedical>true</bed_defaultMedical>
+      <buildingSizeCategory>Medium</buildingSizeCategory>
+    </building>
+    <comps>
+      <li Class="CompProperties_AssignableToPawn">
+        <drawAssignmentOverlay>false</drawAssignmentOverlay>
+        <compClass>CompAssignableToPawn_Bed</compClass>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BenchBase">
+    <defName>Hospital_PharmacyBench</defName>
+    <label>hospital pharmacy bench</label>
+    <description>A sterile compounding station where doctors and nurses produce calming shots, enriched blood bags, immunity serums, surgical kits, and refine medicine tiers for hospital use or surplus trade.</description>
+    <thingClass>Building_WorkTable</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/PharmacyBench</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,1)</drawSize>
+      <damageData>
+        <cornerTL>Damage/Corner</cornerTL>
+        <cornerTR>Damage/Corner</cornerTR>
+        <cornerBL>Damage/Corner</cornerBL>
+        <cornerBR>Damage/Corner</cornerBR>
+      </damageData>
+    </graphicData>
+    <size>(3,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <costList>
+      <Steel>110</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Flammability>0.4</Flammability>
+      <Beauty>2</Beauty>
+      <Mass>45</Mass>
+      <WorkTableWorkSpeedFactor>1.0</WorkTableWorkSpeedFactor>
+    </statBases>
+    <designationCategory>Misc</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2007</uiOrder>
+    <inspectorTabs>
+      <li>ITab_Bills</li>
+    </inspectorTabs>
+    <building>
+      <spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity>
+    </building>
+    <comps>
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities>
+          <li>ToolCabinet</li>
+        </linkableFacilities>
+      </li>
+    </comps>
   </ThingDef>
 </Defs>

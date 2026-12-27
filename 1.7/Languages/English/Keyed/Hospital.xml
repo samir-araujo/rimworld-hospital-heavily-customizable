@@ -825,4 +825,55 @@
     <HospitalVendingConfigDesc>Select real items from your colony that Receptionists will haul into this machine (1 real item = 1 unit sold).</HospitalVendingConfigDesc>
     <HospitalVendingSelectAll>Select All</HospitalVendingSelectAll>
     <HospitalVendingSelectNone>Clear All</HospitalVendingSelectNone>
+
+    <!-- Phase 3: Wheelchairs, Companions, Psychiatric Containment & Hospital Pharmacy -->
+    <EnableWheelchairs>Enable Hospital Wheelchairs</EnableWheelchairs>
+    <EnableWheelchairsTooltip>Allows Nurses and Doctors to use parkable Hospital Wheelchairs for rapid indoor transfers and indoor rescues strictly on floored hospital interiors.</EnableWheelchairsTooltip>
+    <EnableCompanions>Enable Patient Companions &amp; Family</EnableCompanions>
+    <EnableCompanionsTooltip>Patients can arrive with a companion sharing a real pawn relation. VIP companions stay in the VIP suite 24/7; standard companions wait in the lobby, use vending machines, stroll hallways, and visit during Visiting Hours.</EnableCompanionsTooltip>
+    <CompanionArrivalChance>Companion arrival chance</CompanionArrivalChance>
+    <CompanionArrivalChanceTooltip>Chance for an arriving patient (non-mass-casualty) to bring a companion.</CompanionArrivalChanceTooltip>
+    <VisitingHoursStart>Visiting hours start</VisitingHoursStart>
+    <VisitingHoursStartTooltip>Local hour when standard companions begin visiting hospitalized patients in their rooms.</VisitingHoursStartTooltip>
+    <VisitingHoursEnd>Visiting hours end</VisitingHoursEnd>
+    <VisitingHoursEndTooltip>Local hour when standard visiting hours end.</VisitingHoursEndTooltip>
+    <EnableCompanionGriefOutburst>Enable grief outbursts on patient death</EnableCompanionGriefOutburst>
+    <EnableCompanionGriefOutburstTooltip>If a patient dies, a loved-one companion may suffer an aggressive outburst (risk increases with Corporate/Clandestine alignment, decreases with Altruistic). Security subdues them non-lethally.</EnableCompanionGriefOutburstTooltip>
+    <EnablePsychiatricContainment>Enable Psychiatric Restraint &amp; Detox Containment</EnablePsychiatricContainment>
+    <EnablePsychiatricContainmentTooltip>Enables Psychiatric Restraint Beds, strap integrity wear, calming shots, non-lethal Security takedowns, and drug detox containment (zero obligation: restraint detox cases only arrive if you build a Restraint Bed).</EnablePsychiatricContainmentTooltip>
+    <CalmingShotDurationHours>Calming Shot sedation duration</CalmingShotDurationHours>
+    <CalmingShotDurationHoursTooltip>How many in-game hours a non-addictive Calming Shot keeps a restrained patient or colonist calm and prevents strap wear.</CalmingShotDurationHoursTooltip>
+    <RestraintWearRateMultiplier>Restraint strap wear rate</RestraintWearRateMultiplier>
+    <RestraintWearRateMultiplierTooltip>Multiplier for how fast agitated restrained patients wear down strap integrity when not sedated.</RestraintWearRateMultiplierTooltip>
+    <AllowRestrainColonists>Allow restraining colonists during mental breaks</AllowRestrainColonists>
+    <AllowRestrainColonistsTooltip>Allows Security/Wardens to non-lethally escort colonists having a mental break to a free Psychiatric Restraint Bed.</AllowRestrainColonistsTooltip>
+    <EnableHospitalPharmacy>Enable Hospital Pharmacy</EnableHospitalPharmacy>
+    <EnableHospitalPharmacyTooltip>Enables the Hospital Pharmacy Bench and its compounded items (Calming Shots, Enriched Blood Bags, Immunity Serums, Surgical Kits, and medicine tier refining).</EnableHospitalPharmacyTooltip>
+    <AutoAdministerImmunitySerum>Auto-administer Immunity Serum</AutoAdministerImmunitySerum>
+    <AutoAdministerImmunitySerumTooltip>Allows Doctors and Nurses to automatically administer Immunity Serum to sick hospital patients and resting colonists.</AutoAdministerImmunitySerumTooltip>
+
+    <HospitalWheelchairReady>Status: Parked &amp; ready for indoor transfers</HospitalWheelchairReady>
+    <HospitalWheelchairInUse>Status: Currently in use</HospitalWheelchairInUse>
+    <HospitalWheelchairTransferredFloat>Wheelchair transfer ✓</HospitalWheelchairTransferredFloat>
+
+    <HospitalCompanionGenericLabel>Companion</HospitalCompanionGenericLabel>
+    <HospitalCompanionGriefFloat>Grieving...</HospitalCompanionGriefFloat>
+    <HospitalCompanionOutburstReason>Grief over the death of {0}</HospitalCompanionOutburstReason>
+    <HospitalCompanionGriefOutburstMessage>{0} suffered a grief outburst after the death of {1}! Security staff will subdue them non-lethally.</HospitalCompanionGriefOutburstMessage>
+
+    <HospitalStage_Restrained>Restrained (Psych)</HospitalStage_Restrained>
+    <HospitalRestraintStateSedated>Sedated / Calm</HospitalRestraintStateSedated>
+    <HospitalRestraintStateAgitated>Restrained (Agitated)</HospitalRestraintStateAgitated>
+    <HospitalRestraintBedInspectOccupied>Occupant: {0} ({1})\nStrap integrity: {2}%</HospitalRestraintBedInspectOccupied>
+    <HospitalRestraintBedInspectReady>Restraints: Ready (Standard / Private / VIP compatible)</HospitalRestraintBedInspectReady>
+    <HospitalReleaseRestraintsLabel>Release Restraints</HospitalReleaseRestraintsLabel>
+    <HospitalReleaseRestraintsDesc>Safely unfasten the restraint straps and release {0}.</HospitalReleaseRestraintsDesc>
+    <HospitalFloatRestrained>Restrained ✓</HospitalFloatRestrained>
+    <HospitalFloatCalmingShot>Calming Shot ✓</HospitalFloatCalmingShot>
+    <HospitalFloatRestraintsChecked>Straps tightened ✓</HospitalFloatRestraintsChecked>
+    <HospitalFloatSubduedNonLethal>Subdued (non-lethal)</HospitalFloatSubduedNonLethal>
+    <HospitalFloatImmunitySerum>Immunity Serum ✓</HospitalFloatImmunitySerum>
+    <HospitalPsychiatricOutburstReason>Severe detoxification / psychiatric agitation</HospitalPsychiatricOutburstReason>
+    <HospitalPsychiatricOutburstMessage>{0} is having a psychiatric outburst! Security can subdue and escort them to a Restraint Bed.</HospitalPsychiatricOutburstMessage>
+    <HospitalRestraintEscapeMessage>{0} broke free from worn restraint straps! Security needs to subdue them.</HospitalRestraintEscapeMessage>
 </LanguageData>

@@ -18,6 +18,38 @@ public class PatientOutcome_Patches
     /// </summary>
     internal static Pawn AllowingApprovedJoinFor;
 
+    /// <summary>
+    /// Tracks a pawn whose automatic SetFaction(OfPlayer) was just intercepted in the current frame,
+    /// so any immediate bogus "joined the colony!" message/letter sent by the caller right after
+    /// SetFaction returns is cleanly suppressed.
+    /// </summary>
+    private static Pawn lastInterceptedJoinPawn;
+    private static int lastInterceptedJoinFrame = -1;
+
+    internal static void MarkInterceptedJoinThisFrame(Pawn pawn)
+    {
+        lastInterceptedJoinPawn = pawn;
+        lastInterceptedJoinFrame = UnityEngine.Time.frameCount;
+    }
+
+    internal static bool IsSuppressedJoinNotification(LookTargets lookTargets)
+    {
+        if (lastInterceptedJoinPawn == null || UnityEngine.Time.frameCount != lastInterceptedJoinFrame)
+        {
+            return false;
+        }
+        if (lookTargets == null || !lookTargets.IsValid()) return false;
+        var targets = lookTargets.targets;
+        for (int i = 0; i < targets.Count; i++)
+        {
+            if (targets[i].Thing == lastInterceptedJoinPawn)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     internal static bool ShouldInterceptAutoJoin(Pawn pawn, Faction newFaction)
     {
         if (!HospitalMod.Settings.PreventPatientsFromJoining || Current.ProgramState != ProgramState.Playing)
@@ -62,10 +94,20 @@ public class PatientOutcome_Patches
         {
             return false;
         }
-        // Allow character-editing mods (Character Editor, Prepare Carefully, etc.) when their UI is open
+        // Allow character-editing mods (Character Editor, Prepare Carefully, etc.) when their UI or map targeter is active
         if (IsCharacterEditorWindowOpen())
         {
             return false;
+        }
+        if (Find.Targeter != null && Find.Targeter.IsTargeting)
+        {
+            string srcType = Find.Targeter.targetingSource?.GetType().FullName;
+            if (!string.IsNullOrEmpty(srcType)
+                && (srcType.IndexOf("CharacterEditor", StringComparison.OrdinalIgnoreCase) >= 0
+                    || srcType.IndexOf("PrepareCarefully", StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                return false;
+            }
         }
         // Allow vanilla interactive choice letters, pawn generation, loading, and character-editor actions
         if (IsAllowedCallerStack())
@@ -213,6 +255,7 @@ public class PatientOutcome_Patches
                 {
                     Log.Message($"[Hospital] Intercepted Pawn.SetFaction(OfPlayer) for '{__instance.LabelShort}' — sending Accept/Decline choice letter.");
                 }
+                MarkInterceptedJoinThisFrame(__instance);
                 ChoiceLetter_RescueJoinOffer.SendOffer(__instance, recruiter);
                 return false;
             }
@@ -245,6 +288,7 @@ public class PatientOutcome_Patches
                 {
                     Log.Message($"[Hospital] Intercepted Thing.SetFactionDirect(OfPlayer) for '{pawn.LabelShort}' — sending Accept/Decline choice letter.");
                 }
+                MarkInterceptedJoinThisFrame(pawn);
                 ChoiceLetter_RescueJoinOffer.SendOffer(pawn, null);
                 return false;
             }
@@ -302,8 +346,35 @@ public class PatientOutcome_Patches
                 {
                     Log.Message($"[Hospital] Intercepted MakeUndowned rescue-join for '{pawn.LabelShort}' — sending Accept/Decline choice letter without vanilla join message.");
                 }
+                MarkInterceptedJoinThisFrame(pawn);
                 ChoiceLetter_RescueJoinOffer.SendOffer(pawn, null);
             }
+        }
+    }
+
+    /*
+     * Suppress bogus vanilla/mod "joined the colony!" messages or letters emitted in the exact same
+     * frame immediately after we intercepted a pawn's SetFaction(OfPlayer), while always letting
+     * our own ChoiceLetter_RescueJoinOffer through.
+     */
+    [HarmonyPatch(typeof(Messages), nameof(Messages.Message), new[] { typeof(string), typeof(LookTargets), typeof(MessageTypeDef), typeof(bool) })]
+    public static class Messages_SuppressBogusJoinMessage_Patch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(LookTargets lookTargets)
+        {
+            return !IsSuppressedJoinNotification(lookTargets);
+        }
+    }
+
+    [HarmonyPatch(typeof(LetterStack), nameof(LetterStack.ReceiveLetter), new[] { typeof(Letter), typeof(string), typeof(int), typeof(bool) })]
+    public static class LetterStack_SuppressBogusJoinLetter_Patch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(Letter let)
+        {
+            if (let == null || let is ChoiceLetter_RescueJoinOffer) return true;
+            return !IsSuppressedJoinNotification(let.lookTargets);
         }
     }
 

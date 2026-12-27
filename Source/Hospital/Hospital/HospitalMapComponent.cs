@@ -12,9 +12,12 @@ namespace Hospital
     public class HospitalMapComponent : MapComponent
     {
         public Dictionary<Pawn, PatientData> Patients;
+        public Dictionary<Pawn, CompanionData> Companions;
         private HashSet<int> _knownPatientThingIds = new HashSet<int>();
         private List<Pawn> _colonistsKeysWorkingList;
         private List<PatientData> _colonistsValuesWorkingList;
+        private List<Pawn> _companionsKeysWorkingList;
+        private List<CompanionData> _companionsValuesWorkingList;
         
         public bool openForBusiness = false;
         public List<bool> openingHours = new System.Collections.Generic.List<bool>
@@ -56,6 +59,7 @@ namespace Hospital
         public HospitalMapComponent(Map map) : base(map)
         {
             Patients = new Dictionary<Pawn, PatientData>();
+            Companions = new Dictionary<Pawn, CompanionData>();
             PatientFoodPolicy = Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
             Reputation = new HospitalReputation();
             Specializations = new HospitalSpecializations();
@@ -94,6 +98,9 @@ namespace Hospital
             // patient that was lost without being removed (see RemoveLostPatients) used to log
             // "Null key while loading dictionary" on load. The null entry itself is just skipped.
             Scribe_Collections.Look(ref Patients, "patients", LookMode.Reference, LookMode.Deep, ref _colonistsKeysWorkingList, ref _colonistsValuesWorkingList, logNullErrors: false);
+            Companions ??= new Dictionary<Pawn, CompanionData>();
+            Scribe_Collections.Look(ref Companions, "companions", LookMode.Reference, LookMode.Deep, ref _companionsKeysWorkingList, ref _companionsValuesWorkingList, logNullErrors: false);
+            Companions ??= new Dictionary<Pawn, CompanionData>();
             Scribe_Collections.Look(ref _knownPatientThingIds, "knownPatientThingIds", LookMode.Value);
             _knownPatientThingIds ??= new HashSet<int>();
             Scribe_References.Look(ref PatientFoodPolicy, "PatientFoodPolicy");
@@ -185,7 +192,18 @@ namespace Hospital
                 WaitingRoomUtility.TickWaitingRoomEvents(map, this);
                 HospitalBeautyUtility.SampleWalkingPatientCorridorBeauty(map, this);
                 HospitalVisualOverlay.TickAmbientPatientBubbles(map, this);
+                CompanionUtility.TickCompanions(map, this);
+                PsychiatricContainmentUtility.TickContainment(map, this);
             }
+        }
+
+        public void RegisterCompanion(Pawn companion, CompanionData data)
+        {
+            if (companion == null || data == null) return;
+            Companions ??= new Dictionary<Pawn, CompanionData>();
+            Companions[companion] = data;
+            _knownPatientThingIds ??= new HashSet<int>();
+            _knownPatientThingIds.Add(companion.thingIDNumber);
         }
 
         private void TickPatientStages()
@@ -687,6 +705,7 @@ namespace Hospital
                 Contracts?.RecordOutcome(pawn.Faction, cured: true);
                 PatientUtility.GivePatientGifts(pawn, this, charityCare);
                 PatientUtility.GiveSpecializationDischargeBonuses(pawn, patientData, this, rating);
+                CompanionUtility.NotifyPatientDismissed(this, pawn);
 
                 RemoveFromPatientList(pawn);
             }
@@ -718,6 +737,7 @@ namespace Hospital
                 Reputation?.RecordPatientDied(pawn, Specializations);
                 Contracts?.RecordOutcome(pawn.Faction, cured: false);
                 Academy?.NotifyProcedureFailedOrDied(map);
+                CompanionUtility.NotifyPatientDied(map, this, pawn, patientData);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }
@@ -769,6 +789,7 @@ namespace Hospital
                     Messages.Message("HospitalOathWarningDismiss".Translate(pawn.NameFullColored), MessageTypeDefOf.NegativeEvent);
                 }
                 Messages.Message("HospitalPatientDismissed".Translate(pawn.NameFullColored), MessageTypeDefOf.NeutralEvent);
+                CompanionUtility.NotifyPatientDismissed(this, pawn);
                 RemoveFromPatientList(pawn);
             }
             // else - was not a patient?
@@ -778,6 +799,7 @@ namespace Hospital
         private void RemoveFromPatientList(Pawn pawn)
         {
             if (pawn == null) return;
+            PsychiatricContainmentUtility.ReleasePawnIfRestrained(pawn);
             if (Patients.TryGetValue(pawn, out var patientData))
             {
                 patientData.Dismissed = true;

@@ -1,0 +1,784 @@
+using System.Collections.Generic;
+using Hospital.Utilities;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace Hospital
+{
+    /// <summary>
+    /// Psychiatric Restraint Bed (1x2). Supports Standard/Private/VIP classes via CompHospitalBed
+    /// and can restrain detoxification patients, psychiatric outbursts, or colonists during mental breaks.
+    /// </summary>
+    [StaticConstructorOnStartup]
+    public class Building_HospitalRestraintBed : Building_Bed
+    {
+        private static Graphic strapsOverlayGraphic;
+
+        public float RestraintIntegrity = 1f;
+        public Pawn RestrainedPawn;
+
+        private static Graphic StrapsOverlayGraphic =>
+            strapsOverlayGraphic ??= GraphicDatabase.Get<Graphic_Multi>(
+                "Things/Building/Misc/RestraintStraps",
+                ShaderDatabase.Cutout,
+                new Vector2(1f, 2f),
+                Color.white);
+
+        public override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            base.DrawAt(drawLoc, flip);
+            Graphic straps = StrapsOverlayGraphic;
+            if (straps != null)
+            {
+                Vector3 overlayLoc = drawLoc;
+                overlayLoc.y += 0.04f;
+                straps.Draw(overlayLoc, Rotation, this);
+            }
+        }
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            if (!respawningAfterLoad)
+            {
+                Medical = true;
+                CompHospitalBed comp = this.TryGetComp<CompHospitalBed>();
+                if (comp != null)
+                {
+                    comp.Hospital = true;
+                    comp.WardType = HospitalWardType.PsychiatricRehab;
+                }
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref RestraintIntegrity, "restraintIntegrity", 1f);
+            Scribe_References.Look(ref RestrainedPawn, "restrainedPawn");
+        }
+
+        public override string GetInspectString()
+        {
+            string baseStr = base.GetInspectString();
+            if (!PsychiatricContainmentUtility.IsEnabled) return baseStr;
+
+            string status;
+            if (RestrainedPawn != null && !RestrainedPawn.Dead && RestrainedPawn.CurrentBed() == this)
+            {
+                bool sedated = PsychiatricContainmentUtility.IsSedated(RestrainedPawn);
+                string stateText = sedated
+                    ? "HospitalRestraintStateSedated".Translate().ToString()
+                    : "HospitalRestraintStateAgitated".Translate().ToString();
+                status = "HospitalRestraintBedInspectOccupied".Translate(
+                    RestrainedPawn.LabelShortCap,
+                    stateText,
+                    Mathf.RoundToInt(RestraintIntegrity * 100f));
+            }
+            else
+            {
+                status = "HospitalRestraintBedInspectReady".Translate().ToString();
+            }
+
+            return string.IsNullOrEmpty(baseStr) ? status : baseStr + "\n" + status;
+        }
+
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo g in base.GetGizmos())
+            {
+                yield return g;
+            }
+
+            if (RestrainedPawn != null && !RestrainedPawn.Dead)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "HospitalReleaseRestraintsLabel".Translate(),
+                    defaultDesc = "HospitalReleaseRestraintsDesc".Translate(RestrainedPawn.LabelShortCap),
+                    icon = ContentFinder<Texture2D>.Get("UI/Commands/AsHospital"),
+                    action = delegate
+                    {
+                        PsychiatricContainmentUtility.ReleaseFromRestraints(this, RestrainedPawn, escaped: false);
+                    }
+                };
+            }
+        }
+    }
+
+    public static class PsychiatricContainmentUtility
+    {
+        private static ThingDef restraintBedDef;
+        private static HediffDef restrainedHediffDef;
+
+        public static bool IsEnabled => HospitalMod.Settings.EnablePsychiatricContainment;
+
+        public static ThingDef RestraintBedDef =>
+            restraintBedDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_RestraintBed");
+
+        public static HediffDef RestrainedHediffDef =>
+            restrainedHediffDef ??= DefDatabase<HediffDef>.GetNamedSilentFail("Hospital_Restrained");
+
+        public static bool HasAnyRestraintBed(Map map)
+        {
+            if (map == null || !IsEnabled) return false;
+            ThingDef def = RestraintBedDef;
+            if (def == null) return false;
+            List<Building> list = map.listerBuildings.AllBuildingsColonistOfDef(def);
+            return list != null && list.Count > 0;
+        }
+
+        public static Building_HospitalRestraintBed FindFreeRestraintBed(Map map, Pawn target, Pawn carrier = null)
+        {
+            if (map == null || RestraintBedDef == null) return null;
+            List<Building> list = map.listerBuildings.AllBuildingsColonistOfDef(RestraintBedDef);
+            if (list == null || list.Count == 0) return null;
+
+            Building_HospitalRestraintBed best = null;
+            int bestDistSq = int.MaxValue;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!(list[i] is Building_HospitalRestraintBed bed) || !bed.Spawned || bed.IsBurning()) continue;
+                if (bed.AnyOccupants || (bed.RestrainedPawn != null && !bed.RestrainedPawn.Dead && bed.RestrainedPawn != target)) continue;
+                if (carrier != null && !carrier.CanReserveAndReach(bed, PathEndMode.Touch, Danger.Some)) continue;
+
+                int dSq = target != null ? bed.Position.DistanceToSquared(target.Position) : 0;
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    best = bed;
+                }
+            }
+            return best;
+        }
+
+        public static bool IsSedated(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null) return false;
+            HediffDef def = PharmacyUtility.CalmingSedationDef;
+            return def != null && pawn.health.hediffSet.HasHediff(def);
+        }
+
+        public static bool IsSedationExpiring(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null) return true;
+            HediffDef def = PharmacyUtility.CalmingSedationDef;
+            if (def == null) return false;
+            Hediff h = pawn.health.hediffSet.GetFirstHediffOfDef(def);
+            return h == null || h.Severity < 0.22f;
+        }
+
+        public static bool IsRestrained(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null) return false;
+            HediffDef def = RestrainedHediffDef;
+            return def != null && pawn.health.hediffSet.HasHediff(def);
+        }
+
+        public static void RestrainPawnInBed(Pawn target, Building_HospitalRestraintBed bed)
+        {
+            if (target == null || target.Dead || bed == null || !bed.Spawned) return;
+
+            // End violent/destructive mental break non-lethally
+            if (target.InMentalState && target.mindState?.mentalStateHandler != null)
+            {
+                target.MentalState.RecoverFromState();
+            }
+
+            target.Position = bed.Position;
+            target.Notify_Teleported(endCurrentJob: true, resetTweenedPos: false);
+
+            HediffDef rDef = RestrainedHediffDef;
+            if (rDef != null && !target.health.hediffSet.HasHediff(rDef))
+            {
+                target.health.AddHediff(rDef);
+            }
+
+            bed.RestrainedPawn = target;
+            bed.RestraintIntegrity = 1f;
+
+            // Release any carrier/subdue reservation on the bed before the restrained pawn starts LayDown
+            bed.Map?.reservationManager?.ReleaseAllForTarget(bed);
+
+            Job lay = JobMaker.MakeJob(JobDefOf.LayDown, bed);
+            lay.expiryInterval = 5000;
+            target.jobs?.StartJob(lay, JobCondition.InterruptForced);
+
+            HospitalMapComponent hospital = bed.Map?.GetComponent<HospitalMapComponent>();
+            if (hospital != null && hospital.GetPatientData(target, out PatientData data) && data != null)
+            {
+                data.RestraintState = IsSedated(target) ? RestraintState.Sedated : RestraintState.RestrainedAgitated;
+                data.RestraintIntegrity = 1f;
+                data.Stage = PatientStage.Restrained;
+            }
+
+            if (bed.Map != null)
+            {
+                MoteMaker.ThrowText(bed.DrawPos, bed.Map, "HospitalFloatRestrained".Translate(), new Color(0.95f, 0.78f, 0.35f), 3.5f);
+            }
+        }
+
+        public static void ReleasePawnIfRestrained(Pawn target)
+        {
+            if (target == null) return;
+            Building_HospitalRestraintBed bed = target.CurrentBed() as Building_HospitalRestraintBed;
+            if (bed == null && target.Map != null && RestraintBedDef != null)
+            {
+                List<Building> beds = target.Map.listerBuildings.AllBuildingsColonistOfDef(RestraintBedDef);
+                if (beds != null)
+                {
+                    for (int i = 0; i < beds.Count; i++)
+                    {
+                        if (beds[i] is Building_HospitalRestraintBed rBed && rBed.RestrainedPawn == target)
+                        {
+                            bed = rBed;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (bed != null || IsRestrained(target))
+            {
+                ReleaseFromRestraints(bed, target, escaped: false);
+            }
+        }
+
+        public static void ReleaseFromRestraints(Building_HospitalRestraintBed bed, Pawn target, bool escaped)
+        {
+            if (bed != null)
+            {
+                bed.RestrainedPawn = null;
+                bed.RestraintIntegrity = 1f;
+            }
+            if (target == null) return;
+
+            HediffDef rDef = RestrainedHediffDef;
+            if (rDef != null && target.health?.hediffSet != null)
+            {
+                Hediff h = target.health.hediffSet.GetFirstHediffOfDef(rDef);
+                if (h != null) target.health.RemoveHediff(h);
+            }
+
+            HospitalMapComponent hospital = target.Map?.GetComponent<HospitalMapComponent>();
+            if (hospital != null && hospital.GetPatientData(target, out PatientData data) && data != null)
+            {
+                if (escaped)
+                {
+                    data.RestraintState = RestraintState.LooseOutburst;
+                    data.RestraintIntegrity = 0f;
+                    data.LastOutburstTick = Find.TickManager.TicksGame;
+                    TriggerPsychiatricOutburst(target, data, escapedFromRestraints: true);
+                }
+                else
+                {
+                    data.RestraintState = RestraintState.None;
+                    data.RestraintIntegrity = 1f;
+                }
+            }
+        }
+
+        public static void TriggerPsychiatricOutburst(Pawn target, PatientData data, bool escapedFromRestraints)
+        {
+            if (target == null || target.Dead || target.Downed || !target.Spawned) return;
+            if (data != null)
+            {
+                data.RestraintState = RestraintState.LooseOutburst;
+                data.LastOutburstTick = Find.TickManager.TicksGame;
+            }
+
+            MentalStateDef state = DefDatabase<MentalStateDef>.GetNamedSilentFail("Tantrum") ?? MentalStateDefOf.Berserk;
+            if (state != null && target.mindState?.mentalStateHandler != null && !target.InMentalState)
+            {
+                target.mindState.mentalStateHandler.TryStartMentalState(
+                    state,
+                    reason: "HospitalPsychiatricOutburstReason".Translate(),
+                    forced: true);
+            }
+
+            string msgKey = escapedFromRestraints ? "HospitalRestraintEscapeMessage" : "HospitalPsychiatricOutburstMessage";
+            Messages.Message(msgKey.Translate(target.NameFullColored), target, MessageTypeDefOf.ThreatSmall);
+        }
+
+        public static void ApplyCalmingShot(Pawn worker, Pawn target, Thing shot)
+        {
+            if (target == null || target.Dead || target.health == null) return;
+            HediffDef sedDef = PharmacyUtility.CalmingSedationDef;
+            if (sedDef != null)
+            {
+                float targetSeverity = Mathf.Clamp(HospitalMod.Settings.CalmingShotDurationHours / 12f, 0.33f, 3.0f);
+                Hediff existing = target.health.hediffSet.GetFirstHediffOfDef(sedDef);
+                if (existing != null)
+                {
+                    existing.Severity = targetSeverity;
+                }
+                else
+                {
+                    Hediff added = target.health.AddHediff(sedDef);
+                    if (added != null) added.Severity = targetSeverity;
+                }
+            }
+
+            if (target.InMentalState && target.MentalState != null)
+            {
+                target.MentalState.RecoverFromState();
+            }
+
+            if (target.IsPatient(out HospitalMapComponent hospital) && hospital.GetPatientData(target, out PatientData data) && data != null)
+            {
+                if (IsRestrained(target))
+                {
+                    data.RestraintState = RestraintState.Sedated;
+                }
+                else if (data.RestraintState == RestraintState.LooseOutburst)
+                {
+                    data.RestraintState = RestraintState.None;
+                }
+
+                if (shot != null)
+                {
+                    float markup = 1f + HospitalMod.Settings.SupplyMarkupPercent;
+                    float cost = Mathf.Clamp(shot.MarketValue * 1.25f, 20f, 120f) * markup;
+                    target.AddToBill(hospital, cost);
+                }
+            }
+
+            PharmacyUtility.ConsumeOne(shot);
+
+            if (target.Map != null)
+            {
+                MoteMaker.ThrowText(target.DrawPos, target.Map, "HospitalFloatCalmingShot".Translate(), new Color(0.35f, 0.88f, 0.94f), 3.2f);
+                HospitalVisualOverlay.TryEmitBubble(target, HospitalBubbleType.Happy);
+            }
+        }
+
+        public static void TightenRestraints(Pawn worker, Building_HospitalRestraintBed bed)
+        {
+            if (bed == null || !bed.Spawned) return;
+            bed.RestraintIntegrity = 1f;
+            if (bed.RestrainedPawn != null && bed.Map != null)
+            {
+                HospitalMapComponent hospital = bed.Map.GetComponent<HospitalMapComponent>();
+                if (hospital != null && hospital.GetPatientData(bed.RestrainedPawn, out PatientData data) && data != null)
+                {
+                    data.RestraintIntegrity = 1f;
+                }
+                MoteMaker.ThrowText(bed.DrawPos, bed.Map, "HospitalFloatRestraintsChecked".Translate(), new Color(0.55f, 0.85f, 0.95f), 2.5f);
+            }
+        }
+
+        public static void TickContainment(Map map, HospitalMapComponent hospital)
+        {
+            if (!IsEnabled || map == null) return;
+            ThingDef def = RestraintBedDef;
+            if (def == null) return;
+
+            List<Building> beds = map.listerBuildings.AllBuildingsColonistOfDef(def);
+            if (beds != null)
+            {
+                // Called every 500 ticks (~120 times/day = 5 times/in-game hour)
+                float baseWearPerTick = 0.032f * HospitalMod.Settings.RestraintWearRateMultiplier;
+
+                for (int i = 0; i < beds.Count; i++)
+                {
+                    if (!(beds[i] is Building_HospitalRestraintBed bed) || !bed.Spawned) continue;
+                    Pawn occ = bed.RestrainedPawn;
+                    if (occ == null) continue;
+
+                    if (occ.Dead || occ.Destroyed || occ.CurrentBed() != bed || !IsRestrained(occ))
+                    {
+                        ReleaseFromRestraints(bed, occ, escaped: false);
+                        continue;
+                    }
+
+                    bool sedated = IsSedated(occ);
+                    if (!sedated)
+                    {
+                        bed.RestraintIntegrity = Mathf.Max(0f, bed.RestraintIntegrity - baseWearPerTick);
+                    }
+
+                    if (hospital != null && hospital.GetPatientData(occ, out PatientData data) && data != null)
+                    {
+                        data.RestraintState = sedated ? RestraintState.Sedated : RestraintState.RestrainedAgitated;
+                        data.RestraintIntegrity = bed.RestraintIntegrity;
+                        data.Stage = PatientStage.Restrained;
+                    }
+
+                    // Escalating escape chance when straps are worn and patient is not sedated
+                    if (!sedated && bed.RestraintIntegrity < 0.35f)
+                    {
+                        float escapeChance = Mathf.Lerp(0.06f, 0.45f, (0.35f - bed.RestraintIntegrity) / 0.35f);
+                        if (bed.RestraintIntegrity <= 0.01f || Rand.Chance(escapeChance))
+                        {
+                            ReleaseFromRestraints(bed, occ, escaped: true);
+                        }
+                    }
+                }
+            }
+
+            // Check unrestrained Rehab patients who require restraint beds for withdrawal outbursts
+            if (hospital?.Patients != null && HasAnyRestraintBed(map))
+            {
+                int now = Find.TickManager.TicksGame;
+                foreach (var pair in hospital.Patients)
+                {
+                    Pawn p = pair.Key;
+                    PatientData d = pair.Value;
+                    if (p == null || d == null || d.Dismissed || p.Dead || p.Downed || !p.Spawned) continue;
+                    if (d.Type != PatientType.Rehab || !d.NeedsRestraintBed) continue;
+
+                    if (p.InBed() && p.CurrentBed() is Building_HospitalRestraintBed rBed && !IsRestrained(p) && rBed.RestrainedPawn == null)
+                    {
+                        // Auto-secure newly arrived detox patient who laid down in a restraint bed
+                        RestrainPawnInBed(p, rBed);
+                        continue;
+                    }
+
+                    if (!IsRestrained(p) && !IsSedated(p) && !p.InMentalState && now - d.LastOutburstTick > 10000)
+                    {
+                        if (Rand.Chance(0.04f))
+                        {
+                            TriggerPsychiatricOutburst(p, d, escapedFromRestraints: false);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public class WorkGiver_AdministerCalmingShot : WorkGiver_Scanner
+    {
+        private static JobDef calmingJobDef;
+
+        public override PathEndMode PathEndMode => PathEndMode.Touch;
+
+        public override bool ShouldSkip(Pawn pawn, bool forced = false)
+        {
+            if (!PsychiatricContainmentUtility.IsEnabled) return true;
+            if (pawn?.Map == null || pawn.Faction != Faction.OfPlayer) return true;
+            if (PharmacyUtility.CalmingShotDef == null) return true;
+            return pawn.Map.listerThings.ThingsOfDef(PharmacyUtility.CalmingShotDef).Count == 0;
+        }
+
+        public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn)
+        {
+            if (pawn?.Map == null || PsychiatricContainmentUtility.RestraintBedDef == null) yield break;
+            List<Building> beds = pawn.Map.listerBuildings.AllBuildingsColonistOfDef(PsychiatricContainmentUtility.RestraintBedDef);
+            if (beds == null) yield break;
+
+            for (int i = 0; i < beds.Count; i++)
+            {
+                if (beds[i] is Building_HospitalRestraintBed bed && bed.RestrainedPawn != null && !bed.RestrainedPawn.Dead)
+                {
+                    if (PsychiatricContainmentUtility.IsSedationExpiring(bed.RestrainedPawn))
+                    {
+                        yield return bed.RestrainedPawn;
+                    }
+                }
+            }
+        }
+
+        public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced = false)
+        {
+            if (!(t is Pawn target) || target == pawn || target.Dead || !target.Spawned) return false;
+            if (!PsychiatricContainmentUtility.IsRestrained(target) && !forced) return false;
+            if (!PsychiatricContainmentUtility.IsSedationExpiring(target) && !forced) return false;
+            if (!pawn.CanReserveAndReach(target, PathEndMode.Touch, Danger.Some, 1, -1, null, forced)) return false;
+            return PharmacyUtility.FindClosestItem(pawn, PharmacyUtility.CalmingShotDef) != null;
+        }
+
+        public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
+        {
+            if (!(t is Pawn target)) return null;
+            Thing shot = PharmacyUtility.FindClosestItem(pawn, PharmacyUtility.CalmingShotDef);
+            if (shot == null) return null;
+            calmingJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_AdministerCalmingShot");
+            if (calmingJobDef == null) return null;
+
+            Job job = JobMaker.MakeJob(calmingJobDef, target, shot);
+            job.count = 1;
+            return job;
+        }
+    }
+
+    public class JobDriver_AdministerCalmingShot : JobDriver
+    {
+        private Pawn Target => (Pawn)job.targetA.Thing;
+        private Thing Shot => job.targetB.Thing;
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            return pawn.Reserve(Target, job, 1, -1, null, errorOnFailed)
+                && pawn.Reserve(Shot, job, 1, -1, null, errorOnFailed);
+        }
+
+        public override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDestroyedOrNull(TargetIndex.A);
+            this.FailOnDestroyedOrNull(TargetIndex.B);
+            this.FailOn(() => Target.Dead);
+
+            yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.ClosestTouch);
+            yield return Toils_Haul.StartCarryThing(TargetIndex.B);
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            yield return Toils_General.Wait(80).WithProgressBarToilDelay(TargetIndex.A);
+
+            Toil apply = new Toil();
+            apply.initAction = delegate
+            {
+                PsychiatricContainmentUtility.ApplyCalmingShot(pawn, Target, Shot);
+            };
+            apply.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return apply;
+        }
+    }
+
+    public class WorkGiver_TightenRestraints : WorkGiver_Scanner
+    {
+        private static JobDef tightenJobDef;
+
+        public override PathEndMode PathEndMode => PathEndMode.Touch;
+
+        public override bool ShouldSkip(Pawn pawn, bool forced = false)
+        {
+            if (!PsychiatricContainmentUtility.IsEnabled) return true;
+            if (pawn?.Map == null || pawn.Faction != Faction.OfPlayer) return true;
+            return !PsychiatricContainmentUtility.HasAnyRestraintBed(pawn.Map);
+        }
+
+        public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn)
+        {
+            if (pawn?.Map == null || PsychiatricContainmentUtility.RestraintBedDef == null) yield break;
+            List<Building> beds = pawn.Map.listerBuildings.AllBuildingsColonistOfDef(PsychiatricContainmentUtility.RestraintBedDef);
+            if (beds == null) yield break;
+
+            for (int i = 0; i < beds.Count; i++)
+            {
+                if (beds[i] is Building_HospitalRestraintBed bed && bed.RestrainedPawn != null && !bed.RestrainedPawn.Dead)
+                {
+                    if (bed.RestraintIntegrity < 0.70f && !PsychiatricContainmentUtility.IsSedated(bed.RestrainedPawn))
+                    {
+                        yield return bed;
+                    }
+                }
+            }
+        }
+
+        public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced = false)
+        {
+            if (!(t is Building_HospitalRestraintBed bed) || !bed.Spawned || bed.RestrainedPawn == null || bed.RestrainedPawn.Dead) return false;
+            if (bed.RestraintIntegrity >= 0.70f && !forced) return false;
+            return pawn.CanReserveAndReach(bed, PathEndMode.Touch, Danger.Some, 1, -1, null, forced);
+        }
+
+        public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
+        {
+            if (!(t is Building_HospitalRestraintBed bed)) return null;
+            tightenJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_TightenRestraints");
+            if (tightenJobDef == null) return null;
+            return JobMaker.MakeJob(tightenJobDef, bed);
+        }
+    }
+
+    public class JobDriver_TightenRestraints : JobDriver
+    {
+        private Building_HospitalRestraintBed Bed => (Building_HospitalRestraintBed)job.targetA.Thing;
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            return pawn.Reserve(Bed, job, 1, -1, null, errorOnFailed);
+        }
+
+        public override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDestroyedOrNull(TargetIndex.A);
+            this.FailOn(() => Bed.RestrainedPawn == null || Bed.RestrainedPawn.Dead);
+
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            yield return Toils_General.Wait(110).WithProgressBarToilDelay(TargetIndex.A);
+
+            Toil done = new Toil();
+            done.initAction = delegate
+            {
+                PsychiatricContainmentUtility.TightenRestraints(pawn, Bed);
+            };
+            done.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return done;
+        }
+    }
+
+    /// <summary>
+    /// Security staff (or Wardens) non-lethally subdue patients in psychiatric outburst,
+    /// grieving companions in outburst, or colonists having a mental break (when enabled)
+    /// and escort them to a Restraint Bed (or calm companions down cleanly).
+    /// </summary>
+    public class WorkGiver_SubdueOutburst : WorkGiver_Scanner
+    {
+        private static JobDef subdueJobDef;
+
+        public override PathEndMode PathEndMode => PathEndMode.Touch;
+
+        public override bool ShouldSkip(Pawn pawn, bool forced = false)
+        {
+            if (!PsychiatricContainmentUtility.IsEnabled && !CompanionUtility.IsEnabled) return true;
+            if (pawn?.Map == null || pawn.Faction != Faction.OfPlayer) return true;
+
+            HospitalMapComponent hospital = pawn.Map.GetComponent<HospitalMapComponent>();
+            if (hospital != null && HospitalStaffSchedule.IsEnabled && !forced)
+            {
+                HospitalStaffRole role = hospital.StaffSchedule.GetCurrentRole(pawn, pawn.Map);
+                if (role != HospitalStaffRole.None && role != HospitalStaffRole.Security)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn)
+        {
+            if (pawn?.Map == null) yield break;
+            HospitalMapComponent hospital = pawn.Map.GetComponent<HospitalMapComponent>();
+
+            if (PsychiatricContainmentUtility.IsEnabled && hospital?.Patients != null)
+            {
+                foreach (var pair in hospital.Patients)
+                {
+                    Pawn p = pair.Key;
+                    if (p != null && !p.Dead && p.Spawned && pair.Value != null && pair.Value.RestraintState == RestraintState.LooseOutburst)
+                    {
+                        yield return p;
+                    }
+                }
+            }
+
+            if (CompanionUtility.IsEnabled && hospital?.Companions != null)
+            {
+                foreach (var pair in hospital.Companions)
+                {
+                    Pawn c = pair.Key;
+                    if (c != null && !c.Dead && c.Spawned && pair.Value != null && pair.Value.InGriefOutburst)
+                    {
+                        yield return c;
+                    }
+                }
+            }
+
+            if (PsychiatricContainmentUtility.IsEnabled && HospitalMod.Settings.AllowRestrainColonists && PsychiatricContainmentUtility.HasAnyRestraintBed(pawn.Map))
+            {
+                List<Pawn> colonists = pawn.Map.mapPawns.FreeColonistsSpawned;
+                for (int i = 0; i < colonists.Count; i++)
+                {
+                    Pawn col = colonists[i];
+                    if (col != null && col != pawn && !col.Dead && col.InMentalState && !PsychiatricContainmentUtility.IsRestrained(col))
+                    {
+                        yield return col;
+                    }
+                }
+            }
+        }
+
+        public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced = false)
+        {
+            if (!(t is Pawn target) || target == pawn || target.Dead || !target.Spawned) return false;
+            if (PsychiatricContainmentUtility.IsRestrained(target)) return false;
+            return pawn.CanReserveAndReach(target, PathEndMode.Touch, Danger.Some, 1, -1, null, forced);
+        }
+
+        public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
+        {
+            if (!(t is Pawn target)) return null;
+            subdueJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_SubdueAndRestrain");
+            if (subdueJobDef == null) return null;
+
+            Building_HospitalRestraintBed bed = PsychiatricContainmentUtility.FindFreeRestraintBed(pawn.Map, target, pawn);
+            Job job = bed != null
+                ? JobMaker.MakeJob(subdueJobDef, target, bed)
+                : JobMaker.MakeJob(subdueJobDef, target);
+            job.count = 1;
+            return job;
+        }
+    }
+
+    public class JobDriver_SubdueAndRestrain : JobDriver
+    {
+        private Pawn Target => (Pawn)job.targetA.Thing;
+        private Building_HospitalRestraintBed RestraintBed => job.targetB.Thing as Building_HospitalRestraintBed;
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            bool ok = pawn.Reserve(Target, job, 1, -1, null, errorOnFailed);
+            if (ok && RestraintBed != null)
+            {
+                ok = pawn.Reserve(RestraintBed, job, 1, -1, null, errorOnFailed);
+            }
+            return ok;
+        }
+
+        public override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDestroyedOrNull(TargetIndex.A);
+            this.FailOn(() => Target.Dead);
+
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            yield return Toils_General.Wait(100).WithProgressBarToilDelay(TargetIndex.A);
+
+            Toil subdue = new Toil();
+            subdue.initAction = delegate
+            {
+                Pawn target = Target;
+                if (target == null || target.Dead) return;
+
+                // Non-lethal takedown / calming
+                if (target.InMentalState && target.MentalState != null)
+                {
+                    target.MentalState.RecoverFromState();
+                }
+
+                HospitalMapComponent hospital = Map?.GetComponent<HospitalMapComponent>();
+                if (hospital != null && hospital.Companions.TryGetValue(target, out CompanionData cData) && cData != null)
+                {
+                    cData.InGriefOutburst = false;
+                    cData.ShouldLeave = true;
+                    MoteMaker.ThrowText(target.DrawPos, Map, "HospitalFloatSubduedNonLethal".Translate(), new Color(0.55f, 0.85f, 1f), 3.5f);
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
+
+                if (RestraintBed == null || !RestraintBed.Spawned)
+                {
+                    if (hospital != null && hospital.GetPatientData(target, out PatientData pData) && pData != null)
+                    {
+                        pData.RestraintState = RestraintState.None;
+                    }
+                    MoteMaker.ThrowText(target.DrawPos, Map, "HospitalFloatSubduedNonLethal".Translate(), new Color(0.55f, 0.85f, 1f), 3.5f);
+                    EndJobWith(JobCondition.Succeeded);
+                }
+            };
+            subdue.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return subdue;
+
+            // If we have a restraint bed, carry target and secure them inside
+            yield return Toils_Haul.StartCarryThing(TargetIndex.A);
+            yield return Toils_Goto.GotoThing(TargetIndex.B, PathEndMode.Touch);
+
+            Toil lockInBed = new Toil();
+            lockInBed.initAction = delegate
+            {
+                Pawn target = Target;
+                Building_HospitalRestraintBed bed = RestraintBed;
+                if (pawn.carryTracker.CarriedThing == target)
+                {
+                    pawn.carryTracker.TryDropCarriedThing(bed.Position, ThingPlaceMode.Direct, out _);
+                }
+                if (target != null && !target.Dead && bed != null && bed.Spawned)
+                {
+                    PsychiatricContainmentUtility.RestrainPawnInBed(target, bed);
+                }
+            };
+            lockInBed.defaultCompleteMode = ToilCompleteMode.Instant;
+            yield return lockInBed;
+        }
+    }
+}

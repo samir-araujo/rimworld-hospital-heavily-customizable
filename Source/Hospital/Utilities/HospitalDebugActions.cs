@@ -170,7 +170,7 @@ namespace Hospital.Utilities
 
             // Outdoor Landing Spot + rich real-item supplies south of Reception
             PlaceSimpleThing(map, origin + new IntVec3(26, 0, -2), landingDef);
-            SpawnSupplyStack(map, origin + new IntVec3(22, 0, 10), ThingDefOf.MedicineIndustrial, 50);
+            SpawnSupplyStack(map, origin + new IntVec3(23, 0, 9), ThingDefOf.MedicineIndustrial, 50);
             SpawnSupplyStack(map, origin + new IntVec3(23, 0, 10), ThingDefOf.MedicineHerbal, 50);
             SpawnSupplyStack(map, origin + new IntVec3(24, 0, 10), ThingDefOf.MedicineUltratech, 20);
             SpawnSupplyStack(map, origin + new IntVec3(28, 0, 10), DefDatabase<ThingDef>.GetNamedSilentFail("MealLavish"), 30);
@@ -178,7 +178,7 @@ namespace Hospital.Utilities
             SpawnSupplyStack(map, origin + new IntVec3(30, 0, 10), DefDatabase<ThingDef>.GetNamedSilentFail("MealSimple"), 30);
             SpawnSupplyStack(map, origin + new IntVec3(22, 0, 7), DefDatabase<ThingDef>.GetNamedSilentFail("Chocolate"), 30);
             SpawnSupplyStack(map, origin + new IntVec3(31, 0, 7), DefDatabase<ThingDef>.GetNamedSilentFail("Beer"), 25);
-            SpawnSupplyStack(map, origin + new IntVec3(31, 0, 10), BloodTransfusionUtility.GetPreferredBloodPackDef(), 20);
+            SpawnSupplyStack(map, origin + new IntVec3(30, 0, 9), BloodTransfusionUtility.GetPreferredBloodPackDef(), 20);
 
             // --- STAFF QUARTERS & LOUNGE (z: 28..34, north of hospital with 2-cell walkway) ---
             // 5 comfortable private colonist bedrooms (each 5x6: x: 0..5, 5..10, 10..15, 15..20, 20..25)
@@ -1060,6 +1060,223 @@ namespace Hospital.Utilities
                 $"[Hospital Debug] VIP Attractiveness: {vip.TotalChance:0%} (HasSuite={vip.HasVipSuite}, Base={vip.BaseChance:0%}, Prestige=+{vip.PrestigeBonus:0%}, Luxury=+{vip.SuiteLuxuryBonus:0%}, Beauty={vip.BeautyBonus:+0%;-0%;0%}, Security=+{vip.SecurityBonus:0%}) | RoomsBeauty={vip.HospitalBeautyAverage:0.0}, CorridorsBeauty={vip.CorridorBeautyAverage:0.0}",
                 MessageTypeDefOf.NeutralEvent,
                 false);
+        }
+
+        [DebugAction(Category, "Phase 3: Spawn Patient + Companion (Standard)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnPatientWithCompanionDebug()
+        {
+            SpawnPatientAndCompanionInternal(isVip: false);
+        }
+
+        [DebugAction(Category, "Phase 3: Spawn VIP Patient + Companion", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnVipPatientWithCompanionDebug()
+        {
+            SpawnPatientAndCompanionInternal(isVip: true);
+        }
+
+        private static void SpawnPatientAndCompanionInternal(bool isVip)
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            HospitalMod.Settings.EnableCompanions = true;
+            SpawnSpecialPatientDebug(isVip: isVip, isRehab: false);
+
+            Pawn latest = null;
+            PatientData latestData = null;
+            int latestTick = -1;
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && pair.Value != null && !pair.Value.Dismissed && pair.Value.ArrivedAtTick >= latestTick)
+                {
+                    latestTick = pair.Value.ArrivedAtTick;
+                    latest = pair.Key;
+                    latestData = pair.Value;
+                }
+            }
+            if (latest != null && latestData != null)
+            {
+                Pawn comp = CompanionUtility.TrySpawnCompanionFor(map, hospital, latest, latestData, forceSpawn: true);
+                if (comp != null)
+                {
+                    Messages.Message($"[Hospital Debug] Spawned companion {comp.LabelShortCap} for {latest.LabelShortCap} (VIP={isVip}).", comp, MessageTypeDefOf.PositiveEvent, false);
+                }
+            }
+        }
+
+        [DebugAction(Category, "Phase 3: Spawn Detox/Psychiatric patient (Restraint)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnDetoxRestraintPatientDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            HospitalMod.Settings.EnablePsychiatricContainment = true;
+            SpawnSpecialPatientDebug(isVip: false, isRehab: true);
+
+            Pawn latest = null;
+            PatientData latestData = null;
+            int latestTick = -1;
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && pair.Value != null && !pair.Value.Dismissed && pair.Value.Type == PatientType.Rehab && pair.Value.ArrivedAtTick >= latestTick)
+                {
+                    latestTick = pair.Value.ArrivedAtTick;
+                    latest = pair.Key;
+                    latestData = pair.Value;
+                }
+            }
+            if (latest != null && latestData != null)
+            {
+                latestData.NeedsRestraintBed = true;
+                Building_HospitalRestraintBed bed = PsychiatricContainmentUtility.FindFreeRestraintBed(map, latest);
+                if (bed != null)
+                {
+                    PsychiatricContainmentUtility.RestrainPawnInBed(latest, bed);
+                    Messages.Message($"[Hospital Debug] Placed detox patient {latest.LabelShortCap} in Restraint Bed.", latest, MessageTypeDefOf.PositiveEvent, false);
+                }
+                else
+                {
+                    PsychiatricContainmentUtility.TriggerPsychiatricOutburst(latest, latestData, escapedFromRestraints: false);
+                    Messages.Message($"[Hospital Debug] No free Restraint Bed — triggered outburst on {latest.LabelShortCap}.", latest, MessageTypeDefOf.NeutralEvent, false);
+                }
+            }
+        }
+
+        [DebugAction(Category, "Phase 3: Wear straps / Trigger Outburst", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerPsychiatricOutburstDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            HospitalMod.Settings.EnablePsychiatricContainment = true;
+            ThingDef bedDef = PsychiatricContainmentUtility.RestraintBedDef;
+            if (bedDef != null)
+            {
+                List<Building> beds = map.listerBuildings.AllBuildingsColonistOfDef(bedDef);
+                if (beds != null)
+                {
+                    for (int i = 0; i < beds.Count; i++)
+                    {
+                        if (beds[i] is Building_HospitalRestraintBed bed && bed.RestrainedPawn != null && !bed.RestrainedPawn.Dead)
+                        {
+                            bed.RestraintIntegrity = 0.25f;
+                            PsychiatricContainmentUtility.ReleaseFromRestraints(bed, bed.RestrainedPawn, escaped: true);
+                            Messages.Message("[Hospital Debug] Triggered restraint escape outburst.", bed, MessageTypeDefOf.ThreatSmall, false);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && pair.Value != null && !pair.Value.Dismissed && !pair.Key.Dead && !pair.Key.Downed && pair.Key.Spawned)
+                {
+                    PsychiatricContainmentUtility.TriggerPsychiatricOutburst(pair.Key, pair.Value, escapedFromRestraints: false);
+                    return;
+                }
+            }
+            Messages.Message("[Hospital Debug] No active patient found for outburst.", MessageTypeDefOf.RejectInput, false);
+        }
+
+        [DebugAction(Category, "Phase 3: Spawn Pharmacy supplies & Phase 3 items", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnPhase3SuppliesDebug()
+        {
+            Map map = Find.CurrentMap;
+            if (map == null) return;
+
+            HospitalMod.Settings.EnableWheelchairs = true;
+            HospitalMod.Settings.EnableCompanions = true;
+            HospitalMod.Settings.EnablePsychiatricContainment = true;
+            HospitalMod.Settings.EnableHospitalPharmacy = true;
+
+            IntVec3 center = DropCellFinder.TradeDropSpot(map);
+            SpawnSupplyStack(map, center, DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_CalmingShot"), 6);
+            SpawnSupplyStack(map, center, DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_EnrichedBloodBag"), 6);
+            SpawnSupplyStack(map, center, DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_ImmunitySerum"), 6);
+            SpawnSupplyStack(map, center, DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_SurgicalKit"), 4);
+            Messages.Message("[Hospital Debug] Spawned Phase 3 Pharmacy supplies and enabled all Phase 3 modules.", new TargetInfo(center, map), MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction(Category, "Phase 3: Test Wheelchair Transfer now", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TestWheelchairTransferDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            HospitalMod.Settings.EnableWheelchairs = true;
+            ThingDef wcDef = WheelchairUtility.WheelchairDef;
+            List<Building> chairs = wcDef != null ? map.listerBuildings.AllBuildingsColonistOfDef(wcDef) : null;
+            if (chairs == null || chairs.Count == 0)
+            {
+                Messages.Message("[Hospital Debug] Build a Hospital Wheelchair on a floored tile first.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Building_HospitalWheelchair chair = chairs[0] as Building_HospitalWheelchair;
+            if (chair == null) return;
+
+            Pawn target = null;
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && pair.Value != null && !pair.Value.Dismissed && !pair.Key.Dead && pair.Key.Spawned)
+                {
+                    target = pair.Key;
+                    pair.Value.LastWheelchairTransferTick = -99999;
+                    break;
+                }
+            }
+            if (target == null)
+            {
+                Messages.Message("[Hospital Debug] No active patient found on map.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            IntVec3 spot = CellFinder.RandomClosewalkCellNear(chair.Position, map, 3);
+            if (spot.IsValid)
+            {
+                if (hospital.GetPatientData(target, out PatientData pData) && pData != null)
+                {
+                    pData.CheckedInAtReception = true;
+                    pData.LastWheelchairTransferTick = -99999;
+                }
+                target.Position = spot;
+                target.Notify_Teleported(endCurrentJob: true, resetTweenedPos: false);
+                Hediff anesthetic = target.health?.AddHediff(HediffDefOf.Anesthetic);
+                if (anesthetic != null) anesthetic.Severity = 0.45f;
+
+                // Immediately dispatch an available colonist (preferring Nurse/Doctor) to push the wheelchair
+                JobDef wcJobDef = DefDatabase<JobDef>.GetNamedSilentFail("Hospital_WheelchairTransfer");
+                Pawn chosen = null;
+                List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+                for (int i = 0; i < colonists.Count; i++)
+                {
+                    Pawn c = colonists[i];
+                    if (c == null || c.Dead || c.Downed || c.InMentalState) continue;
+                    if (c.WorkTagIsDisabled(WorkTags.Caring)) continue;
+                    chosen = c;
+                    HospitalStaffRole r = hospital.StaffSchedule != null ? hospital.StaffSchedule.GetCurrentRole(c, map) : HospitalStaffRole.None;
+                    if (r == HospitalStaffRole.Nurse || r == HospitalStaffRole.Doctor) break;
+                }
+
+                if (chosen != null && wcJobDef != null)
+                {
+                    Building_Bed destBed = WheelchairUtility.FindHospitalBedForWheelchair(target, chosen);
+                    if (destBed != null)
+                    {
+                        Verse.AI.Job job = JobMaker.MakeJob(wcJobDef, target, destBed, chair);
+                        job.count = 1;
+                        chosen.jobs?.TryTakeOrderedJob(job);
+                        Messages.Message($"[Hospital Debug] Dispatched {chosen.LabelShortCap} to wheel {target.LabelShortCap} to bed!", target, MessageTypeDefOf.PositiveEvent, false);
+                        return;
+                    }
+                }
+                Messages.Message($"[Hospital Debug] Placed slow/downed {target.LabelShortCap} near Wheelchair (ensure a free hospital bed exists).", target, MessageTypeDefOf.NeutralEvent, false);
+            }
         }
     }
 }

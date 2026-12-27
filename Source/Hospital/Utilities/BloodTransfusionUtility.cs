@@ -8,10 +8,17 @@ namespace Hospital.Utilities
     public static class BloodTransfusionUtility
     {
         public const float BloodLossReductionPerPack = 0.35f;
+        public const float EnrichedBloodLossReductionPerPack = 0.60f;
         private static ThingDef hemogenPackDef;
         private static ThingDef fallbackBloodBagDef;
+        private static ThingDef enrichedBloodBagDef;
 
         public static bool IsEnabled => HospitalMod.Settings.EnableBloodTransfusions;
+
+        public static ThingDef GetEnrichedBloodBagDef()
+        {
+            return enrichedBloodBagDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_EnrichedBloodBag");
+        }
 
         public static ThingDef GetFallbackBloodBagDef()
         {
@@ -36,7 +43,7 @@ namespace Hospital.Utilities
             if (t == null || t.Destroyed) return false;
             ThingDef def = t.def;
             if (def == null) return false;
-            if (def.defName == "HemogenPack" || def.defName == "Hospital_BloodBag")
+            if (def.defName == "HemogenPack" || def.defName == "Hospital_BloodBag" || def.defName == "Hospital_EnrichedBloodBag")
             {
                 return true;
             }
@@ -73,7 +80,23 @@ namespace Hospital.Utilities
                 }
             }
 
-            // 2. Search map for preferred pack first, then fallback
+            // 2. Search map for enriched blood bag first (if Pharmacy enabled), then preferred pack, then fallback
+            if (HospitalMod.Settings.EnableHospitalPharmacy)
+            {
+                ThingDef enriched = GetEnrichedBloodBagDef();
+                if (enriched != null)
+                {
+                    Thing found = GenClosest.ClosestThingReachable(
+                        doctor.Position,
+                        doctor.Map,
+                        ThingRequest.ForDef(enriched),
+                        PathEndMode.ClosestTouch,
+                        TraverseParms.For(doctor),
+                        validator: t => !t.IsForbidden(doctor) && doctor.CanReserve(t));
+                    if (found != null) return found;
+                }
+            }
+
             ThingDef primary = GetPreferredBloodPackDef();
             if (primary != null)
             {
@@ -107,10 +130,13 @@ namespace Hospital.Utilities
         {
             if (target == null || target.Dead || target.health?.hediffSet == null) return;
 
+            bool isEnriched = pack != null && pack.def != null && pack.def.defName == "Hospital_EnrichedBloodBag";
+            float reduction = isEnriched ? EnrichedBloodLossReductionPerPack : BloodLossReductionPerPack;
+
             Hediff bloodLoss = target.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.BloodLoss);
             if (bloodLoss != null)
             {
-                bloodLoss.Severity = Mathf.Max(0f, bloodLoss.Severity - BloodLossReductionPerPack);
+                bloodLoss.Severity = Mathf.Max(0f, bloodLoss.Severity - reduction);
                 if (bloodLoss.Severity <= 0.001f)
                 {
                     target.health.RemoveHediff(bloodLoss);

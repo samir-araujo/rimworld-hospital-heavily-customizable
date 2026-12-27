@@ -10,4 +10,11 @@
   <Hospital_VipRoomService.reportString>levando serviço de quarto VIP para TargetA.</Hospital_VipRoomService.reportString>
   <Hospital_SecurityPatrol.reportString>patrulhando ala do hospital.</Hospital_SecurityPatrol.reportString>
   <Hospital_StaffReceptionPost.reportString>de plantão na recepção em TargetA.</Hospital_StaffReceptionPost.reportString>
+  <Hospital_WheelchairTransfer.reportString>levando TargetA de cadeira de rodas até a cama.</Hospital_WheelchairTransfer.reportString>
+  <Hospital_CompanionVisit.reportString>visitando TargetA.</Hospital_CompanionVisit.reportString>
+  <Hospital_CompanionStroll.reportString>passeando pelos corredores do hospital.</Hospital_CompanionStroll.reportString>
+  <Hospital_AdministerCalmingShot.reportString>aplicando seringa calmante em TargetA.</Hospital_AdministerCalmingShot.reportString>
+  <Hospital_TightenRestraints.reportString>checando e reapertando amarras de TargetA.</Hospital_TightenRestraints.reportString>
+  <Hospital_SubdueAndRestrain.reportString>contendo TargetA de forma não-letal.</Hospital_SubdueAndRestrain.reportString>
+  <Hospital_AdministerImmunitySerum.reportString>aplicando soro de imunidade em TargetA.</Hospital_AdministerImmunitySerum.reportString>
 </LanguageData>

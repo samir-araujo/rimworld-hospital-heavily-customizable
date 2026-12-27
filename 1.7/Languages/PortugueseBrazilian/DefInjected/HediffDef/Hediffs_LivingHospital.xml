@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Hospital_CalmingSedation.label>sedação calmante</Hospital_CalmingSedation.label>
+  <Hospital_CalmingSedation.description>Sob efeito calmante de uma seringa clínica sem vício. Previne surtos psiquiátricos e trava o desgaste das amarras.</Hospital_CalmingSedation.description>
+  <Hospital_ImmunitySerumBoost.label>soro de imunidade</Hospital_ImmunitySerumBoost.label>
+  <Hospital_ImmunitySerumBoost.description>Resposta imune reforçada pelo soro de imunidade da farmácia do hospital. Acelera a recuperação de infecções e doenças.</Hospital_ImmunitySerumBoost.description>
+  <Hospital_Restrained.label>contido clinicamente</Hospital_Restrained.label>
+  <Hospital_Restrained.description>Preso com segurança em uma cama de contenção psiquiátrica para evitar danos ou agressões durante desintoxicação ou surto mental.</Hospital_Restrained.description>
+</LanguageData>

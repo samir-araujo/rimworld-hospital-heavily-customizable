@@ -91,6 +91,12 @@ namespace Hospital.Patches
                 if (!(t is Pawn patient) || !patient.Downed || patient.InBed() || patient.Dead || !patient.Spawned) return;
                 if (patient.Faction == pawn.Faction) return; // Already handled by vanilla
                 if (!patient.IsPatient(out _)) return;
+                if (WheelchairUtility.IsEnabled
+                    && WheelchairUtility.IsIndoorHospitalFloor(patient.Position, pawn.Map)
+                    && WheelchairUtility.FindAvailableWheelchair(pawn, patient.Position) != null)
+                {
+                    return; // Let WorkGiver_WheelchairTransfer handle indoor floored hospital rescues
+                }
                 if (patient.IsForbidden(pawn)) return;
                 if (!pawn.CanReserveAndReach(patient, PathEndMode.OnCell, Danger.Some, 1, -1, null, forced)) return;
 

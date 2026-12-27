@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Hospital_MakeCalmingShot.label>manipular seringas calmantes (x2)</Hospital_MakeCalmingShot.label>
+  <Hospital_MakeCalmingShot.description>Manipula duas seringas calmantes sem vício para cuidados na ala psiquiátrica.</Hospital_MakeCalmingShot.description>
+  <Hospital_MakeCalmingShot.jobString>Manipulando seringas calmantes.</Hospital_MakeCalmingShot.jobString>
+  <Hospital_MakeEnrichedBloodBag.label>preparar bolsa de sangue enriquecida</Hospital_MakeEnrichedBloodBag.label>
+  <Hospital_MakeEnrichedBloodBag.description>Fortifica uma bolsa de sangue comum com nutrientes clínicos para transfusões superiores.</Hospital_MakeEnrichedBloodBag.description>
+  <Hospital_MakeEnrichedBloodBag.jobString>Preparando bolsa de sangue enriquecida.</Hospital_MakeEnrichedBloodBag.jobString>
+  <Hospital_MakeImmunitySerum.label>manipular soro de imunidade</Hospital_MakeImmunitySerum.label>
+  <Hospital_MakeImmunitySerum.description>Manipula um soro reforçador de imunidade que acelera a recuperação de infecções e doenças.</Hospital_MakeImmunitySerum.description>
+  <Hospital_MakeImmunitySerum.jobString>Manipulando soro de imunidade.</Hospital_MakeImmunitySerum.jobString>
+  <Hospital_MakeSurgicalKit.label>montar kit cirúrgico hospitalar</Hospital_MakeSurgicalKit.label>
+  <Hospital_MakeSurgicalKit.description>Monta um kit cirúrgico estéril de alta potência médica para operações ou venda lucrativa.</Hospital_MakeSurgicalKit.description>
+  <Hospital_MakeSurgicalKit.jobString>Montando kit cirúrgico.</Hospital_MakeSurgicalKit.jobString>
+  <Hospital_RefineHerbalToIndustrial.label>refinar medicina herbal em industrial (x2)</Hospital_RefineHerbalToIndustrial.label>
+  <Hospital_RefineHerbalToIndustrial.description>Refina ervas medicinais e tecido estéril em medicina industrial padrão.</Hospital_RefineHerbalToIndustrial.description>
+  <Hospital_RefineHerbalToIndustrial.jobString>Refinando medicina industrial.</Hospital_RefineHerbalToIndustrial.jobString>
+  <Hospital_RefineIndustrialToGlitterworld.label>refinar medicina industrial em mundo brilhante</Hospital_RefineIndustrialToGlitterworld.label>
+  <Hospital_RefineIndustrialToGlitterworld.description>Sintetiza medicina de mundo brilhante a partir de medicina industrial, neutroamina e componentes.</Hospital_RefineIndustrialToGlitterworld.description>
+  <Hospital_RefineIndustrialToGlitterworld.jobString>Sintetizando medicina de mundo brilhante.</Hospital_RefineIndustrialToGlitterworld.jobString>
+</LanguageData>

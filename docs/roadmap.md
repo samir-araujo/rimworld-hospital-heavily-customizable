@@ -8,17 +8,17 @@
 
 ## What's Being Built Next
 
-### 1. Hybrid Alignment, Charity Quota & Panoramic Visuals
+### 1. ✅ Hybrid Alignment, Charity Quota & Panoramic Visuals *(Implemented)*
 - **Primary + Secondary Alignment** (e.g., *Private Philanthropic Hospital*, *Front Clinic*, *Underground Sanctuary*) with live alignment tags on every policy.
 - **Configurable Charity Quota:** treat `0..N` free patients simultaneously with filters for case types and allowed wards.
 - **At-a-Glance Visual Layer:** discreet staff/patient status badges + animated emotion & satisfaction bubbles (with configurable cooldown slider and a 1-click map toggle).
 
-### 2. 24h Hospital Staff Schedule, Reception, Waiting Rooms & Vending Machines
+### 2. ✅ 24h Hospital Staff Schedule, Reception, Waiting Rooms & Vending Machines *(Implemented)*
 - **5 Staff Roles** (*Doctor*, *Nurse*, *Receptionist*, *Janitor & Maintenance*, *Security*) on a RimWorld-style **24-hour multi-role timetable** (Flexible or Strict on-duty modes).
 - **Staged Clinical Flow:** Reception check-in → Specialized Waiting Rooms (General, VIP, Contagious, Surgery) → ICU / Operating Room → Recovery Ward → Discharge.
 - **Vending Machines** (internal cashbox, restocking, pricing policies, visual stock/cash states), **VIP Room Service**, and **Hospital Beauty & VIP Attractiveness**.
 
-### 3. Wheelchairs, Companions, Psychiatric Containment & Hospital Pharmacy
+### 3. ✅ Wheelchairs, Companions, Psychiatric Containment & Hospital Pharmacy *(Implemented)*
 - **Wheelchairs** used by Nurses for smooth indoor transfers and rescues.
 - **Patient Companions & Family:** visiting hours, corridor strolls, vending machine stops, and emotional reactions if a loved one dies (non-lethally handled by Security).
 - **Psychiatric / Detox Wing:** Restraint Beds (for detox patients, breakdowns, or colonists), Calming Shots, and restraint integrity gameplay.

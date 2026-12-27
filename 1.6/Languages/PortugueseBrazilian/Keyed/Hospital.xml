@@ -825,4 +825,55 @@
     <HospitalVendingConfigDesc>Selecione itens reais da sua base para os Atendentes abastecerem na máquina (1 item real = 1 unidade vendida).</HospitalVendingConfigDesc>
     <HospitalVendingSelectAll>Marcar Todos</HospitalVendingSelectAll>
     <HospitalVendingSelectNone>Limpar Todos</HospitalVendingSelectNone>
+
+    <!-- Fase 3: Cadeira de Rodas, Acompanhantes, Ala Psiquiátrica & Farmácia -->
+    <EnableWheelchairs>Ativar Cadeiras de Rodas do Hospital</EnableWheelchairs>
+    <EnableWheelchairsTooltip>Permite que Enfermeiros e Médicos usem Cadeiras de Rodas estacionáveis para transferências rápidas e resgates internos exclusivamente em pisos internos do hospital.</EnableWheelchairsTooltip>
+    <EnableCompanions>Ativar Acompanhantes e Familiares</EnableCompanions>
+    <EnableCompanionsTooltip>Pacientes podem chegar com um acompanhante com vínculo real. Acompanhantes VIP ficam 24h na suíte; acompanhantes comuns aguardam na espera, usam a máquina de vendas, passeiam pelos corredores e visitam no Horário de Visitas.</EnableCompanionsTooltip>
+    <CompanionArrivalChance>Chance de chegada com acompanhante</CompanionArrivalChance>
+    <CompanionArrivalChanceTooltip>Chance de um paciente recém-chegado (fora de emergência em massa) vir acompanhado.</CompanionArrivalChanceTooltip>
+    <VisitingHoursStart>Início do horário de visitas</VisitingHoursStart>
+    <VisitingHoursStartTooltip>Hora local em que acompanhantes comuns passam a visitar pacientes internados nos quartos.</VisitingHoursStartTooltip>
+    <VisitingHoursEnd>Fim do horário de visitas</VisitingHoursEnd>
+    <VisitingHoursEndTooltip>Hora local em que o horário de visitas padrão termina.</VisitingHoursEndTooltip>
+    <EnableCompanionGriefOutburst>Ativar surto de luto em caso de óbito</EnableCompanionGriefOutburst>
+    <EnableCompanionGriefOutburstTooltip>Se um paciente morrer, acompanhantes entes queridos podem ter um surto de agressão (risco maior em alinhamento Corporativo/Clandestino, menor em Altruísta). A Segurança contém de forma não-letal.</EnableCompanionGriefOutburstTooltip>
+    <EnablePsychiatricContainment>Ativar Ala Psiquiátrica e Contenção (Desintoxicação)</EnablePsychiatricContainment>
+    <EnablePsychiatricContainmentTooltip>Ativa Camas de Contenção, desgaste de amarras, Seringa Calmante, contenção não-letal pela Segurança e desintoxicação (zero obrigação: casos que exigem contenção só chegam se houver Cama de Contenção construída).</EnablePsychiatricContainmentTooltip>
+    <CalmingShotDurationHours>Duração da Seringa Calmante</CalmingShotDurationHours>
+    <CalmingShotDurationHoursTooltip>Quantas horas in-game a Seringa Calmante (sem vício) mantém o paciente ou colono sedado/calmo, travando o desgaste das amarras.</CalmingShotDurationHoursTooltip>
+    <RestraintWearRateMultiplier>Velocidade de desgaste das amarras</RestraintWearRateMultiplier>
+    <RestraintWearRateMultiplierTooltip>Multiplicador da velocidade com que pacientes contidos e agitados desgastam as amarras quando não estão sedados.</RestraintWearRateMultiplierTooltip>
+    <AllowRestrainColonists>Permitir conter colonos em surto mental</AllowRestrainColonists>
+    <AllowRestrainColonistsTooltip>Permite que a Segurança/Carcereiros conduzam colonos em surto mental de forma não-letal até uma Cama de Contenção livre.</AllowRestrainColonistsTooltip>
+    <EnableHospitalPharmacy>Ativar Farmácia do Hospital</EnableHospitalPharmacy>
+    <EnableHospitalPharmacyTooltip>Ativa a Bancada Farmacêutica e seus compostos (Seringa Calmante, Bolsa de Sangue Enriquecida, Soro de Imunidade, Kit Cirúrgico e refino de remédios por nível).</EnableHospitalPharmacyTooltip>
+    <AutoAdministerImmunitySerum>Aplicar Soro de Imunidade automaticamente</AutoAdministerImmunitySerum>
+    <AutoAdministerImmunitySerumTooltip>Permite que Médicos e Enfermeiros apliquem Soro de Imunidade automaticamente em pacientes doentes e colonos em repouso.</AutoAdministerImmunitySerumTooltip>
+
+    <HospitalWheelchairReady>Estado: Estacionada e pronta para transferências internas</HospitalWheelchairReady>
+    <HospitalWheelchairInUse>Estado: Em uso no momento</HospitalWheelchairInUse>
+    <HospitalWheelchairTransferredFloat>Transferido de cadeira de rodas ✓</HospitalWheelchairTransferredFloat>
+
+    <HospitalCompanionGenericLabel>Acompanhante</HospitalCompanionGenericLabel>
+    <HospitalCompanionGriefFloat>Em luto...</HospitalCompanionGriefFloat>
+    <HospitalCompanionOutburstReason>Luto pela morte de {0}</HospitalCompanionOutburstReason>
+    <HospitalCompanionGriefOutburstMessage>{0} entrou em surto de luto após a morte de {1}! A equipe de Segurança irá conter de forma não-letal.</HospitalCompanionGriefOutburstMessage>
+
+    <HospitalStage_Restrained>Contido (Psiquiatria)</HospitalStage_Restrained>
+    <HospitalRestraintStateSedated>Sedado / Calmo</HospitalRestraintStateSedated>
+    <HospitalRestraintStateAgitated>Contido (Agitado)</HospitalRestraintStateAgitated>
+    <HospitalRestraintBedInspectOccupied>Ocupante: {0} ({1})\nIntegridade das amarras: {2}%</HospitalRestraintBedInspectOccupied>
+    <HospitalRestraintBedInspectReady>Amarras: Prontas (compatível com Comum / Privado / VIP)</HospitalRestraintBedInspectReady>
+    <HospitalReleaseRestraintsLabel>Soltar Amarras</HospitalReleaseRestraintsLabel>
+    <HospitalReleaseRestraintsDesc>Solta as cintas de contenção com segurança e libera {0}.</HospitalReleaseRestraintsDesc>
+    <HospitalFloatRestrained>Contido ✓</HospitalFloatRestrained>
+    <HospitalFloatCalmingShot>Seringa Calmante ✓</HospitalFloatCalmingShot>
+    <HospitalFloatRestraintsChecked>Amarras reapertadas ✓</HospitalFloatRestraintsChecked>
+    <HospitalFloatSubduedNonLethal>Contido (não-letal)</HospitalFloatSubduedNonLethal>
+    <HospitalFloatImmunitySerum>Soro de Imunidade ✓</HospitalFloatImmunitySerum>
+    <HospitalPsychiatricOutburstReason>Agitação psiquiátrica / abstinência severa</HospitalPsychiatricOutburstReason>
+    <HospitalPsychiatricOutburstMessage>{0} entrou em surto psiquiátrico! A Segurança pode conter e levar à Cama de Contenção.</HospitalPsychiatricOutburstMessage>
+    <HospitalRestraintEscapeMessage>{0} se soltou das amarras desgastadas! A Segurança precisa conter o paciente.</HospitalRestraintEscapeMessage>
 </LanguageData>

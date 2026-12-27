@@ -108,6 +108,41 @@ Enable <code>Enable 24h Hospital Staff Schedule (5 Roles)</code> and <code>Enabl
 - **VIP Room Service:** Receptionists/Nurses deliver fine/lavish meals directly to VIP Suites for extra satisfaction and revenue.
 - **Hospital Beauty & VIP Attractiveness:** Shown live in the `Rooms & Wards` tab. Without a marked VIP Suite, normal VIP arrival chance is strictly `0%`; with a VIP Suite, chance scales with Prestige, Suite Luxury, Hospital & Corridor Beauty, and active Security.
 
+---
+
+## Wheelchairs, Companions, Psychiatric Containment & Hospital Pharmacy
+
+<div class="module-tags">
+  <span class="module-tags-label">Modules:</span>
+  <ModuleTag id="wards" />
+  <ModuleTag id="blood" />
+</div>
+
+Enable <code>Enable Hospital Wheelchairs</code>, <code>Enable Patient Companions &amp; Family</code>, <code>Enable Psychiatric Restraint &amp; Detox Containment</code>, and <code>Enable Hospital Pharmacy</code> in Mod Settings (or click any **Overhaul Preset**). All buildings are **100% optional** and follow the **Zero Obligation** rule.
+
+### Hospital Wheelchairs (`Hospital_Wheelchair`)
+- Parkable `1×1` clinical wheelchair placed near the reception or corridors.
+- Nurses and Doctors automatically use it to transfer slow/downed patients between wards **strictly on floored indoor hospital rooms/hallways** (never on outdoor dirt or sand) and return the wheelchair to its parking spot afterward.
+
+### Patient Companions & Family
+- Arriving patients can bring a companion with a real `PawnRelationDef` (chance controlled by <code>CompanionArrivalChance</code>).
+- **VIP Companions:** Stay inside the patient's VIP Suite 24/7 with complimentary room snacks and occasional hallway strolls.
+- **Standard Companions:** Wait in companion-friendly Waiting Rooms, buy snacks from Vending Machines, take short hallway strolls evaluating corridor beauty/cleanliness (emitting reaction bubbles), and visit the patient's room during configurable **Visiting Hours** (<code>VisitingHoursStart</code>–<code>VisitingHoursEnd</code>).
+- **Grief Outbursts on Patient Death:** If a patient dies and the companion is a loved one, alignment-modulated grief risk (higher in *Corporate/Clandestine*, lower in *Altruistic*) can trigger an outburst that **Security** subdues **non-lethally**.
+
+### Psychiatric Restraint Beds & Detox Containment (`Hospital_RestraintBed`)
+- `1×2` reinforced medical bed compatible with **Standard / Private / VIP** bed classes. Can be used for drug detox patients, psychiatric outbursts, and optionally **your own colonists** during mental breaks (<code>AllowRestrainColonists</code>).
+- **3 Containment States:** *Loose Outburst* (Security subdues non-lethally and escorts to bed) → *Restrained Agitated* (strap integrity decays over time via <code>RestraintWearRateMultiplier</code>; Nurses check & tighten straps; low integrity risks escape) → *Sedated / Calm* (under a non-addictive **Calming Shot** lasting <code>CalmingShotDurationHours</code>, halting strap wear completely).
+- **Zero Obligation:** Restraint-requiring detox patients only arrive when at least one `Hospital_RestraintBed` is built.
+
+### Hospital Pharmacy Bench (`Hospital_PharmacyBench`)
+- `3×1` sterile compounding station operated by **Doctors and Nurses** for internal hospital supply or surplus trade:
+  - **Calming Shot (`Hospital_CalmingShot`):** Non-addictive clinical sedative for psychiatric restraint care.
+  - **Enriched Blood Bag (`Hospital_EnrichedBloodBag`):** Superior blood transfusion (`-60%` Blood Loss per pack, prioritized automatically over standard packs).
+  - **Immunity Serum (`Hospital_ImmunitySerum`):** Grants `+28%` Immunity Gain Speed for 2 days (auto-administered when <code>AutoAdministerImmunitySerum</code> is enabled).
+  - **Hospital Surgical Kit (`Hospital_SurgicalKit`):** High-potency (`1.45`) sterile surgical medicine for operations or profitable trade.
+  - **Medicine Refining:** Refine Herbal → Industrial Medicine and Industrial → Glitterworld Medicine.
+
 <div class="search-keywords">
-Keywords: vip, vip suite, vip attractiveness, beauty, room tier, bed class, icu, quarantine, rehab, psychiatric, waiting room, specialized waiting, contagion, vomit, reception desk, vending machine, cashbox, vip room service, staff schedule, 24h shifts, janitor, receptionist, nurse, security, blood transfusion, hemogen, blood bag, blood loss, biotech, draw blood
+Keywords: vip, vip suite, vip attractiveness, beauty, room tier, bed class, icu, quarantine, rehab, psychiatric, restraint bed, calming shot, straps, detox, wheelchair, companions, family, visiting hours, pharmacy, pharmacy bench, enriched blood bag, immunity serum, surgical kit, waiting room, specialized waiting, contagion, vomit, reception desk, vending machine, cashbox, vip room service, staff schedule, 24h shifts, janitor, receptionist, nurse, security, blood transfusion, hemogen, blood bag, blood loss, biotech, draw blood
 </div>

@@ -108,6 +108,41 @@ Ative <code>Ativar Escala de Equipe 24h (5 Papéis)</code> e <code>Ativar Fluxo 
 - **Serviço de Quarto VIP:** Atendentes/Enfermeiros levam refeições finas/luxuosas diretamente às Suítes VIP, gerando satisfação e receita extra.
 - **Beleza do Hospital & Atratividade VIP:** Exibida ao vivo na aba `Quartos & Salas`. Sem Suíte VIP marcada, a chance normal de chegada VIP é estritamente `0%`; com Suíte VIP, escala com Prestígio, Luxo da Suíte, Beleza dos Quartos/Corredores e Segurança ativa.
 
+---
+
+## Cadeira de Rodas, Acompanhantes, Ala Psiquiátrica e Farmácia
+
+<div class="module-tags">
+  <span class="module-tags-label">Módulos:</span>
+  <ModuleTag id="wards" />
+  <ModuleTag id="blood" />
+</div>
+
+Ative <code>Ativar Cadeiras de Rodas do Hospital</code>, <code>Ativar Acompanhantes e Familiares</code>, <code>Ativar Ala Psiquiátrica e Contenção</code> e <code>Ativar Farmácia do Hospital</code> nas Configurações do Mod (ou clique em qualquer **Preset de Overhaul**). Todos os prédios são **100% opcionais** e seguem a regra de **Zero Obrigação**.
+
+### Cadeira de Rodas Hospitalar (`Hospital_Wheelchair`)
+- Cadeira clínica `1×1` estacionável perto da recepção ou corredores.
+- Enfermeiros e Médicos a usam automaticamente para transferir pacientes lentos ou caídos entre alas **exclusivamente em pisos internos do hospital** (nunca em terra/areia externa) e a devolvem ao ponto de estacionamento após acomodar o paciente na cama.
+
+### Acompanhantes e Familiares
+- Pacientes recém-chegados podem trazer um acompanhante com vínculo real (`PawnRelationDef`), controlado por <code>CompanionArrivalChance</code>.
+- **Acompanhante VIP:** Fica 24h na Suíte VIP com lanches cortesia no quarto e passeios ocasionais pelos corredores.
+- **Acompanhante Comum:** Aguarda em Salas de Espera que aceitam acompanhantes, compra lanches na Máquina de Vendas, faz passeios curtos pelos corredores avaliando beleza e limpeza (com bolhas de reação!) e visita o quarto durante o **Horário de Visitas** configurável (<code>VisitingHoursStart</code>–<code>VisitingHoursEnd</code>).
+- **Surto de Luto em Caso de Óbito:** Se o paciente morrer e o acompanhante for ente querido, o risco modulado pelo Alinhamento (maior em *Corporativo/Clandestino*, menor em *Altruísta*) pode disparar um surto contido de forma **não-letal** pela equipe de **Segurança**.
+
+### Cama de Contenção & Ala Psiquiátrica (`Hospital_RestraintBed`)
+- Cama médica reforçada `1×2` compatível com as classes **Comum / Privado / VIP**. Utilizável em pacientes de desintoxicação, surtos psiquiátricos e opcionalmente nos **próprios colonos** durante surtos mentais (<code>AllowRestrainColonists</code>).
+- **3 Estados de Contenção:** *Solto em Surto* (Segurança contém sem letalidade e leva à cama) → *Contido Agitado* (integridade das amarras decai conforme <code>RestraintWearRateMultiplier</code>; Enfermeiros checam e reapertam; amarras desgastadas geram risco de fuga) → *Sedado / Calmo* (sob efeito da **Seringa Calmante** sem vício por <code>CalmingShotDurationHours</code>, travando o desgaste das amarras).
+- **Zero Obrigação:** Pacientes de desintoxicação que exigem contenção só chegam quando há pelo menos uma `Hospital_RestraintBed` construída.
+
+### Bancada Farmacêutica (`Hospital_PharmacyBench`)
+- Estação estéril `3×1` operada por **Médicos e Enfermeiros** para suprimento interno ou venda excedente:
+  - **Seringa Calmante (`Hospital_CalmingShot`):** Sedativo clínico sem risco de vício para a ala psiquiátrica.
+  - **Bolsa de Sangue Enriquecida (`Hospital_EnrichedBloodBag`):** Transfusão superior (`-60%` Perda de Sangue por bolsa, priorizada automaticamente).
+  - **Soro de Imunidade (`Hospital_ImmunitySerum`):** Concede `+28%` de velocidade de ganho de imunidade por 2 dias (aplicado automaticamente com <code>AutoAdministerImmunitySerum</code>).
+  - **Kit Cirúrgico Hospitalar (`Hospital_SurgicalKit`):** Medicina cirúrgica de alta potência (`1.45`) para operações ou venda lucrativa.
+  - **Refino de Remédios:** Refina Medicina Herbal → Industrial e Industrial → Mundo Brilhante.
+
 <div class="search-keywords">
-Palavras-chave: vip, suite vip, atratividade vip, beleza, nivel de quarto, classe de cama, uti, isolamento, rehab, psiquiatrica, sala de espera, espera especializada, contagio, vomito, recepcao, maquina de vendas, cofre, servico vip, equipe 24h, escala, turnos, limpeza, atendente, enfermeiro, seguranca, transfusao de sangue, hemogen, bolsa de sangue, perda de sangue, biotech
+Palavras-chave: vip, suite vip, atratividade vip, beleza, nivel de quarto, classe de cama, uti, isolamento, rehab, psiquiatrica, cama de contencao, amarras, seringa calmante, desintoxicacao, cadeira de rodas, acompanhantes, familiares, horario de visitas, farmacia, bancada farmaceutica, sangue enriquecido, soro de imunidade, kit cirurgico, sala de espera, espera especializada, contagio, vomito, recepcao, maquina de vendas, cofre, servico vip, equipe 24h, escala, turnos, limpeza, atendente, enfermeiro, seguranca, transfusao de sangue, hemogen, bolsa de sangue, perda de sangue, biotech
 </div>

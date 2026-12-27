@@ -252,6 +252,10 @@ namespace Hospital.Utilities
         public static string GetPatientStageLabel(Pawn pawn, PatientData data)
         {
             if (pawn == null || data == null) return "HospitalStage_Recovering".Translate();
+            if (data.Stage == PatientStage.Restrained || data.RestraintState == RestraintState.RestrainedAgitated || data.RestraintState == RestraintState.Sedated)
+            {
+                return "HospitalStage_Restrained".Translate();
+            }
             if (HospitalMod.Settings.EnableClinicalStagingAndReception && !data.CheckedInAtReception)
             {
                 return "HospitalStage_CheckIn".Translate();

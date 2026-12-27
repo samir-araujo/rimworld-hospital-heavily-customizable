@@ -4,4 +4,10 @@
   <Hospital_ReceptionDesk.description>Balcão de recepção onde atendentes fazem o check-in dos pacientes recém-chegados, aumentando a confiança inicial e organizando o fluxo clínico. Totalmente opcional: o hospital funciona normalmente sem ela.</Hospital_ReceptionDesk.description>
   <Hospital_VendingMachine.label>máquina de vendas do hospital</Hospital_VendingMachine.label>
   <Hospital_VendingMachine.description>Vende lanches e bebidas para pacientes não-VIP na sala de espera e guarda a prata em um cofre interno. Atendentes reabastecem o estoque e coletam o caixa.</Hospital_VendingMachine.description>
+  <Hospital_Wheelchair.label>cadeira de rodas hospitalar</Hospital_Wheelchair.label>
+  <Hospital_Wheelchair.description>Cadeira de rodas clínica estacionável perto da recepção ou corredores. Enfermeiros a usam para transferir pacientes entre alas e realizar resgates internos exclusivamente em pisos internos do hospital.</Hospital_Wheelchair.description>
+  <Hospital_RestraintBed.label>cama de contenção psiquiátrica</Hospital_RestraintBed.label>
+  <Hospital_RestraintBed.description>Cama hospitalar reforçada com grades laterais e cintas de contenção com trava. Projetada para pacientes de desintoxicação, surtos psiquiátricos e contenção segura de colonos em surto mental. Compatível com classes Comum, Privado e VIP.</Hospital_RestraintBed.description>
+  <Hospital_PharmacyBench.label>bancada farmacêutica do hospital</Hospital_PharmacyBench.label>
+  <Hospital_PharmacyBench.description>Estação estéril de manipulação onde médicos e enfermeiros produzem seringas calmantes, bolsas de sangue enriquecidas, soros de imunidade, kits cirúrgicos e refinam níveis de remédios para uso interno ou venda excedente.</Hospital_PharmacyBench.description>
 </LanguageData>

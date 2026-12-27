@@ -1159,11 +1159,16 @@ namespace Hospital.MainTab
                 Rect rowRect = new Rect(0f, ry, viewRect.width, rowH);
                 Widgets.DrawBoxSolid(rowRect, i % 2 == 0 ? new Color(0.14f, 0.16f, 0.19f, 0.75f) : new Color(0.17f, 0.19f, 0.22f, 0.75f));
 
-                // Colonist name + Medical/Social quick hint
+                // Colonist name + Medical/Social quick hint (click to focus & select colonist)
                 int medLvl = c.skills?.GetSkill(SkillDefOf.Medicine)?.Level ?? 0;
                 int socLvl = c.skills?.GetSkill(SkillDefOf.Social)?.Level ?? 0;
                 Rect nameRect = new Rect(6f, ry + 4f, nameColW - 8f, 22f);
+                Widgets.DrawHighlightIfMouseover(nameRect);
                 Widgets.Label(nameRect, c.LabelShortCap.Truncate(nameRect.width));
+                if (Widgets.ButtonInvisible(nameRect))
+                {
+                    CameraJumper.TryJumpAndSelect(c);
+                }
                 TooltipHandler.TipRegion(nameRect, "HospitalStaffPawnTooltip".Translate(c.LabelShortCap, medLvl, socLvl));
 
                 // Per-colonist Duty Mode cycle button

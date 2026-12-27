@@ -64,22 +64,22 @@ namespace Hospital
         private const float SecondaryAlignmentThreshold = 18f;
         private const float SecondaryAlignmentRatio = 0.40f;
 
-        // XP required per star in each of the 12 tiers (5 stars per tier, total 40,000 XP at Tier 11 5★):
-        // T0  MedicalPost:                 50 * 5 =   250 (cum:    250)
-        // T1  RuralOutpost:                90 * 5 =   450 (cum:    700)
-        // T2  LocalClinic:                140 * 5 =   700 (cum:  1,400)
-        // T3  CommunityER:                200 * 5 = 1,000 (cum:  2,400)
-        // T4  ClinicalCenter:             280 * 5 = 1,400 (cum:  3,800)
-        // T5  MunicipalHospital:          380 * 5 = 1,900 (cum:  5,700)
-        // T6  RegionalHospital:           500 * 5 = 2,500 (cum:  8,200)
-        // T7  TraumaCenter:               650 * 5 = 3,250 (cum: 11,450)
-        // T8  ReferenceHospital:          850 * 5 = 4,250 (cum: 15,700)
-        // T9  AdvancedMedicalInstitute:  1100 * 5 = 5,500 (cum: 21,200)
-        // T10 IntercolonialMedicalComplex:1500* 5 = 7,500 (cum: 28,700)
-        // T11 WorldMedicalSanctuary:     2260 * 5 =11,300 (cum: 40,000)
+        // XP required per star in each of the 12 tiers (5 stars per tier, 2.2x scaled, total 88,000 XP at Tier 11 5★):
+        // T0  MedicalPost:                110 * 5 =    550 (cum:    550)
+        // T1  RuralOutpost:               198 * 5 =    990 (cum:  1,540)
+        // T2  LocalClinic:                308 * 5 =  1,540 (cum:  3,080)
+        // T3  CommunityER:                440 * 5 =  2,200 (cum:  5,280)
+        // T4  ClinicalCenter:             616 * 5 =  3,080 (cum:  8,360)
+        // T5  MunicipalHospital:          836 * 5 =  4,180 (cum: 12,540)
+        // T6  RegionalHospital:          1100 * 5 =  5,500 (cum: 18,040)
+        // T7  TraumaCenter:              1430 * 5 =  7,150 (cum: 25,190)
+        // T8  ReferenceHospital:         1870 * 5 =  9,350 (cum: 34,540)
+        // T9  AdvancedMedicalInstitute:  2420 * 5 = 12,100 (cum: 46,640)
+        // T10 IntercolonialMedicalComplex:3300* 5 = 16,500 (cum: 63,140)
+        // T11 WorldMedicalSanctuary:     4972 * 5 = 24,860 (cum: 88,000)
         private static readonly int[] XpPerStarByTier =
         {
-            50, 90, 140, 200, 280, 380, 500, 650, 850, 1100, 1500, 2260
+            110, 198, 308, 440, 616, 836, 1100, 1430, 1870, 2420, 3300, 4972
         };
 
         public static float GetMinXpForTier(HospitalTier targetTier)
