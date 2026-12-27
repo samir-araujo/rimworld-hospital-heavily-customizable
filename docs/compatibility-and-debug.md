@@ -24,6 +24,7 @@
 | **Combat Extended (CE)** | Prevents admitted hospital patients from getting out of bed to perform CE tactical self-tending. |
 | **Enemy Self Preservation** | Prevents arriving patients from fleeing when arrival wounds or diseases are applied. |
 | **Modded Surgeries & Implants** *(Integrated Implants, More Injuries, Questionable Ethics Enhanced, etc.)* | Generic medical bill completion hook bills custom recipes and implants regardless of their worker class; strict ingredient & subclass validation prevents stuck patients requesting unavailable organs. |
+| **Character Editor & Prepare Carefully** | Automatically detects when Character Editor or Prepare Carefully UI is open so spawning, editing, or recruiting pawns through those editors is never intercepted by the ask-before-joining guard. |
 | **RimWorld Multiplayer** | Built-in Multiplayer API synchronization for hospital controls and policies. |
 | **Biotech DLC** *(Optional)* | Native `HemogenPack` integration for Blood Transfusions and Maternity & Fertility specialization perks, with automatic fallback when inactive. |
 
@@ -35,7 +36,8 @@ Enable **Development Mode** in RimWorld options and open the **Debug Actions Men
 
 | Action | What It Does |
 | :--- | :--- |
-| **Build test hospital complex** | Instantly constructs a ready-to-test hospital layout with beds and wards |
+| **Build test hospital complex** | Instantly constructs a spacious `38×34` hospital complex (4 north wards, 3 VIP suites, central corridor, Reception Hall with 2 Vending Machines, Isolation Waiting Room, and 5 Staff Bedrooms + Dining Lounge) |
+| **Phase 2 Debug Actions** | Auto-assign 24h staff roles, cycle Vending Machine stock/cashbox states, trigger waiting-room vomit, and inspect Hospital Beauty & VIP Attractiveness breakdown |
 | **Spawn patients** | Spawn normal, VIP, Rehab, or downed patients on demand |
 | **Spawn blood packs** | Drops `HemogenPack` / `Hospital_BloodBag` for testing transfusions |
 | **Cure & discharge patient / ALL** | Immediately cures and discharges a single patient or every active patient |

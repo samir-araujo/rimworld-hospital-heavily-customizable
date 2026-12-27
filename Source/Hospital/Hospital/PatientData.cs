@@ -12,6 +12,16 @@ public enum PatientType
     Rehab = 4
 }
 
+public enum PatientStage
+{
+    Arriving = 0,
+    WaitingRoom = 1,
+    CriticalIcu = 2,
+    Surgery = 3,
+    Recovery = 4,
+    ReadyForDischarge = 5
+}
+
 public class PatientData : IExposable
 {
     public PatientData(int arrivedAtTick, float initialMarketValue, float initialMood, PatientType type)
@@ -20,6 +30,7 @@ public class PatientData : IExposable
         this.InitialMarketValue = initialMarketValue;
         Type = type;
         InitialMood = initialMood;
+        Stage = PatientStage.Arriving;
     }
 
     public PatientData()
@@ -46,6 +57,19 @@ public class PatientData : IExposable
     public HospitalBedClass LastBedClass = HospitalBedClass.StandardWard;
     public HospitalRoomTier LastRoomTier = HospitalRoomTier.Basic;
 
+    // Phase 2: Clinical Staging, Reception, Vending, VIP Room Service & Corridor Beauty
+    public PatientStage Stage = PatientStage.Arriving;
+    public bool CheckedInAtReception;
+    public int ReceptionWaitStartTick = -1;
+    public float ReceptionConfidenceBonus;
+    public int LastVendingPurchaseTick = -99999;
+    public int LastVipRoomServiceTick = -99999;
+    public float ObservedCorridorBeautySum;
+    public int ObservedCorridorBeautySamples;
+
+    public float AverageObservedCorridorBeauty =>
+        ObservedCorridorBeautySamples > 0 ? ObservedCorridorBeautySum / ObservedCorridorBeautySamples : 0f;
+
     public void ExposeData()
     {
         Scribe_Values.Look(ref ArrivedAtTick, "ArrivedAtTick");
@@ -66,6 +90,14 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref RehabStayEndTick, "RehabStayEndTick", 0);
         Scribe_Values.Look(ref LastBedClass, "LastBedClass", HospitalBedClass.StandardWard);
         Scribe_Values.Look(ref LastRoomTier, "LastRoomTier", HospitalRoomTier.Basic);
+        Scribe_Values.Look(ref Stage, "Stage", PatientStage.Recovery);
+        Scribe_Values.Look(ref CheckedInAtReception, "CheckedInAtReception", true);
+        Scribe_Values.Look(ref ReceptionWaitStartTick, "ReceptionWaitStartTick", -1);
+        Scribe_Values.Look(ref ReceptionConfidenceBonus, "ReceptionConfidenceBonus", 0f);
+        Scribe_Values.Look(ref LastVendingPurchaseTick, "LastVendingPurchaseTick", -99999);
+        Scribe_Values.Look(ref LastVipRoomServiceTick, "LastVipRoomServiceTick", -99999);
+        Scribe_Values.Look(ref ObservedCorridorBeautySum, "ObservedCorridorBeautySum", 0f);
+        Scribe_Values.Look(ref ObservedCorridorBeautySamples, "ObservedCorridorBeautySamples", 0);
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
     }
 }

@@ -240,11 +240,10 @@ namespace Hospital
                 type = PatientType.Rehab;
             }
             PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, type);
-            if (HospitalMod.Settings.EnableRoomTiersAndWards && hospital.HasBedMatching(requiredClass: HospitalBedClass.VipSuite))
+            if (HospitalMod.Settings.EnableRoomTiersAndWards)
             {
-                float vipTierBonus = hospital.Reputation != null ? Mathf.Min(0.45f, (int)hospital.Reputation.Tier * 0.03f) : 0f;
-                float vipChance = 0.20f + vipTierBonus;
-                if (Rand.Chance(vipChance))
+                VipAttractivenessBreakdown vip = HospitalBeautyUtility.ComputeVipAttractiveness(map, hospital);
+                if (vip.HasVipSuite && vip.TotalChance > 0f && Rand.Chance(vip.TotalChance))
                 {
                     data.IsVip = true;
                 }

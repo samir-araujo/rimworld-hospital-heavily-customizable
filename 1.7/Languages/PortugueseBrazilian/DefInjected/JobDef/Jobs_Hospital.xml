@@ -1,5 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
-  <Hospital_AdministerBloodTransfusion.reportString>aplicando transfusão de sangue em TargetA.</Hospital_AdministerBloodTransfusion.reportString>
+  <Hospital_AdministerBloodTransfusion.reportString>administrando transfusão de sangue em TargetA.</Hospital_AdministerBloodTransfusion.reportString>
   <Hospital_StudyAnatomy.reportString>estudando anatomia em TargetA.</Hospital_StudyAnatomy.reportString>
+  <Hospital_PatientCheckIn.reportString>fazendo check-in em TargetA.</Hospital_PatientCheckIn.reportString>
+  <Hospital_ReceptionCheckIn.reportString>fazendo check-in de TargetB em TargetA.</Hospital_ReceptionCheckIn.reportString>
+  <Hospital_UseVendingMachine.reportString>comprando lanche em TargetA.</Hospital_UseVendingMachine.reportString>
+  <Hospital_RestockVendingMachine.reportString>reabastecendo TargetA.</Hospital_RestockVendingMachine.reportString>
+  <Hospital_CollectVendingCash.reportString>coletando prata de TargetA.</Hospital_CollectVendingCash.reportString>
+  <Hospital_VipRoomService.reportString>levando serviço de quarto VIP para TargetA.</Hospital_VipRoomService.reportString>
+  <Hospital_SecurityPatrol.reportString>patrulhando ala do hospital.</Hospital_SecurityPatrol.reportString>
+  <Hospital_StaffReceptionPost.reportString>de plantão na recepção em TargetA.</Hospital_StaffReceptionPost.reportString>
 </LanguageData>

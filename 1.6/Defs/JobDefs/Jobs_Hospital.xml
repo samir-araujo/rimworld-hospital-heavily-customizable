@@ -13,4 +13,52 @@
     <reportString>studying anatomy at TargetA.</reportString>
     <casualInterruptible>true</casualInterruptible>
   </JobDef>
+  <JobDef>
+    <defName>Hospital_PatientCheckIn</defName>
+    <driverClass>Hospital.JobDriver_PatientCheckIn</driverClass>
+    <reportString>checking in at TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_ReceptionCheckIn</defName>
+    <driverClass>Hospital.JobDriver_ReceptionCheckIn</driverClass>
+    <reportString>checking in TargetB at TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_UseVendingMachine</defName>
+    <driverClass>Hospital.JobDriver_UseVendingMachine</driverClass>
+    <reportString>buying snack from TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_RestockVendingMachine</defName>
+    <driverClass>Hospital.JobDriver_RestockVendingMachine</driverClass>
+    <reportString>restocking TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_CollectVendingCash</defName>
+    <driverClass>Hospital.JobDriver_CollectVendingCash</driverClass>
+    <reportString>collecting silver from TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_VipRoomService</defName>
+    <driverClass>Hospital.JobDriver_VipRoomService</driverClass>
+    <reportString>delivering VIP room service to TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_SecurityPatrol</defName>
+    <driverClass>Hospital.JobDriver_HospitalSecurityPatrol</driverClass>
+    <reportString>patrolling hospital ward.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_StaffReceptionPost</defName>
+    <driverClass>Hospital.JobDriver_StaffReceptionPost</driverClass>
+    <reportString>staffing reception at TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
 </Defs>

@@ -8,6 +8,7 @@
                 <li Class="ThinkNode_Tagger">
                     <tagToGive>RestingForMedicalReasons</tagToGive>
                     <subNodes>
+                        <li Class="Hospital.JobGiver_HospitalReceptionCheckIn" />
                         <li Class="JobGiver_PatientGoToBed" />
                         <li Class="Hospital.JobGiver_HospitalWaitingAndRehab" />
                     </subNodes>

@@ -208,7 +208,25 @@ public class CompHospitalBed : ThingComp
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/AsSurgery"),
                     action = delegate
                     {
-                        WardType = (HospitalWardType)(((int)WardType + 1) % 3);
+                        HospitalWardType nextWard = (HospitalWardType)(((int)WardType + 1) % 3);
+                        Room room = parent.GetRoom();
+                        if (room != null && !room.PsychologicallyOutdoors)
+                        {
+                            foreach (Building_Bed otherBed in room.ContainedBeds)
+                            {
+                                if (otherBed == null || !otherBed.Medical || otherBed.ForPrisoners) continue;
+                                CompHospitalBed otherComp = otherBed.TryGetComp<CompHospitalBed>();
+                                if (otherComp != null && otherComp.Hospital)
+                                {
+                                    otherComp.WardType = nextWard;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            WardType = nextWard;
+                        }
+                        parent.Map?.GetComponent<HospitalMapComponent>()?.RoomOverlay?.MarkDirty();
                     }
                 };
                 yield return wardCycle;

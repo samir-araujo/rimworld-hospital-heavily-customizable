@@ -24,6 +24,7 @@
 | **Combat Extended (CE)** | Impede que pacientes internados levantem da cama para fazer auto-tratamento tático do CE. |
 | **Enemy Self Preservation** | Impede que pacientes fujam ao receber ferimentos ou doenças na chegada. |
 | **Cirurgias e Implantes de Mods** *(Integrated Implants, More Injuries, Questionable Ethics Enhanced, etc.)* | Hook genérico de conclusão de procedimentos médicos garante cobrança correta para receitas e implantes customizados; validação rigorosa de ingredientes e subclasses evita pacientes presos pedindo órgãos indisponíveis. |
+| **Character Editor & Prepare Carefully** | Detecta automaticamente quando a janela do Character Editor ou Prepare Carefully está aberta para que criar, editar ou adicionar colonos nesses editores nunca seja interceptado pelo bloqueio de entrada automática. |
 | **RimWorld Multiplayer** | Sincronização nativa com a Multiplayer API para controles e políticas do hospital. |
 | **DLC Biotech** *(Opcional)* | Integração nativa com `HemogenPack` para Transfusões de Sangue e bônus de Maternidade e Fertilidade, com fallback automático quando inativa. |
 
@@ -35,7 +36,8 @@ Ative o **Modo Desenvolvedor** nas opções do RimWorld e abra o menu **Debug Ac
 
 | Ação | O que Faz |
 | :--- | :--- |
-| **Build test hospital complex** | Constrói instantaneamente um complexo hospitalar pronto para teste |
+| **Build test hospital complex** | Constrói instantaneamente um complexo hospitalar amplo de `38×34` (4 alas norte, 3 suítes VIP, corredor central, Hall de Recepção com 2 Máquinas de Vendas, Espera de Isolamento e 5 Quartos da Equipe + Refeitório) |
+| **Ações Debug da Fase 2** | Distribuir papéis de 24h automaticamente, alternar estados da Máquina de Vendas (estoque/cofre), disparar vômito na espera e exibir detalhamento de Beleza & Atratividade VIP |
 | **Spawn patients** | Gera pacientes comuns, VIP, Rehab ou caídos sob demanda |
 | **Spawn blood packs** | Gera `HemogenPack` / `Hospital_BloodBag` para testar transfusões |
 | **Cure & discharge patient / ALL** | Cura e dá alta imediatamente a um paciente ou a TODOS os pacientes |

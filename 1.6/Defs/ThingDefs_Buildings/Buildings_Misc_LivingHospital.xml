@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_ReceptionDesk</defName>
+    <label>hospital reception desk</label>
+    <description>A front desk where hospital receptionists check in arriving patients, improving initial trust and organizing clinical flow. Completely optional: hospitals work normally without one.</description>
+    <thingClass>Hospital.Building_HospitalReceptionDesk</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/ReceptionDesk</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,1)</drawSize>
+      <damageData>
+        <cornerTL>Damage/Corner</cornerTL>
+        <cornerTR>Damage/Corner</cornerTR>
+        <cornerBL>Damage/Corner</cornerBL>
+        <cornerBR>Damage/Corner</cornerBR>
+      </damageData>
+    </graphicData>
+    <size>(3,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <costList>
+      <Steel>75</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <WorkToBuild>2200</WorkToBuild>
+      <Flammability>0.5</Flammability>
+      <Beauty>2</Beauty>
+      <Mass>35</Mass>
+    </statBases>
+    <designationCategory>Misc</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2003</uiOrder>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_VendingMachine</defName>
+    <label>hospital vending machine</label>
+    <description>Dispenses snacks and drinks to non-VIP patients waiting in the lobby and stores collected silver in an internal cashbox. Receptionists restock it and collect the silver.</description>
+    <thingClass>Hospital.Building_HospitalVendingMachine</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/VendingMachine_Full</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <costList>
+      <Steel>85</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <WorkToBuild>2400</WorkToBuild>
+      <Flammability>0.5</Flammability>
+      <Beauty>1</Beauty>
+      <Mass>40</Mass>
+    </statBases>
+    <designationCategory>Misc</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>60</pathCost>
+    <fillPercent>0.65</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2004</uiOrder>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+</Defs>

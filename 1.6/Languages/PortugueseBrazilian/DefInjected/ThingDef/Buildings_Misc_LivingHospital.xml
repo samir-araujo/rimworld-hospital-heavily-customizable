@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <Hospital_ReceptionDesk.label>mesa de recepção do hospital</Hospital_ReceptionDesk.label>
+  <Hospital_ReceptionDesk.description>Balcão de recepção onde atendentes fazem o check-in dos pacientes recém-chegados, aumentando a confiança inicial e organizando o fluxo clínico. Totalmente opcional: o hospital funciona normalmente sem ela.</Hospital_ReceptionDesk.description>
+  <Hospital_VendingMachine.label>máquina de vendas do hospital</Hospital_VendingMachine.label>
+  <Hospital_VendingMachine.description>Vende lanches e bebidas para pacientes não-VIP na sala de espera e guarda a prata em um cofre interno. Atendentes reabastecem o estoque e coletam o caixa.</Hospital_VendingMachine.description>
+</LanguageData>

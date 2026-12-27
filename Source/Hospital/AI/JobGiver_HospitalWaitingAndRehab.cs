@@ -14,7 +14,9 @@ namespace Hospital
     /// </summary>
     public class JobGiver_HospitalWaitingAndRehab : ThinkNode_JobGiver
     {
-        private static ThingDef waitingSpotDef;
+        private static JobDef checkInJobDef;
+        private static JobDef vendingJobDef;
+        private static ThingDef vendingThingDef;
 
         public override Job TryGiveJob(Pawn pawn)
         {
@@ -24,6 +26,34 @@ namespace Hospital
             }
 
             hospital.GetPatientData(pawn, out PatientData data);
+
+            // Phase 2: Reception Check-In for newly arrived patients when a Reception Desk exists
+            bool bleedingBypass = HospitalMod.Settings.EmergenciesBypassReception
+                && (pawn.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f;
+            if (HospitalMod.Settings.EnableClinicalStagingAndReception
+                && data != null
+                && !data.CheckedInAtReception
+                && !pawn.InBed()
+                && !bleedingBypass)
+            {
+                Building_HospitalReceptionDesk desk = WorkGiver_ReceptionCheckIn.FindReceptionDesk(pawn.Map);
+                if (desk != null && pawn.CanReach(desk.PatientStandCell, PathEndMode.OnCell, Danger.Some))
+                {
+                    checkInJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_PatientCheckIn");
+                    if (checkInJobDef != null)
+                    {
+                        Job checkIn = JobMaker.MakeJob(checkInJobDef, desk);
+                        checkIn.expiryInterval = 700;
+                        return checkIn;
+                    }
+                }
+                else
+                {
+                    // Clean fallback: no reachable reception desk -> skip check-in
+                    data.CheckedInAtReception = true;
+                }
+            }
+
             bool isActiveRehab = data != null
                 && data.Type == PatientType.Rehab
                 && GenDate.TicksGame < data.RehabStayEndTick;
@@ -65,26 +95,26 @@ namespace Hospital
                 }
             }
 
-            waitingSpotDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("HospitalWaitingSpot");
-            if (waitingSpotDef == null) return null;
-
-            List<Building> spots = pawn.Map.listerBuildings.AllBuildingsColonistOfDef(waitingSpotDef);
-            if (spots == null || spots.Count == 0) return null;
-
-            Building nearestSpot = null;
-            int bestDistSq = int.MaxValue;
-            for (int i = 0; i < spots.Count; i++)
+            // Phase 2: Non-VIP patients waiting in the lobby can buy snacks/drinks from a nearby Vending Machine
+            if (data != null && !data.IsVip && pawn.needs?.food != null && pawn.needs.food.CurLevelPercentage < 0.78f)
             {
-                Building s = spots[i];
-                if (s == null || !s.Spawned) continue;
-                int distSq = s.Position.DistanceToSquared(pawn.Position);
-                if (distSq < bestDistSq && pawn.CanReach(s.Position, PathEndMode.OnCell, Danger.Some))
+                int now = Find.TickManager.TicksGame;
+                if (now - data.LastVendingPurchaseTick > 8000)
                 {
-                    bestDistSq = distSq;
-                    nearestSpot = s;
+                    Building_HospitalVendingMachine vm = FindNearestUsableVendingMachine(pawn);
+                    if (vm != null)
+                    {
+                        vendingJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_UseVendingMachine");
+                        if (vendingJobDef != null)
+                        {
+                            return JobMaker.MakeJob(vendingJobDef, vm);
+                        }
+                    }
                 }
             }
 
+            // Phase 2: Specialized Waiting Rooms (with profile/case filters and automatic overflow)
+            Building nearestSpot = WaitingRoomUtility.FindBestWaitingSpotFor(pawn, data);
             if (nearestSpot == null) return null;
 
             // If already seated on a chair near the waiting spot, wait briefly and re-check for free beds
@@ -126,7 +156,7 @@ namespace Hospital
             }
 
             // Otherwise stay near the waiting spot
-            if (bestDistSq > 25)
+            if (nearestSpot.Position.DistanceToSquared(pawn.Position) > 25)
             {
                 IntVec3 targetCell = CellFinder.RandomClosewalkCellNear(nearestSpot.Position, pawn.Map, 3);
                 if (targetCell.IsValid && pawn.CanReach(targetCell, PathEndMode.OnCell, Danger.Some))
@@ -140,6 +170,30 @@ namespace Hospital
             Job waitStanding = JobMaker.MakeJob(JobDefOf.Wait, 200);
             waitStanding.checkOverrideOnExpire = true;
             return waitStanding;
+        }
+
+        private static Building_HospitalVendingMachine FindNearestUsableVendingMachine(Pawn pawn)
+        {
+            if (pawn?.Map == null) return null;
+            vendingThingDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_VendingMachine");
+            if (vendingThingDef == null) return null;
+
+            List<Building> list = pawn.Map.listerBuildings.AllBuildingsColonistOfDef(vendingThingDef);
+            if (list == null || list.Count == 0) return null;
+
+            Building_HospitalVendingMachine best = null;
+            int bestDistSq = int.MaxValue;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!(list[i] is Building_HospitalVendingMachine vm) || !vm.Spawned || vm.IsBurning() || !vm.CanDispense) continue;
+                int dSq = vm.Position.DistanceToSquared(pawn.Position);
+                if (dSq < bestDistSq && dSq <= 1600 && pawn.CanReserveAndReach(vm, PathEndMode.InteractionCell, Danger.Some))
+                {
+                    bestDistSq = dSq;
+                    best = vm;
+                }
+            }
+            return best;
         }
 
         private static bool IsChairOccupiedOrTargeted(Pawn seeker, Building chair)

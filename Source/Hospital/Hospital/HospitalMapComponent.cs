@@ -48,6 +48,9 @@ namespace Hospital
         public HospitalAcademy Academy;
         public HospitalContracts Contracts;
         public HospitalRoomOverlay RoomOverlay;
+        public HospitalStaffSchedule StaffSchedule;
+        public float CachedHospitalBeauty;
+        public float CachedCorridorBeauty;
         public Faction vteBankFaction;
         
         public HospitalMapComponent(Map map) : base(map)
@@ -60,6 +63,7 @@ namespace Hospital
             Contracts = new HospitalContracts();
             CharityProgram = new HospitalCharityProgram();
             RoomOverlay = new HospitalRoomOverlay(map);
+            StaffSchedule = new HospitalStaffSchedule();
         }
         
         public override void ExposeData()
@@ -126,6 +130,8 @@ namespace Hospital
             Academy ??= new HospitalAcademy();
             Scribe_Deep.Look(ref Contracts, "contracts");
             Contracts ??= new HospitalContracts();
+            Scribe_Deep.Look(ref StaffSchedule, "staffSchedule");
+            StaffSchedule ??= new HospitalStaffSchedule();
             Scribe_References.Look(ref vteBankFaction, "vteBankFaction");
         }
 
@@ -166,6 +172,8 @@ namespace Hospital
                 TickSurgeryWaitTimeouts(onLoad: false);
                 AlliedGarrisonUtility.TickGarrisonMaintenance(map, this);
                 Contracts?.TickContracts(map, this);
+                StaffSchedule?.CleanupInvalidPawns(map);
+                HospitalBeautyUtility.SampleHospitalBeauty(map, this, out CachedHospitalBeauty, out CachedCorridorBeauty);
             }
             if (ticks % 500 == 0)
             {
@@ -173,7 +181,96 @@ namespace Hospital
                 {
                     AlliedDefenseUtility.AdmitWoundedAlliedDefenders(map, this);
                 }
+                TickPatientStages();
+                WaitingRoomUtility.TickWaitingRoomEvents(map, this);
+                HospitalBeautyUtility.SampleWalkingPatientCorridorBeauty(map, this);
                 HospitalVisualOverlay.TickAmbientPatientBubbles(map, this);
+            }
+        }
+
+        private void TickPatientStages()
+        {
+            if (Patients == null || Patients.Count == 0) return;
+            bool stagingEnabled = HospitalMod.Settings.EnableClinicalStagingAndReception;
+            bool hasReceptionDesk = stagingEnabled && WorkGiver_ReceptionCheckIn.FindReceptionDesk(map) != null;
+
+            foreach (var pair in Patients)
+            {
+                Pawn pawn = pair.Key;
+                PatientData data = pair.Value;
+                if (pawn == null || data == null || data.Dismissed || pawn.Dead || !pawn.Spawned || pawn.Map != map) continue;
+
+                float bleed = pawn.health?.hediffSet?.BleedRateTotal ?? 0f;
+                bool downedEmergency = pawn.Downed && !pawn.InBed();
+                bool bleedingBypass = HospitalMod.Settings.EmergenciesBypassReception && bleed > 0.35f;
+
+                if (!hasReceptionDesk || downedEmergency || bleedingBypass)
+                {
+                    data.CheckedInAtReception = true;
+                }
+
+                if (downedEmergency || (bleed > 0.35f && data.CheckedInAtReception))
+                {
+                    data.Stage = PatientStage.CriticalIcu;
+                    continue;
+                }
+
+                if (!data.CheckedInAtReception)
+                {
+                    data.Stage = PatientStage.Arriving;
+                    continue;
+                }
+
+                if (data.HasPendingSurgeryBill || (pawn.health?.surgeryBills?.Count ?? 0) > 0)
+                {
+                    data.Stage = PatientStage.Surgery;
+                    continue;
+                }
+
+                bool needsTend = pawn.health?.HasHediffsNeedingTend() ?? false;
+                if (data.Type == PatientType.Disease && needsTend)
+                {
+                    data.Stage = PatientStage.CriticalIcu;
+                    continue;
+                }
+
+                if (!pawn.InBed())
+                {
+                    data.Stage = PatientStage.WaitingRoom;
+                    continue;
+                }
+
+                if (data.Stage == PatientStage.CriticalIcu || data.Stage == PatientStage.Surgery || data.Stage == PatientStage.Arriving || data.Stage == PatientStage.WaitingRoom)
+                {
+                    PatientStage prevStage = data.Stage;
+                    data.Stage = PatientStage.Recovery;
+
+                    if (stagingEnabled && (prevStage == PatientStage.CriticalIcu || prevStage == PatientStage.Surgery))
+                    {
+                        string moteKey = prevStage == PatientStage.Surgery
+                            ? "HospitalFloatStagePostOp"
+                            : "HospitalFloatStageIcuToRecovery";
+                        MoteMaker.ThrowText(pawn.DrawPos, map, moteKey.Translate(), new Color(0.32f, 0.88f, 0.54f), 3.6f);
+                    }
+
+                    if (stagingEnabled && HospitalMod.Settings.EnableRoomTiersAndWards && !pawn.Downed)
+                    {
+                        Building_Bed curBed = pawn.CurrentBed();
+                        CompHospitalBed curComp = curBed?.TryGetComp<CompHospitalBed>();
+                        if (curComp != null && (curComp.Surgery || curComp.WardType == HospitalWardType.IcuQuarantine))
+                        {
+                            Building_Bed recoveryBed = RestUtility.FindBedFor(pawn, pawn, checkSocialProperness: false, guestStatus: pawn.GuestStatus);
+                            if (recoveryBed != null && recoveryBed != curBed)
+                            {
+                                CompHospitalBed recComp = recoveryBed.TryGetComp<CompHospitalBed>();
+                                if (recComp != null && recComp.Hospital && !recComp.Surgery && recComp.WardType == HospitalWardType.General)
+                                {
+                                    pawn.jobs?.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -929,12 +1026,66 @@ namespace Hospital
             return activePatients;
         }
 
+        private static ThingDef _waitingSpotCapacityDef;
+
+        public int WaitingRoomSeatCount()
+        {
+            if (map == null) return 0;
+            _waitingSpotCapacityDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("HospitalWaitingSpot");
+            if (_waitingSpotCapacityDef == null) return 0;
+
+            List<Building> spots = map.listerBuildings.AllBuildingsColonistOfDef(_waitingSpotCapacityDef);
+            if (spots == null || spots.Count == 0) return 0;
+
+            HashSet<IntVec3> countedChairs = new HashSet<IntVec3>();
+            for (int i = 0; i < spots.Count; i++)
+            {
+                Building spot = spots[i];
+                if (spot == null || !spot.Spawned) continue;
+                Room spotRoom = spot.GetRoom();
+
+                foreach (IntVec3 cell in GenRadial.RadialCellsAround(spot.Position, 10f, true))
+                {
+                    if (!cell.InBounds(map) || countedChairs.Contains(cell)) continue;
+                    Building edifice = cell.GetEdifice(map);
+                    if (edifice == null || edifice.def?.building == null || !edifice.def.building.isSittable) continue;
+                    if (spotRoom != null && !spotRoom.PsychologicallyOutdoors && edifice.GetRoom() != spotRoom) continue;
+                    countedChairs.Add(cell);
+                }
+            }
+            return countedChairs.Count;
+        }
+
         public int MaxPatientCapacity()
         {
             int beds = BedCount();
             if (beds <= 0) return 0;
-            if (!HospitalMod.Settings.ChaosModeEnabled) return beds;
-            return beds + Mathf.RoundToInt(beds * HospitalMod.Settings.ChaosOverbookingPercent);
+
+            int extra = 0;
+            if (HospitalMod.Settings.ChaosModeEnabled)
+            {
+                extra += Mathf.RoundToInt(beds * HospitalMod.Settings.ChaosOverbookingPercent);
+            }
+            if (HospitalMod.Settings.EnableClinicalStagingAndReception && map != null)
+            {
+                int seats = WaitingRoomSeatCount();
+                if (seats > 0)
+                {
+                    extra += seats;
+                }
+                else
+                {
+                    _waitingSpotCapacityDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("HospitalWaitingSpot");
+                    int spots = _waitingSpotCapacityDef != null
+                        ? (map.listerBuildings.AllBuildingsColonistOfDef(_waitingSpotCapacityDef)?.Count ?? 0)
+                        : 0;
+                    if (spots > 0)
+                    {
+                        extra += spots * 2;
+                    }
+                }
+            }
+            return beds + extra;
         }
 
         public int FreePatientSlots()

@@ -61,6 +61,22 @@ public class Patients_BedFinder_Patch
             }
 
             hospital.GetPatientData(sleeper, out PatientData data);
+
+            // Phase 2: Never assign a bed before Reception Check-In when a Reception Desk is active.
+            // Downed patients are always rescued directly to beds; walking bleeding emergencies only bypass if enabled.
+            bool bleedingBypass = HospitalMod.Settings.EmergenciesBypassReception
+                && (sleeper.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f;
+            if (HospitalMod.Settings.EnableClinicalStagingAndReception
+                && data != null
+                && !data.CheckedInAtReception
+                && !sleeper.Downed
+                && !bleedingBypass
+                && WorkGiver_ReceptionCheckIn.FindReceptionDesk(sleeper.Map) != null)
+            {
+                __result = null;
+                return;
+            }
+
             bool wantsSurgery = sleeper.health.surgeryBills.Count > 0;
             bool roomTiersEnabled = HospitalMod.Settings.EnableRoomTiersAndWards;
 
@@ -82,10 +98,7 @@ public class Patients_BedFinder_Patch
                     fallbackBed ??= bed;
                 }
 
-                if (fallbackBed != null)
-                {
-                    __result = fallbackBed;
-                }
+                __result = fallbackBed;
                 return;
             }
 
@@ -94,7 +107,11 @@ public class Patients_BedFinder_Patch
             bool isCharity = data != null && data.IsCharityPatient;
             bool charityStandardOnly = isCharity && hospital.CharityProgram != null && hospital.CharityProgram.RestrictToStandardWard;
             bool isRehab = data != null && data.Type == PatientType.Rehab;
-            bool wantsIcu = data != null && (data.Type == PatientType.Disease || (sleeper.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f);
+            bool isRecoveryStage = HospitalMod.Settings.EnableClinicalStagingAndReception
+                && data != null && data.Stage == PatientStage.Recovery;
+            bool wantsIcu = !isRecoveryStage
+                && data != null
+                && (data.Type == PatientType.Disease || (sleeper.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f);
 
             Building_Bed bestBed = null;
             float bestScore = float.MinValue;
@@ -175,6 +192,11 @@ public class Patients_BedFinder_Patch
             {
                 __result = bestBed;
                 hospital.ApplyBedRoomToPatient(sleeper, bestBed);
+            }
+            else
+            {
+                // Never allow hospital patients to claim non-hospital colonist beds when all hospital beds are full
+                __result = null;
             }
         }
     }

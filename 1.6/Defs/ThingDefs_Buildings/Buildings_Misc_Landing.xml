@@ -55,5 +55,8 @@
             <ai_chillDestination>false</ai_chillDestination>
             <ai_neverTrashThis>true</ai_neverTrashThis>
         </building>
+        <comps>
+            <li Class="Hospital.CompProperties_HospitalWaitingSpot" />
+        </comps>
     </ThingDef>
 </Defs>

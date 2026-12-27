@@ -625,7 +625,7 @@
     <ShowRoomQualityAlerts>Mostrar alertas de qualidade (!) nas camas</ShowRoomQualityAlerts>
     <ShowRoomQualityAlertsTooltip>Exibe um ícone discreto (!) sobre camas Privadas/VIP cujo quarto está abaixo do padrão exigido.</ShowRoomQualityAlertsTooltip>
 
-    <HospitalToggleVisualsTooltip>Alternar Camada Visual Panorâmica do Hospital (Badges de pacientes/equipe e bolhas de emoção).\n\nLegenda do Anel de Estágio:\n• Vermelho (pulsando): Crítico / Caído\n• Roxo: Pré-Op / Cirurgia Pendente\n• Amarelo: Aguardando Cama\n• Azul: Em Tratamento / Recuperação</HospitalToggleVisualsTooltip>
+    <HospitalToggleVisualsTooltip>Alternar Camada Visual Panorâmica do Hospital (Badges de pacientes/equipe e bolhas de emoção).\n\nLegenda do Anel de Estágio:\n• Ciano (pulsando): Check-in na Recepção\n• Amarelo: Sala de Espera\n• Vermelho (pulsando): Crítico / UTI\n• Roxo: Pré-Op / Cirurgia\n• Verde: Estabilizado / Recuperação</HospitalToggleVisualsTooltip>
     <HospitalCase_Wounds>Ferimentos / Trauma</HospitalCase_Wounds>
     <HospitalCase_Disease>Doença</HospitalCase_Disease>
     <HospitalCase_Surgery>Cirurgia</HospitalCase_Surgery>
@@ -710,4 +710,119 @@
     <HospitalExchangeAcceptedBankFee>Intercâmbio aprovado com {0}! Bolsa de {1} depositada em {3} (taxa bancária de {2}, +25 XP de Prestígio).</HospitalExchangeAcceptedBankFee>
 
     <HospitalSliderFineControlTooltip>Clique: ±{0}\nShift + Clique: ±{1}\nCtrl + Clique: ±{2}\nOu digite o valor exato na caixa.</HospitalSliderFineControlTooltip>
+
+    <!-- Hospital Vivo Fase 2: Equipe 24h, Fluxo Clínico, Recepção, Salas de Espera Especializadas, Máquina de Vendas & Atratividade VIP -->
+    <EnableStaffSchedule>Ativar Escala de Equipe 24h (5 Papéis)</EnableStaffSchedule>
+    <EnableStaffScheduleTooltip>Desbloqueia a grade de turnos de 24h com 5 papéis (Médico, Enfermeiro, Atendente, Limpeza &amp; Manutenção, Segurança) e modos de plantão Flexível vs. Estrito, independente do horário de admissão.</EnableStaffScheduleTooltip>
+    <EnableClinicalStagingAndReception>Ativar Fluxo Clínico, Recepção &amp; Eventos da Espera</EnableClinicalStagingAndReception>
+    <EnableClinicalStagingAndReceptionTooltip>Ativa check-in com bônus na Mesa de Recepção, transferência automática de UTI/Cirurgia para Recuperação e eventos configuráveis de contágio e vômito na sala de espera. 100% opcional: funciona normalmente sem Recepção.</EnableClinicalStagingAndReceptionTooltip>
+    <ReceptionCheckInDurationSeconds>Duração do check-in na recepção</ReceptionCheckInDurationSeconds>
+    <ReceptionCheckInDurationSecondsTooltip>Tempo (em segundos reais na velocidade 1x) que o Atendente leva para concluir o check-in de um paciente na Mesa de Recepção (padrão: 5s).</ReceptionCheckInDurationSecondsTooltip>
+    <EmergenciesBypassReception>Permitir emergências andando furarem a recepção</EmergenciesBypassReception>
+    <EmergenciesBypassReceptionTooltip>DESLIGADO (padrão): mesmo pacientes sangrando forte (se estiverem andando) precisam passar pela fila da Recepção — se caírem na fila ou já chegarem caídos, a equipe os resgata direto para a cama, incentivando investir em recepção ágil.\nLIGADO: emergências com sangramento alto pulam a recepção automaticamente.</EmergenciesBypassReceptionTooltip>
+    <EnableWaitingRoomContagion>Ativar risco de contágio na sala de espera</EnableWaitingRoomContagion>
+    <EnableWaitingRoomContagionTooltip>Quando pacientes contagiosos (Doença) dividem a espera geral com outros pacientes, há chance de espalhar infecção. Crie uma Sala de Espera de Isolamento para evitar.</EnableWaitingRoomContagionTooltip>
+    <WaitingRoomContagionChance>Risco de contágio na sala de espera</WaitingRoomContagionChance>
+    <WaitingRoomContagionChanceTooltip>Chance relativa de contágio ao misturar pacientes contagiosos na espera geral (padrão: 15%).</WaitingRoomContagionChanceTooltip>
+    <EnableWaitingRoomVomit>Ativar náusea e vômito na sala de espera</EnableWaitingRoomVomit>
+    <EnableWaitingRoomVomitTooltip>Pacientes aguardando podem passar mal e vomitar no piso (alto para Doenças/Rehab, moderado para Trauma, baixíssimo para Cirurgia Agendada), mantendo a equipe de Limpeza ativa.</EnableWaitingRoomVomitTooltip>
+    <WaitingRoomVomitBaseChance>Chance base de vômito na espera</WaitingRoomVomitBaseChance>
+    <WaitingRoomVomitBaseChanceTooltip>Chance base de vômito enquanto esperam, multiplicada automaticamente pelo tipo de caso (padrão: 8%).</WaitingRoomVomitBaseChanceTooltip>
+
+    <HospitalTabStaff>Equipe (24h)</HospitalTabStaff>
+    <HospitalStaffHeader>Escala da Equipe do Hospital 24h (5 Papéis)</HospitalStaffHeader>
+    <HospitalStaffGlobalFlexible>Plantão Global: Flexível</HospitalStaffGlobalFlexible>
+    <HospitalStaffGlobalStrict>Plantão Global: Estrito</HospitalStaffGlobalStrict>
+    <HospitalStaffGlobalModeTooltip>Flexível: prioriza o papel no hospital e faz tarefas normais da colônia quando ocioso.\nEstrito: foca exclusivamente no papel designado no hospital durante todo o turno.</HospitalStaffGlobalModeTooltip>
+    <HospitalStaffEmpty>Nenhum colono disponível neste mapa.</HospitalStaffEmpty>
+    <HospitalStaffPawnTooltip>{0}\nMedicina: {1}  •  Social: {2}\nBotão esquerdo/arrastar pinta o papel selecionado; botão direito limpa.</HospitalStaffPawnTooltip>
+    <HospitalStaffMode_InheritGlobal>Global</HospitalStaffMode_InheritGlobal>
+    <HospitalStaffMode_Flexible>Flexível</HospitalStaffMode_Flexible>
+    <HospitalStaffMode_Strict>Estrito</HospitalStaffMode_Strict>
+    <HospitalStaffQuickDay>Dia</HospitalStaffQuickDay>
+    <HospitalStaffQuickNight>Noite</HospitalStaffQuickNight>
+    <HospitalStaffQuickClear>Limp</HospitalStaffQuickClear>
+
+    <HospitalStaffRole_None>Livre</HospitalStaffRole_None>
+    <HospitalStaffRole_Doctor>Médico</HospitalStaffRole_Doctor>
+    <HospitalStaffRole_Nurse>Enfermeiro</HospitalStaffRole_Nurse>
+    <HospitalStaffRole_Receptionist>Atendente</HospitalStaffRole_Receptionist>
+    <HospitalStaffRole_Janitor>Limpeza &amp; Manut.</HospitalStaffRole_Janitor>
+    <HospitalStaffRole_Security>Segurança</HospitalStaffRole_Security>
+
+    <HospitalStaffRoleShort_None></HospitalStaffRoleShort_None>
+    <HospitalStaffRoleShort_Doctor>M</HospitalStaffRoleShort_Doctor>
+    <HospitalStaffRoleShort_Nurse>E</HospitalStaffRoleShort_Nurse>
+    <HospitalStaffRoleShort_Receptionist>A</HospitalStaffRoleShort_Receptionist>
+    <HospitalStaffRoleShort_Janitor>L</HospitalStaffRoleShort_Janitor>
+    <HospitalStaffRoleShort_Security>S</HospitalStaffRoleShort_Security>
+
+    <HospitalStaffRoleDesc_None>Livre / Rotina normal da colônia.</HospitalStaffRoleDesc_None>
+    <HospitalStaffRoleDesc_Doctor>UTI, cirurgias, transfusões de sangue e casos críticos.</HospitalStaffRoleDesc_Doctor>
+    <HospitalStaffRoleDesc_Nurse>Curativos comuns, alimentação, transferências e apoio VIP.</HospitalStaffRoleDesc_Nurse>
+    <HospitalStaffRoleDesc_Receptionist>Check-in na Recepção, reabastecer e coletar caixa da Máquina de Vendas e Serviço de Quarto VIP.</HospitalStaffRoleDesc_Receptionist>
+    <HospitalStaffRoleDesc_Janitor>Prioridade máxima em limpar sangue/vômito e reparar móveis danificados do hospital.</HospitalStaffRoleDesc_Janitor>
+    <HospitalStaffRoleDesc_Security>Patrulha interna das alas, bônus de segurança VIP e resposta não-letal.</HospitalStaffRoleDesc_Security>
+
+    <HospitalReceptionInspect>Total de check-ins realizados: {0}</HospitalReceptionInspect>
+
+    <HospitalWaitingSpotInspect>{0}\nPerfis: {1}\nCasos: {2}</HospitalWaitingSpotInspect>
+    <HospitalWaitingFilterAll>Todos</HospitalWaitingFilterAll>
+    <HospitalWaitingConfigButton>Configurar Sala de Espera</HospitalWaitingConfigButton>
+    <HospitalWaitingConfigButtonDesc>Define nome personalizado, filtros de perfil (Comum/VIP/Caridade/Acompanhantes), tipos de caso e regra de transbordo.</HospitalWaitingConfigButtonDesc>
+    <HospitalWaitingConfigTitle>Sala de Espera Especializada</HospitalWaitingConfigTitle>
+    <HospitalWaitingCustomName>Nome da sala:</HospitalWaitingCustomName>
+    <HospitalWaitingPresetGeneral>Geral</HospitalWaitingPresetGeneral>
+    <HospitalWaitingPresetVip>Lounge VIP</HospitalWaitingPresetVip>
+    <HospitalWaitingPresetIsolation>Isolamento</HospitalWaitingPresetIsolation>
+    <HospitalWaitingPresetSurgery>Pré-Op</HospitalWaitingPresetSurgery>
+    <HospitalWaitingProfilesHeader>Perfis de Paciente Aceitos:</HospitalWaitingProfilesHeader>
+    <HospitalWaitingProfileStandard>Comum</HospitalWaitingProfileStandard>
+    <HospitalWaitingProfileVip>VIP</HospitalWaitingProfileVip>
+    <HospitalWaitingProfileCharity>Caridade</HospitalWaitingProfileCharity>
+    <HospitalWaitingProfileCompanions>Acompanhantes</HospitalWaitingProfileCompanions>
+    <HospitalWaitingCasesHeader>Tipos de Caso Aceitos:</HospitalWaitingCasesHeader>
+    <HospitalWaitingAllowOverflow>Permitir transbordo automático</HospitalWaitingAllowOverflow>
+    <HospitalWaitingAllowOverflowTooltip>Permite que outros pacientes aguardem aqui caso sua sala especializada esteja lotada ou ainda não exista.</HospitalWaitingAllowOverflowTooltip>
+    <HospitalWaitingContagionMsg>{0} pegou gripe ao dividir a espera geral com um paciente contagioso!</HospitalWaitingContagionMsg>
+
+    <HospitalVendingInspect>Estoque: {0}/{1}  |  Cofre: {2}/{3} prata\nPreço: {4} ({5} prata/item)</HospitalVendingInspect>
+    <HospitalVendingPriceGizmo>Preço: {0}</HospitalVendingPriceGizmo>
+    <HospitalVendingPriceGizmoDesc>Preço atual: {0} prata por lanche.\n• Custo/Gratuita (+Altruísta)\n• Justo (Neutro)\n• Superfaturada (+Corporativo, lucro alto)</HospitalVendingPriceGizmoDesc>
+    <HospitalVendingPrice_FreeOrCost>Custo / Barato</HospitalVendingPrice_FreeOrCost>
+    <HospitalVendingPrice_Fair>Justo</HospitalVendingPrice_Fair>
+    <HospitalVendingPrice_Overpriced>Superfaturado</HospitalVendingPrice_Overpriced>
+    <HospitalVendingCollectNow>Coletar Cofre ({0} Ag)</HospitalVendingCollectNow>
+    <HospitalVendingCollectNowDesc>Retira imediatamente toda a prata acumulada no cofre interno da máquina.</HospitalVendingCollectNowDesc>
+    <HospitalVendingCollectedMsg>Coletados {0} de prata da máquina de vendas do hospital.</HospitalVendingCollectedMsg>
+
+    <HospitalVipAttractivenessLine>Atratividade VIP: {0}  •  Beleza dos Quartos: {1}  •  Beleza dos Corredores: {2}</HospitalVipAttractivenessLine>
+    <HospitalVipAttractivenessNoSuite>Atratividade VIP: 0% (construa e marque uma Suíte VIP para atrair VIPs)  •  Quartos: {0}  •  Corredores: {1}</HospitalVipAttractivenessNoSuite>
+    <HospitalVipAttractivenessTooltip>Composição da Chance de Chegada VIP:\n• Base (com Suíte VIP): {0}\n• Bônus de Prestígio: +{1}\n• Luxo da Melhor Suíte VIP: +{2}\n• Beleza do Hospital e Corredores: {3}\n• Bônus de Segurança Ativa: +{4}</HospitalVipAttractivenessTooltip>
+
+    <HospitalReceptionAutoToggle>Auto Check-in</HospitalReceptionAutoToggle>
+    <HospitalReceptionAutoToggleDesc>DESLIGADO (recomendado): pacientes recém-chegados aguardam na Recepção até um Atendente fazer o check-in (casos críticos com sangramento alto ainda furam a fila por emergência).\nLIGADO: pacientes fazem auto check-in após uma breve espera caso nenhum Atendente apareça.</HospitalReceptionAutoToggleDesc>
+    <HospitalReceptionAutoOn>Auto check-in: LIGADO (fallback após breve espera)</HospitalReceptionAutoOn>
+    <HospitalReceptionAutoOff>Auto check-in: DESLIGADO (exige Atendente)</HospitalReceptionAutoOff>
+    <HospitalFloatCheckedIn>Check-in ✓</HospitalFloatCheckedIn>
+
+    <HospitalStage_CheckIn>Check-in na Recepção</HospitalStage_CheckIn>
+    <HospitalFlow_CheckIn>Check-in</HospitalFlow_CheckIn>
+    <HospitalFlow_Waiting>Espera</HospitalFlow_Waiting>
+    <HospitalFlow_Icu>UTI / Cuidado</HospitalFlow_Icu>
+    <HospitalFlow_Surgery>Cirurgia</HospitalFlow_Surgery>
+    <HospitalFlow_Recovery>Recuperação</HospitalFlow_Recovery>
+    <HospitalFlowPrefix>Fluxo clínico: {0}</HospitalFlowPrefix>
+    <HospitalFloatStagePostOp>Pós-Op → Recuperação</HospitalFloatStagePostOp>
+    <HospitalFloatStageIcuToRecovery>UTI → Recuperação</HospitalFloatStageIcuToRecovery>
+
+    <HospitalVendingInspectReal>Estoque: {0}/{1}  |  Cofre: {2}/{3} prata\nPreço: {4} ({5}% do valor de mercado do item)</HospitalVendingInspectReal>
+    <HospitalVendingContentsLine>Dentro: {0}</HospitalVendingContentsLine>
+    <HospitalVendingItemsGizmo>Itens ({0})</HospitalVendingItemsGizmo>
+    <HospitalVendingItemsGizmoDesc>Escolha quais comidas, lanches e bebidas reais do estoque da colônia os Atendentes devem abastecer nesta Máquina de Vendas.</HospitalVendingItemsGizmoDesc>
+    <HospitalVendingPriceGizmoDescReal>Margem atual: {0}% do valor de mercado do item.\n• Custo/Barato (75%, +Altruísta)\n• Justo (135%, Neutro)\n• Superfaturado (240%, +Corporativo)</HospitalVendingPriceGizmoDescReal>
+    <HospitalVendingConfigTitle>Máquina de Vendas — Itens à Venda</HospitalVendingConfigTitle>
+    <HospitalVendingConfigDesc>Selecione itens reais da sua base para os Atendentes abastecerem na máquina (1 item real = 1 unidade vendida).</HospitalVendingConfigDesc>
+    <HospitalVendingSelectAll>Marcar Todos</HospitalVendingSelectAll>
+    <HospitalVendingSelectNone>Limpar Todos</HospitalVendingSelectNone>
 </LanguageData>

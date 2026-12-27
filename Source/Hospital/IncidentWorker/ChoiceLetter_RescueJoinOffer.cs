@@ -44,7 +44,7 @@ namespace Hospital
 
         public static void SendOffer(Pawn candidate, Pawn rescuer)
         {
-            if (candidate == null || candidate.Dead || candidate.Destroyed || candidate.Faction == Faction.OfPlayer)
+            if (candidate == null || candidate.Destroyed || candidate.MapHeld == null || candidate.health == null || candidate.Dead || candidate.Faction == Faction.OfPlayer)
             {
                 return;
             }
@@ -54,10 +54,12 @@ namespace Hospital
             }
 
             LetterDef def = DefDatabase<LetterDef>.GetNamedSilentFail("Hospital_RescueJoinOffer") ?? LetterDefOf.PositiveEvent;
-            TaggedString title = "HospitalRescueJoinOfferTitle".Translate(candidate.LabelShortCap);
+            string shortLabel = candidate.Name != null ? candidate.LabelShortCap : (candidate.KindLabel ?? "Pawn");
+            string fullLabel = candidate.Name != null ? candidate.NameFullColored.Resolve() : shortLabel;
+            TaggedString title = "HospitalRescueJoinOfferTitle".Translate(shortLabel);
             TaggedString text = rescuer != null
-                ? "HospitalRescueJoinOfferTextWithRescuer".Translate(candidate.NameFullColored, rescuer.NameFullColored, candidate.Named("PAWN"))
-                : "HospitalRescueJoinOfferText".Translate(candidate.NameFullColored, candidate.Named("PAWN"));
+                ? "HospitalRescueJoinOfferTextWithRescuer".Translate(fullLabel, rescuer.NameFullColored, candidate.Named("PAWN"))
+                : "HospitalRescueJoinOfferText".Translate(fullLabel, candidate.Named("PAWN"));
 
             ChoiceLetter_RescueJoinOffer letter = LetterMaker.MakeLetter(title, text, def) as ChoiceLetter_RescueJoinOffer;
             if (letter == null)

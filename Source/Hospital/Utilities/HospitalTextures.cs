@@ -10,6 +10,11 @@ namespace Hospital.Utilities
         public static readonly Texture2D ToggleRoomOverlay = ContentFinder<Texture2D>.Get("UI/Hospital/ToggleRoomOverlay", false);
         public static readonly Texture2D AlertRoomWarning = ContentFinder<Texture2D>.Get("UI/Hospital/Alert_RoomWarning", false);
 
+        // Vending Machine Status Icons
+        public static readonly Texture2D VendingEmpty = ContentFinder<Texture2D>.Get("UI/Hospital/Vending_Empty", false);
+        public static readonly Texture2D VendingCashFull = ContentFinder<Texture2D>.Get("UI/Hospital/Vending_CashFull", false);
+        public static readonly Texture2D VendingEmptyAndCashFull = ContentFinder<Texture2D>.Get("UI/Hospital/Vending_EmptyAndCashFull", false);
+
         // Patient Badges
         public static readonly Texture2D PatientWounds = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Wounds", false);
         public static readonly Texture2D PatientDisease = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Disease", false);

@@ -14,6 +14,19 @@
     <prioritizeSustains>true</prioritizeSustains>
   </WorkGiverDef>
   <WorkGiverDef>
+    <defName>Hospital_FieldFirstAid</defName>
+    <label>perform emergency first aid on downed patients</label>
+    <giverClass>Hospital.WorkGiver_HospitalFieldFirstAid</giverClass>
+    <workType>Doctor</workType>
+    <verb>tend</verb>
+    <gerund>tending</gerund>
+    <priorityInType>112</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <prioritizeSustains>true</prioritizeSustains>
+  </WorkGiverDef>
+  <WorkGiverDef>
     <defName>Hospital_TrainMedicine</defName>
     <label>study anatomy</label>
     <giverClass>Hospital.WorkGiver_TrainMedicine</giverClass>
@@ -24,6 +37,78 @@
     <requiredCapacities>
       <li>Manipulation</li>
       <li>Sight</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_ReceptionCheckIn</defName>
+    <label>check in hospital patients</label>
+    <giverClass>Hospital.WorkGiver_ReceptionCheckIn</giverClass>
+    <workType>BasicWorker</workType>
+    <verb>check in</verb>
+    <gerund>checking in</gerund>
+    <priorityInType>95</priorityInType>
+    <requiredCapacities>
+      <li>Talking</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_CollectVendingCash</defName>
+    <label>collect vending machine silver</label>
+    <giverClass>Hospital.WorkGiver_CollectVendingCash</giverClass>
+    <workType>Hauling</workType>
+    <verb>collect silver from</verb>
+    <gerund>collecting silver from</gerund>
+    <priorityInType>86</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_RestockVending</defName>
+    <label>restock vending machine</label>
+    <giverClass>Hospital.WorkGiver_RestockVendingMachine</giverClass>
+    <workType>Hauling</workType>
+    <verb>restock</verb>
+    <gerund>restocking</gerund>
+    <priorityInType>85</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_VipRoomService</defName>
+    <label>deliver VIP room service</label>
+    <giverClass>Hospital.WorkGiver_VipRoomService</giverClass>
+    <workType>BasicWorker</workType>
+    <verb>serve</verb>
+    <gerund>serving</gerund>
+    <priorityInType>80</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_SecurityPatrol</defName>
+    <label>patrol hospital wards</label>
+    <giverClass>Hospital.WorkGiver_HospitalSecurityPatrol</giverClass>
+    <workType>Warden</workType>
+    <verb>patrol</verb>
+    <gerund>patrolling</gerund>
+    <priorityInType>15</priorityInType>
+    <requiredCapacities>
+      <li>Moving</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_StaffReceptionPost</defName>
+    <label>staff hospital reception desk</label>
+    <giverClass>Hospital.WorkGiver_StaffReceptionPost</giverClass>
+    <workType>BasicWorker</workType>
+    <verb>staff reception at</verb>
+    <gerund>staffing reception at</gerund>
+    <priorityInType>10</priorityInType>
+    <requiredCapacities>
+      <li>Moving</li>
     </requiredCapacities>
   </WorkGiverDef>
 </Defs>

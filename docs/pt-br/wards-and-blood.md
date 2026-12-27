@@ -83,6 +83,31 @@ Funciona perfeitamente com ou sem a **DLC Biotech**:
 ### Banco de Sangue
 - Agende a operação voluntária **`Coletar bolsa de sangue`** em colonos saudáveis para manter seu estoque sempre cheio.
 
+---
+
+## Equipe 24h, Recepção, Espera Especializada e Máquina de Vendas
+
+<div class="module-tags">
+  <span class="module-tags-label">Módulos:</span>
+  <ModuleTag id="wards" />
+</div>
+
+Ative <code>Ativar Escala de Equipe 24h (5 Papéis)</code> e <code>Ativar Fluxo Clínico, Recepção &amp; Eventos da Espera</code> nas Configurações do Mod (ou clique em qualquer **Preset de Overhaul**). Todas as estruturas novas são **100% opcionais** e fazem fallback limpo quando não construídas.
+
+### Escala de Equipe 24h (Aba `Equipe (24h)`)
+- Pinte blocos de 24 horas usando 5 pincéis de papel (**Médico**, **Enfermeiro**, **Atendente**, **Limpeza & Manutenção**, **Segurança**), independente do horário de admissão (`openingHours`).
+- **Modo Flexível vs. Estrito** (global ou por colono): *Flexível* prioriza o papel no hospital e faz tarefas da colônia quando ocioso; *Estrito* mantém o colono focado exclusivamente no papel do hospital durante todo o turno.
+
+### Recepção, Fluxo Clínico e Salas de Espera Especializadas
+- **Mesa de Recepção (`Hospital_ReceptionDesk`):** Pacientes recém-chegados (não críticos) fazem check-in com um Atendente e ganham bônus inicial de confiança/avaliação (com auto-check-in limpo caso ninguém atenda).
+- **Fluxo Clínico em Estágios:** Pacientes estabilizados na UTI ou pós-cirúrgicos liberam automaticamente camas críticas e migram para quartos de recuperação (Enfermaria/Privado/VIP) quando disponíveis.
+- **Salas de Espera Especializadas (`HospitalWaitingSpot`):** Clique em **Configurar Sala de Espera** para definir nome personalizado, filtros de perfil (*Comum / VIP / Caridade / Acompanhantes*), filtros de caso (*Ferimentos / Doença / Cirurgia / Rehab*) e transbordo automático. Misturar pacientes contagiosos (`Doença`) na espera geral gera risco configurável de contágio (`WaitingRoomContagionChance`), e pacientes esperando podem passar mal e vomitar (`WaitingRoomVomitBaseChance`, escalado por tipo de caso).
+
+### Máquina de Vendas, Serviço de Quarto VIP e Atratividade VIP
+- **Máquina de Vendas (`Hospital_VendingMachine`):** Vende lanches/bebidas para pacientes não-VIP na espera e acumula prata no cofre interno. Atendentes reabastecem e coletam o caixa. Preço configurável (*Custo/Barato* `[+Altruísta]`, *Justo*, *Superfaturado* `[+Corporativo]`), sprite dinâmico Cheia/Vazia e 3 ícones de estado (*Sem produtos*, *Cofre cheio*, *Ambos*).
+- **Serviço de Quarto VIP:** Atendentes/Enfermeiros levam refeições finas/luxuosas diretamente às Suítes VIP, gerando satisfação e receita extra.
+- **Beleza do Hospital & Atratividade VIP:** Exibida ao vivo na aba `Quartos & Salas`. Sem Suíte VIP marcada, a chance normal de chegada VIP é estritamente `0%`; com Suíte VIP, escala com Prestígio, Luxo da Suíte, Beleza dos Quartos/Corredores e Segurança ativa.
+
 <div class="search-keywords">
-Palavras-chave: vip, suite vip, nivel de quarto, classe de cama, uti, isolamento, rehab, psiquiatrica, sala de espera, cadeiras, transfusao de sangue, hemogen, bolsa de sangue, perda de sangue, biotech
+Palavras-chave: vip, suite vip, atratividade vip, beleza, nivel de quarto, classe de cama, uti, isolamento, rehab, psiquiatrica, sala de espera, espera especializada, contagio, vomito, recepcao, maquina de vendas, cofre, servico vip, equipe 24h, escala, turnos, limpeza, atendente, enfermeiro, seguranca, transfusao de sangue, hemogen, bolsa de sangue, perda de sangue, biotech
 </div>

@@ -625,7 +625,7 @@
     <ShowRoomQualityAlerts>Show room quality warning icons on beds</ShowRoomQualityAlerts>
     <ShowRoomQualityAlertsTooltip>Shows a discreet warning icon (!) over Private/VIP beds whose room currently falls below standard.</ShowRoomQualityAlertsTooltip>
 
-    <HospitalToggleVisualsTooltip>Toggle Hospital Panoramic Visuals (Patient/Staff badges &amp; emotion bubbles).\n\nStage Ring Legend:\n• Red (pulsing): Critical / Downed\n• Purple: Pre-Op / Pending Surgery\n• Yellow: Waiting for Bed\n• Blue: Recovering in Bed</HospitalToggleVisualsTooltip>
+    <HospitalToggleVisualsTooltip>Toggle Hospital Panoramic Visuals (Patient/Staff badges &amp; emotion bubbles).\n\nStage Ring Legend:\n• Cyan (pulsing): Reception Check-In\n• Yellow: Waiting Room\n• Red (pulsing): Critical / ICU\n• Purple: Pre-Op / Surgery\n• Green: Stabilized / Recovery</HospitalToggleVisualsTooltip>
     <HospitalCase_Wounds>Wounds / Trauma</HospitalCase_Wounds>
     <HospitalCase_Disease>Disease</HospitalCase_Disease>
     <HospitalCase_Surgery>Surgery</HospitalCase_Surgery>
@@ -710,4 +710,119 @@
     <HospitalExchangeAcceptedBankFee>Exchange program approved with {0}! {1} tuition deposited into {3} ({2} bank fee, +25 Prestige XP).</HospitalExchangeAcceptedBankFee>
 
     <HospitalSliderFineControlTooltip>Click: ±{0}\nShift + Click: ±{1}\nCtrl + Click: ±{2}\nOr type any exact value in the box.</HospitalSliderFineControlTooltip>
+
+    <!-- Living Hospital Phase 2: 24h Staff Schedule, Clinical Staging, Reception, Specialized Waiting Rooms, Vending Machine & VIP Attractiveness -->
+    <EnableStaffSchedule>Enable 24h Hospital Staff Schedule (5 Roles)</EnableStaffSchedule>
+    <EnableStaffScheduleTooltip>Unlocks a 24-hour multi-role shift grid (Doctor, Nurse, Receptionist, Janitor &amp; Maintenance, Security) with Flexible vs. Strict duty modes, independent of admission hours.</EnableStaffScheduleTooltip>
+    <EnableClinicalStagingAndReception>Enable Clinical Staging, Reception &amp; Waiting Events</EnableClinicalStagingAndReception>
+    <EnableClinicalStagingAndReceptionTooltip>Enables Reception Desk check-in bonuses, automatic ICU/Surgery-to-Recovery bed transfers, and configurable waiting-room contagion &amp; vomit events. Completely optional: works cleanly without a Reception Desk.</EnableClinicalStagingAndReceptionTooltip>
+    <ReceptionCheckInDurationSeconds>Reception check-in duration</ReceptionCheckInDurationSeconds>
+    <ReceptionCheckInDurationSecondsTooltip>Time (in real seconds at 1x speed) a Receptionist takes to check in a patient at the Reception Desk (default: 5s).</ReceptionCheckInDurationSecondsTooltip>
+    <EmergenciesBypassReception>Allow walking emergencies to bypass reception</EmergenciesBypassReception>
+    <EmergenciesBypassReceptionTooltip>OFF (default): even heavily bleeding walking patients must queue at the Reception Desk (if they collapse or arrive downed, staff will rescue them straight to a bed) — rewarding fast, well-staffed reception.\nON: critically bleeding patients skip reception automatically.</EmergenciesBypassReceptionTooltip>
+    <EnableWaitingRoomContagion>Enable waiting-room contagion risk</EnableWaitingRoomContagion>
+    <EnableWaitingRoomContagionTooltip>When contagious (Disease) patients share a general waiting room with non-disease patients, there is a chance of spreading infection. Build an Isolation Waiting Room to prevent it.</EnableWaitingRoomContagionTooltip>
+    <WaitingRoomContagionChance>Waiting-room contagion risk</WaitingRoomContagionChance>
+    <WaitingRoomContagionChanceTooltip>Relative chance of infection spreading when mixing contagious patients in a general waiting room (default: 15%).</WaitingRoomContagionChanceTooltip>
+    <EnableWaitingRoomVomit>Enable waiting-room nausea &amp; vomit</EnableWaitingRoomVomit>
+    <EnableWaitingRoomVomitTooltip>Waiting patients may occasionally feel sick and vomit on the floor (highest for Disease/Rehab, moderate for Trauma, very low for Scheduled Surgery), keeping Janitors busy.</EnableWaitingRoomVomitTooltip>
+    <WaitingRoomVomitBaseChance>Waiting-room vomit base chance</WaitingRoomVomitBaseChance>
+    <WaitingRoomVomitBaseChanceTooltip>Base chance of nausea episodes while waiting, scaled automatically by case type (default: 8%).</WaitingRoomVomitBaseChanceTooltip>
+
+    <HospitalTabStaff>Staff (24h)</HospitalTabStaff>
+    <HospitalStaffHeader>24h Hospital Staff Schedule (5 Roles)</HospitalStaffHeader>
+    <HospitalStaffGlobalFlexible>Global Duty Mode: Flexible</HospitalStaffGlobalFlexible>
+    <HospitalStaffGlobalStrict>Global Duty Mode: Strict</HospitalStaffGlobalStrict>
+    <HospitalStaffGlobalModeTooltip>Flexible: prioritizes hospital role tasks and does normal colony work when idle.\nStrict: stays focused exclusively on the assigned hospital role during the shift.</HospitalStaffGlobalModeTooltip>
+    <HospitalStaffEmpty>No colonists available on this map.</HospitalStaffEmpty>
+    <HospitalStaffPawnTooltip>{0}\nMedicine: {1}  •  Social: {2}\nLeft-click/drag to paint selected role; Right-click to clear.</HospitalStaffPawnTooltip>
+    <HospitalStaffMode_InheritGlobal>Global</HospitalStaffMode_InheritGlobal>
+    <HospitalStaffMode_Flexible>Flexible</HospitalStaffMode_Flexible>
+    <HospitalStaffMode_Strict>Strict</HospitalStaffMode_Strict>
+    <HospitalStaffQuickDay>Day</HospitalStaffQuickDay>
+    <HospitalStaffQuickNight>Night</HospitalStaffQuickNight>
+    <HospitalStaffQuickClear>Clr</HospitalStaffQuickClear>
+
+    <HospitalStaffRole_None>Off-Shift</HospitalStaffRole_None>
+    <HospitalStaffRole_Doctor>Doctor</HospitalStaffRole_Doctor>
+    <HospitalStaffRole_Nurse>Nurse</HospitalStaffRole_Nurse>
+    <HospitalStaffRole_Receptionist>Receptionist</HospitalStaffRole_Receptionist>
+    <HospitalStaffRole_Janitor>Janitor &amp; Maint.</HospitalStaffRole_Janitor>
+    <HospitalStaffRole_Security>Security</HospitalStaffRole_Security>
+
+    <HospitalStaffRoleShort_None></HospitalStaffRoleShort_None>
+    <HospitalStaffRoleShort_Doctor>D</HospitalStaffRoleShort_Doctor>
+    <HospitalStaffRoleShort_Nurse>N</HospitalStaffRoleShort_Nurse>
+    <HospitalStaffRoleShort_Receptionist>R</HospitalStaffRoleShort_Receptionist>
+    <HospitalStaffRoleShort_Janitor>J</HospitalStaffRoleShort_Janitor>
+    <HospitalStaffRoleShort_Security>S</HospitalStaffRoleShort_Security>
+
+    <HospitalStaffRoleDesc_None>Free / Normal colony schedule.</HospitalStaffRoleDesc_None>
+    <HospitalStaffRoleDesc_Doctor>ICU, surgeries, blood transfusions, and critical care.</HospitalStaffRoleDesc_Doctor>
+    <HospitalStaffRoleDesc_Nurse>Standard tending, feeding, transfers, and VIP care support.</HospitalStaffRoleDesc_Nurse>
+    <HospitalStaffRoleDesc_Receptionist>Reception check-in, Vending Machine restock &amp; cashbox collection, and VIP Room Service.</HospitalStaffRoleDesc_Receptionist>
+    <HospitalStaffRoleDesc_Janitor>High-priority cleaning of blood/vomit and repairing damaged hospital furniture.</HospitalStaffRoleDesc_Janitor>
+    <HospitalStaffRoleDesc_Security>Internal ward patrols, VIP security bonus, and non-lethal response.</HospitalStaffRoleDesc_Security>
+
+    <HospitalReceptionInspect>Total patients checked in: {0}</HospitalReceptionInspect>
+
+    <HospitalWaitingSpotInspect>{0}\nProfiles: {1}\nCases: {2}</HospitalWaitingSpotInspect>
+    <HospitalWaitingFilterAll>All</HospitalWaitingFilterAll>
+    <HospitalWaitingConfigButton>Configure Waiting Room</HospitalWaitingConfigButton>
+    <HospitalWaitingConfigButtonDesc>Set custom name, patient profile filters (Standard/VIP/Charity/Companions), case type filters, and overflow rules.</HospitalWaitingConfigButtonDesc>
+    <HospitalWaitingConfigTitle>Specialized Waiting Room</HospitalWaitingConfigTitle>
+    <HospitalWaitingCustomName>Room name:</HospitalWaitingCustomName>
+    <HospitalWaitingPresetGeneral>General</HospitalWaitingPresetGeneral>
+    <HospitalWaitingPresetVip>VIP Lounge</HospitalWaitingPresetVip>
+    <HospitalWaitingPresetIsolation>Isolation</HospitalWaitingPresetIsolation>
+    <HospitalWaitingPresetSurgery>Pre-Op</HospitalWaitingPresetSurgery>
+    <HospitalWaitingProfilesHeader>Accepted Patient Profiles:</HospitalWaitingProfilesHeader>
+    <HospitalWaitingProfileStandard>Standard</HospitalWaitingProfileStandard>
+    <HospitalWaitingProfileVip>VIP</HospitalWaitingProfileVip>
+    <HospitalWaitingProfileCharity>Charity</HospitalWaitingProfileCharity>
+    <HospitalWaitingProfileCompanions>Companions</HospitalWaitingProfileCompanions>
+    <HospitalWaitingCasesHeader>Accepted Case Types:</HospitalWaitingCasesHeader>
+    <HospitalWaitingAllowOverflow>Allow automatic overflow</HospitalWaitingAllowOverflow>
+    <HospitalWaitingAllowOverflowTooltip>Allows other patients to wait here if their specialized waiting room is full or not built yet.</HospitalWaitingAllowOverflowTooltip>
+    <HospitalWaitingContagionMsg>{0} caught the flu while sharing a general waiting room with a contagious patient!</HospitalWaitingContagionMsg>
+
+    <HospitalVendingInspect>Stock: {0}/{1}  |  Cashbox: {2}/{3} silver\nPricing: {4} ({5} silver/item)</HospitalVendingInspect>
+    <HospitalVendingPriceGizmo>Pricing: {0}</HospitalVendingPriceGizmo>
+    <HospitalVendingPriceGizmoDesc>Current price: {0} silver per snack.\n• Cost/Free (+Altruistic)\n• Fair (Neutral)\n• Overpriced (+Corporate, high profit)</HospitalVendingPriceGizmoDesc>
+    <HospitalVendingPrice_FreeOrCost>Cost / Cheap</HospitalVendingPrice_FreeOrCost>
+    <HospitalVendingPrice_Fair>Fair</HospitalVendingPrice_Fair>
+    <HospitalVendingPrice_Overpriced>Overpriced</HospitalVendingPrice_Overpriced>
+    <HospitalVendingCollectNow>Collect Cashbox ({0} Ag)</HospitalVendingCollectNow>
+    <HospitalVendingCollectNowDesc>Immediately drop all silver stored in the vending machine cashbox.</HospitalVendingCollectNowDesc>
+    <HospitalVendingCollectedMsg>Collected {0} silver from the hospital vending machine.</HospitalVendingCollectedMsg>
+
+    <HospitalVipAttractivenessLine>VIP Attractiveness: {0}  •  Hospital Beauty: {1}  •  Corridors Beauty: {2}</HospitalVipAttractivenessLine>
+    <HospitalVipAttractivenessNoSuite>VIP Attractiveness: 0% (build &amp; mark a VIP Suite to attract VIPs)  •  Hospital Beauty: {0}  •  Corridors: {1}</HospitalVipAttractivenessNoSuite>
+    <HospitalVipAttractivenessTooltip>VIP Arrival Chance Breakdown:\n• Base (with VIP Suite): {0}\n• Prestige Tier Bonus: +{1}\n• Best VIP Suite Luxury: +{2}\n• Hospital &amp; Corridor Beauty: {3}\n• Active Security Bonus: +{4}</HospitalVipAttractivenessTooltip>
+
+    <HospitalReceptionAutoToggle>Auto Check-In</HospitalReceptionAutoToggle>
+    <HospitalReceptionAutoToggleDesc>OFF (recommended): arriving patients wait at the Reception Desk until a Receptionist checks them in (critical bleeding cases still bypass in emergencies).\nON: patients auto-check-in after a short wait if no Receptionist arrives.</HospitalReceptionAutoToggleDesc>
+    <HospitalReceptionAutoOn>Auto check-in: ON (fallback after short wait)</HospitalReceptionAutoOn>
+    <HospitalReceptionAutoOff>Auto check-in: OFF (requires Receptionist)</HospitalReceptionAutoOff>
+    <HospitalFloatCheckedIn>Checked In ✓</HospitalFloatCheckedIn>
+
+    <HospitalStage_CheckIn>Reception Check-In</HospitalStage_CheckIn>
+    <HospitalFlow_CheckIn>Check-In</HospitalFlow_CheckIn>
+    <HospitalFlow_Waiting>Waiting</HospitalFlow_Waiting>
+    <HospitalFlow_Icu>ICU / Care</HospitalFlow_Icu>
+    <HospitalFlow_Surgery>Surgery</HospitalFlow_Surgery>
+    <HospitalFlow_Recovery>Recovery</HospitalFlow_Recovery>
+    <HospitalFlowPrefix>Clinical flow: {0}</HospitalFlowPrefix>
+    <HospitalFloatStagePostOp>Post-Op → Recovery</HospitalFloatStagePostOp>
+    <HospitalFloatStageIcuToRecovery>ICU → Recovery</HospitalFloatStageIcuToRecovery>
+
+    <HospitalVendingInspectReal>Stock: {0}/{1}  |  Cashbox: {2}/{3} silver\nPricing: {4} ({5}% of item market value)</HospitalVendingInspectReal>
+    <HospitalVendingContentsLine>Inside: {0}</HospitalVendingContentsLine>
+    <HospitalVendingItemsGizmo>Items ({0})</HospitalVendingItemsGizmo>
+    <HospitalVendingItemsGizmoDesc>Choose which real food, snacks, and social drinks from your colony stockpiles Receptionists will load into this Vending Machine.</HospitalVendingItemsGizmoDesc>
+    <HospitalVendingPriceGizmoDescReal>Current markup: {0}% of item market value.\n• Cost/Cheap (75%, +Altruistic)\n• Fair (135%, Neutral)\n• Overpriced (240%, +Corporate)</HospitalVendingPriceGizmoDescReal>
+    <HospitalVendingConfigTitle>Vending Machine — Items for Sale</HospitalVendingConfigTitle>
+    <HospitalVendingConfigDesc>Select real items from your colony that Receptionists will haul into this machine (1 real item = 1 unit sold).</HospitalVendingConfigDesc>
+    <HospitalVendingSelectAll>Select All</HospitalVendingSelectAll>
+    <HospitalVendingSelectNone>Clear All</HospitalVendingSelectNone>
 </LanguageData>

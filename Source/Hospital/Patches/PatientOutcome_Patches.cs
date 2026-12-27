@@ -20,15 +20,22 @@ public class PatientOutcome_Patches
 
     internal static bool ShouldInterceptAutoJoin(Pawn pawn, Faction newFaction)
     {
-        if (newFaction != Faction.OfPlayer || !HospitalMod.Settings.PreventPatientsFromJoining)
+        if (!HospitalMod.Settings.PreventPatientsFromJoining || Current.ProgramState != ProgramState.Playing)
         {
             return false;
         }
-        if (Current.ProgramState != ProgramState.Playing)
+        Faction playerFaction = Faction.OfPlayerSilentFail;
+        if (playerFaction == null || newFaction != playerFaction)
         {
             return false;
         }
-        if (pawn == null || pawn.Dead || pawn.Destroyed || pawn.Faction == Faction.OfPlayer)
+        if (pawn == null || pawn.Destroyed || pawn.MapHeld == null || pawn.Faction == playerFaction)
+        {
+            return false;
+        }
+        // Guard pawn.health before checking pawn.Dead: during PawnGenerator.TryGenerateNewPawnInternal,
+        // SetFactionDirect runs before PawnComponentsUtility.CreateInitialComponents initializes pawn.health.
+        if (pawn.health == null || pawn.Dead)
         {
             return false;
         }
@@ -55,8 +62,13 @@ public class PatientOutcome_Patches
         {
             return false;
         }
-        // Allow vanilla interactive choice letters where the player already clicked Accept
-        if (IsFromVanillaAcceptChoiceLetter())
+        // Allow character-editing mods (Character Editor, Prepare Carefully, etc.) when their UI is open
+        if (IsCharacterEditorWindowOpen())
+        {
+            return false;
+        }
+        // Allow vanilla interactive choice letters, pawn generation, loading, and character-editor actions
+        if (IsAllowedCallerStack())
         {
             return false;
         }
@@ -71,12 +83,36 @@ public class PatientOutcome_Patches
         return false;
     }
 
-    private static bool IsFromVanillaAcceptChoiceLetter()
+    private static bool IsCharacterEditorWindowOpen()
+    {
+        WindowStack stack = Find.WindowStack;
+        if (stack == null) return false;
+        var windows = stack.Windows;
+        for (int i = 0; i < windows.Count; i++)
+        {
+            string typeName = windows[i]?.GetType().FullName;
+            if (string.IsNullOrEmpty(typeName)) continue;
+            if (typeName.IndexOf("CharacterEditor", StringComparison.OrdinalIgnoreCase) >= 0
+                || typeName.IndexOf("PrepareCarefully", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsAllowedCallerStack()
     {
         string trace = Environment.StackTrace;
         if (string.IsNullOrEmpty(trace)) return false;
         return trace.IndexOf("ChoiceLetter_AcceptJoiner", StringComparison.Ordinal) >= 0
-            || trace.IndexOf("ChoiceLetter_AcceptCreepJoiner", StringComparison.Ordinal) >= 0;
+            || trace.IndexOf("ChoiceLetter_AcceptCreepJoiner", StringComparison.Ordinal) >= 0
+            || trace.IndexOf("PawnGenerator", StringComparison.Ordinal) >= 0
+            || trace.IndexOf("CharacterEditor", StringComparison.OrdinalIgnoreCase) >= 0
+            || trace.IndexOf("PrepareCarefully", StringComparison.OrdinalIgnoreCase) >= 0
+            || trace.IndexOf("Scribe", StringComparison.Ordinal) >= 0
+            || trace.IndexOf("DebugActions", StringComparison.Ordinal) >= 0
+            || trace.IndexOf("DebugTools", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>
@@ -186,7 +222,9 @@ public class PatientOutcome_Patches
         [HarmonyPostfix]
         public static void Postfix(Pawn __instance, Faction newFaction)
         {
-            if (newFaction != Faction.OfPlayer) return;
+            if (Current.ProgramState != ProgramState.Playing) return;
+            Faction playerFaction = Faction.OfPlayerSilentFail;
+            if (playerFaction == null || newFaction != playerFaction) return;
             __instance?.MapHeld?.GetComponent<HospitalMapComponent>()?.StopBeingPatient(__instance);
         }
     }
@@ -235,6 +273,37 @@ public class PatientOutcome_Patches
             }
             ChoiceLetter_RescueJoinOffer.SendOffer(pawn, by);
             return false;
+        }
+    }
+
+    /*
+     * In RimWorld 1.7, Pawn_HealthTracker.MakeUndowned directly checks mindState.WillJoinColonyIfRescued,
+     * calls SetFaction(OfPlayer), and immediately shows the vanilla "joined colony" message/letter even if
+     * SetFaction was cancelled. Clearing willJoinColonyIfRescuedInt BEFORE MakeUndowned runs prevents the
+     * bogus "joined" message from ever appearing alongside our Accept/Decline choice letter.
+     */
+    [HarmonyPatch(typeof(Pawn_HealthTracker), "MakeUndowned")]
+    public static class MakeUndowned_InterceptRescueJoin_Patch
+    {
+        [HarmonyPrefix]
+        public static void Prefix(Pawn_HealthTracker __instance)
+        {
+            if (!HospitalMod.Settings.PreventPatientsFromJoining || Current.ProgramState != ProgramState.Playing) return;
+            Pawn pawn = __instance?.pawn;
+            if (pawn == null || pawn.Dead || pawn.Destroyed || pawn.IsPrisoner || pawn.IsSlave) return;
+            Faction playerFaction = Faction.OfPlayerSilentFail;
+            if (playerFaction == null || pawn.Faction == playerFaction) return;
+            if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike) return;
+
+            if (pawn.mindState != null && pawn.mindState.WillJoinColonyIfRescued)
+            {
+                pawn.mindState.willJoinColonyIfRescuedInt = false;
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message($"[Hospital] Intercepted MakeUndowned rescue-join for '{pawn.LabelShort}' — sending Accept/Decline choice letter without vanilla join message.");
+                }
+                ChoiceLetter_RescueJoinOffer.SendOffer(pawn, null);
+            }
         }
     }
 

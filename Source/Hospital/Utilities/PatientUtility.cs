@@ -340,6 +340,14 @@ namespace Hospital.Utilities
                 baseScore += hospital.Specializations.GetPatientRatingBonus();
             }
             baseScore += RoomTierUtility.GetRoomRatingDelta(patientData);
+            if (patientData != null)
+            {
+                baseScore += patientData.ReceptionConfidenceBonus;
+                float beautySample = patientData.ObservedCorridorBeautySamples > 0
+                    ? patientData.AverageObservedCorridorBeauty
+                    : (hospital != null ? hospital.CachedCorridorBeauty : 0f);
+                baseScore += Mathf.Clamp(beautySample * 0.025f, -0.08f, 0.08f);
+            }
             return baseScore;
         }
         

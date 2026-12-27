@@ -83,6 +83,31 @@ Works seamlessly with or without the **Biotech DLC**:
 ### Blood Bank
 - Schedule the voluntary **`Draw blood bag`** medical bill on healthy colonists to build up your hospital's blood reserve.
 
+---
+
+## 24h Hospital Staff, Reception, Specialized Waiting & Vending
+
+<div class="module-tags">
+  <span class="module-tags-label">Modules:</span>
+  <ModuleTag id="wards" />
+</div>
+
+Enable <code>Enable 24h Hospital Staff Schedule (5 Roles)</code> and <code>Enable Clinical Staging, Reception &amp; Waiting Events</code> in Mod Settings (or click any **Overhaul Preset**). Every new building is **100% optional** and falls back cleanly if not built.
+
+### 24h Multi-Role Staff Schedule (`Staff (24h)` Tab)
+- Paint 24-hour shift blocks using 5 role brushes (**Doctor**, **Nurse**, **Receptionist**, **Janitor & Maintenance**, **Security**), independent of patient `openingHours`.
+- **Flexible vs. Strict Duty Mode** (global or per colonist): *Flexible* prioritizes the hospital role and falls back to colony tasks when idle; *Strict* keeps the colonist dedicated strictly to their hospital role during the shift.
+
+### Reception, Clinical Staging & Specialized Waiting Rooms
+- **Hospital Reception Desk (`Hospital_ReceptionDesk`):** Arriving non-critical patients check in with a Receptionist for a trust/rating bonus (or auto-check-in cleanly if unattended).
+- **Clinical Staging:** Stabilized ICU patients and post-op Surgery patients automatically release critical beds and transfer to Standard/Private/VIP recovery rooms when available.
+- **Specialized Waiting Rooms (`HospitalWaitingSpot`):** Click **Configure Waiting Room** to set a custom name, profile filters (*Standard / VIP / Charity / Companions*), case filters (*Wounds / Disease / Surgery / Rehab*), and overflow rules. Mixing contagious (`Disease`) patients in a general waiting room carries configurable contagion risk (`WaitingRoomContagionChance`), and waiting patients may experience case-scaled nausea/vomit (`WaitingRoomVomitBaseChance`).
+
+### Vending Machine, VIP Room Service & VIP Attractiveness
+- **Hospital Vending Machine (`Hospital_VendingMachine`):** Sells snacks/drinks to waiting non-VIP patients and stores silver in an internal cashbox. Receptionists restock it and collect the silver. Choose pricing (*Cost/Cheap* `[+Altruistic]`, *Fair*, or *Overpriced* `[+Corporate]`), with dynamic Full/Empty artwork and 3 status icons (*Empty*, *Cashbox Full*, *Both*).
+- **VIP Room Service:** Receptionists/Nurses deliver fine/lavish meals directly to VIP Suites for extra satisfaction and revenue.
+- **Hospital Beauty & VIP Attractiveness:** Shown live in the `Rooms & Wards` tab. Without a marked VIP Suite, normal VIP arrival chance is strictly `0%`; with a VIP Suite, chance scales with Prestige, Suite Luxury, Hospital & Corridor Beauty, and active Security.
+
 <div class="search-keywords">
-Keywords: vip, vip suite, room tier, bed class, icu, quarantine, rehab, psychiatric, waiting room, hospitalwaitingspot, chairs, blood transfusion, hemogen, blood bag, blood loss, biotech, draw blood
+Keywords: vip, vip suite, vip attractiveness, beauty, room tier, bed class, icu, quarantine, rehab, psychiatric, waiting room, specialized waiting, contagion, vomit, reception desk, vending machine, cashbox, vip room service, staff schedule, 24h shifts, janitor, receptionist, nurse, security, blood transfusion, hemogen, blood bag, blood loss, biotech, draw blood
 </div>

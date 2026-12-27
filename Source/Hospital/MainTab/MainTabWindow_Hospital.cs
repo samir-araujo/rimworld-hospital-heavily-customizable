@@ -14,7 +14,8 @@ namespace Hospital.MainTab
             Overview = 1,
             Specializations = 2,
             AcademyContracts = 3,
-            Rooms = 4
+            Rooms = 4,
+            Staff = 5
         }
 
         private static PawnTableDef pawnTableDef;
@@ -24,6 +25,8 @@ namespace Hospital.MainTab
         private Vector2 academyScrollPos = Vector2.zero;
         private Vector2 contractsScrollPos = Vector2.zero;
         private Vector2 roomsScrollPos = Vector2.zero;
+        private Vector2 staffScrollPos = Vector2.zero;
+        private HospitalStaffRole selectedStaffBrush = HospitalStaffRole.Doctor;
 
         private static readonly Color GoldColor = new Color(1f, 0.84f, 0.25f);
         private static readonly Color MutedStarColor = new Color(0.45f, 0.45f, 0.45f);
@@ -41,7 +44,8 @@ namespace Hospital.MainTab
             HospitalMod.Settings.EnableReputationSystem
             || HospitalMod.Settings.EnableRoomTiersAndWards
             || HospitalMod.Settings.EnableMedicalAcademy
-            || HospitalMod.Settings.EnableFactionContracts;
+            || HospitalMod.Settings.EnableFactionContracts
+            || HospitalMod.Settings.EnableStaffSchedule;
 
         public override float ExtraTopSpace => HasAnyExtraTabs ? 38f : 0f;
 
@@ -54,7 +58,7 @@ namespace Hospital.MainTab
                 {
                     if (currentTab != HospitalTab.Patients)
                     {
-                        float desiredHeight = (currentTab == HospitalTab.Specializations || currentTab == HospitalTab.AcademyContracts || currentTab == HospitalTab.Rooms)
+                        float desiredHeight = (currentTab == HospitalTab.Specializations || currentTab == HospitalTab.AcademyContracts || currentTab == HospitalTab.Rooms || currentTab == HospitalTab.Staff)
                             ? 580f
                             : (HospitalCharterUtility.IsEnabled || AlliedDefenseUtility.IsEnabled ? 610f : 520f);
                         return new Vector2(Mathf.Max(baseSize.x, 1080f), Mathf.Max(baseSize.y, desiredHeight));
@@ -97,6 +101,10 @@ namespace Hospital.MainTab
             {
                 SwitchTab(HospitalTab.Patients);
             }
+            if (currentTab == HospitalTab.Staff && !HospitalMod.Settings.EnableStaffSchedule)
+            {
+                SwitchTab(HospitalTab.Patients);
+            }
 
             HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
             DrawTopBar(new Rect(rect.x, rect.y, rect.width, 32f), hospital);
@@ -119,6 +127,11 @@ namespace Hospital.MainTab
             {
                 Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
                 DrawRoomsTab(bodyRect, hospital);
+            }
+            else if (currentTab == HospitalTab.Staff)
+            {
+                Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
+                DrawStaffTab(bodyRect, hospital);
             }
             else
             {
@@ -177,10 +190,19 @@ namespace Hospital.MainTab
                 string roomsLabel = warnCount > 0
                     ? $"{"HospitalTabRooms".Translate()} (⚠{warnCount})"
                     : "HospitalTabRooms".Translate().ToString();
-                float roomsW = Mathf.Max(120f, Text.CalcSize(roomsLabel).x + 22f);
+                float roomsW = Mathf.Max(110f, Text.CalcSize(roomsLabel).x + 20f);
                 Rect roomsTabRect = new Rect(cursorX, barRect.y, roomsW, 28f);
                 DrawTabButton(roomsTabRect, roomsLabel, currentTab == HospitalTab.Rooms, () => SwitchTab(HospitalTab.Rooms));
                 cursorX = roomsTabRect.xMax + 6f;
+            }
+
+            if (HospitalMod.Settings.EnableStaffSchedule)
+            {
+                string staffLabel = "HospitalTabStaff".Translate();
+                float staffW = Mathf.Max(105f, Text.CalcSize(staffLabel).x + 20f);
+                Rect staffTabRect = new Rect(cursorX, barRect.y, staffW, 28f);
+                DrawTabButton(staffTabRect, staffLabel, currentTab == HospitalTab.Staff, () => SwitchTab(HospitalTab.Staff));
+                cursorX = staffTabRect.xMax + 6f;
             }
 
             float rightStart = cursorX + 8f;
@@ -713,7 +735,7 @@ namespace Hospital.MainTab
             if (hospital?.RoomOverlay == null) return;
             hospital.RoomOverlay.EnsureFresh(force: true);
 
-            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 56f);
+            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 82f);
             Widgets.DrawMenuSection(headerRect);
             Rect hInner = headerRect.ContractedBy(10f);
 
@@ -732,7 +754,27 @@ namespace Hospital.MainTab
             Widgets.Label(new Rect(hInner.x, hInner.y - 2f, toggleBtn.x - hInner.x - 10f, 26f), "HospitalRoomsHeader".Translate());
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(0.82f, 0.86f, 0.92f);
-            Widgets.Label(new Rect(hInner.x, hInner.y + 22f, toggleBtn.x - hInner.x - 10f, 20f), "HospitalRoomsSubtitle".Translate());
+            Widgets.Label(new Rect(hInner.x, hInner.y + 22f, toggleBtn.x - hInner.x - 10f, 18f), "HospitalRoomsSubtitle".Translate());
+
+            // Phase 2: Hospital Beauty & VIP Attractiveness summary line
+            VipAttractivenessBreakdown vip = HospitalBeautyUtility.ComputeVipAttractiveness(hospital.map, hospital);
+            string vipLine = vip.HasVipSuite
+                ? "HospitalVipAttractivenessLine".Translate(
+                    vip.TotalChance.ToString("0%"),
+                    vip.HospitalBeautyAverage.ToString("0.0"),
+                    vip.CorridorBeautyAverage.ToString("0.0"))
+                : "HospitalVipAttractivenessNoSuite".Translate(
+                    vip.HospitalBeautyAverage.ToString("0.0"),
+                    vip.CorridorBeautyAverage.ToString("0.0"));
+            GUI.color = vip.HasVipSuite ? GoldColor : MutedStarColor;
+            Rect vipRect = new Rect(hInner.x, hInner.y + 42f, hInner.width, 20f);
+            Widgets.Label(vipRect, vipLine);
+            TooltipHandler.TipRegion(vipRect, "HospitalVipAttractivenessTooltip".Translate(
+                vip.BaseChance.ToString("0%"),
+                vip.PrestigeBonus.ToString("0%"),
+                vip.SuiteLuxuryBonus.ToString("0%"),
+                vip.BeautyBonus.ToString("+0%;-0%;0%"),
+                vip.SecurityBonus.ToString("0%")));
             GUI.color = Color.white;
             Text.Font = GameFont.Small;
 
@@ -1006,6 +1048,188 @@ namespace Hospital.MainTab
                 return;
             }
             Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        private void DrawStaffTab(Rect rect, HospitalMapComponent hospital)
+        {
+            if (hospital?.StaffSchedule == null) return;
+            HospitalStaffSchedule sched = hospital.StaffSchedule;
+
+            // Top brush selector + global duty mode bar
+            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 84f);
+            Widgets.DrawMenuSection(headerRect);
+            Rect hInner = headerRect.ContractedBy(10f);
+
+            float modeBtnW = 230f;
+            Rect modeBtnRect = new Rect(hInner.xMax - modeBtnW, hInner.y, modeBtnW, 28f);
+            string modeLabel = sched.GlobalStrictDutyMode
+                ? "HospitalStaffGlobalStrict".Translate()
+                : "HospitalStaffGlobalFlexible".Translate();
+            TooltipHandler.TipRegion(modeBtnRect, "HospitalStaffGlobalModeTooltip".Translate());
+            if (Widgets.ButtonText(modeBtnRect, modeLabel))
+            {
+                sched.GlobalStrictDutyMode = !sched.GlobalStrictDutyMode;
+            }
+
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(hInner.x, hInner.y - 2f, modeBtnRect.x - hInner.x - 10f, 26f), "HospitalStaffHeader".Translate());
+            Text.Font = GameFont.Small;
+
+            // Role Paint Brushes
+            float brushY = hInner.y + 34f;
+            float brushGap = 6f;
+            int roleCount = 6;
+            float brushW = (hInner.width - brushGap * (roleCount - 1)) / roleCount;
+            for (int r = 0; r < roleCount; r++)
+            {
+                HospitalStaffRole role = (HospitalStaffRole)r;
+                Rect bRect = new Rect(hInner.x + r * (brushW + brushGap), brushY, brushW, 28f);
+                Color roleCol = HospitalStaffSchedule.GetRoleColor(role);
+                Widgets.DrawBoxSolid(bRect, roleCol * (selectedStaffBrush == role ? 0.95f : 0.45f));
+                if (selectedStaffBrush == role)
+                {
+                    GUI.color = Color.white;
+                    Widgets.DrawBox(bRect, 2);
+                }
+                else
+                {
+                    GUI.color = new Color(0.85f, 0.85f, 0.85f);
+                }
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(bRect, HospitalStaffSchedule.GetRoleLabel(role));
+                Text.Anchor = TextAnchor.UpperLeft;
+                GUI.color = Color.white;
+                TooltipHandler.TipRegion(bRect, HospitalStaffSchedule.GetRoleTooltip(role));
+                if (Widgets.ButtonInvisible(bRect))
+                {
+                    selectedStaffBrush = role;
+                }
+            }
+
+            // 24h Schedule Grid
+            Rect gridOuter = new Rect(rect.x, headerRect.yMax + 10f, rect.width, rect.height - headerRect.height - 10f);
+            Widgets.DrawMenuSection(gridOuter);
+            Rect gInner = gridOuter.ContractedBy(10f);
+
+            List<Pawn> colonists = hospital.map.mapPawns.FreeColonistsSpawned;
+            if (colonists == null || colonists.Count == 0)
+            {
+                GUI.color = MutedStarColor;
+                Widgets.Label(gInner, "HospitalStaffEmpty".Translate());
+                GUI.color = Color.white;
+                return;
+            }
+
+            float nameColW = 148f;
+            float modeColW = 92f;
+            float quickColW = 114f;
+            float hoursX = gInner.x + nameColW + modeColW + 8f;
+            float hoursW = gInner.width - nameColW - modeColW - quickColW - 14f;
+            float hourCellW = hoursW / 24f;
+            int curHour = GenLocalDate.HourOfDay(hospital.map);
+
+            // Hour header row
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            for (int h = 0; h < 24; h++)
+            {
+                Rect hrRect = new Rect(hoursX + h * hourCellW, gInner.y, hourCellW, 20f);
+                if (h == curHour)
+                {
+                    Widgets.DrawBoxSolid(hrRect, new Color(1f, 0.84f, 0.25f, 0.25f));
+                    GUI.color = GoldColor;
+                }
+                Widgets.Label(hrRect, h.ToString());
+                GUI.color = Color.white;
+            }
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.Font = GameFont.Small;
+
+            float rowH = 30f;
+            Rect listRect = new Rect(gInner.x, gInner.y + 24f, gInner.width, gInner.height - 24f);
+            Rect viewRect = new Rect(0f, 0f, listRect.width - 16f, colonists.Count * (rowH + 4f));
+            Widgets.BeginScrollView(listRect, ref staffScrollPos, viewRect);
+
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Pawn c = colonists[i];
+                if (c == null || c.Dead) continue;
+
+                float ry = i * (rowH + 4f);
+                Rect rowRect = new Rect(0f, ry, viewRect.width, rowH);
+                Widgets.DrawBoxSolid(rowRect, i % 2 == 0 ? new Color(0.14f, 0.16f, 0.19f, 0.75f) : new Color(0.17f, 0.19f, 0.22f, 0.75f));
+
+                // Colonist name + Medical/Social quick hint
+                int medLvl = c.skills?.GetSkill(SkillDefOf.Medicine)?.Level ?? 0;
+                int socLvl = c.skills?.GetSkill(SkillDefOf.Social)?.Level ?? 0;
+                Rect nameRect = new Rect(6f, ry + 4f, nameColW - 8f, 22f);
+                Widgets.Label(nameRect, c.LabelShortCap.Truncate(nameRect.width));
+                TooltipHandler.TipRegion(nameRect, "HospitalStaffPawnTooltip".Translate(c.LabelShortCap, medLvl, socLvl));
+
+                // Per-colonist Duty Mode cycle button
+                StaffDutyMode pMode = sched.GetDutyModeSetting(c);
+                string pModeStr = $"HospitalStaffMode_{pMode}".Translate();
+                Rect pModeRect = new Rect(nameColW, ry + 3f, modeColW - 4f, 24f);
+                Text.Font = GameFont.Tiny;
+                if (Widgets.ButtonText(pModeRect, pModeStr))
+                {
+                    sched.SetDutyModeSetting(c, (StaffDutyMode)(((int)pMode + 1) % 3));
+                }
+                Text.Font = GameFont.Small;
+
+                // 24h cells (click or drag to paint selected role brush)
+                float localHoursX = nameColW + modeColW + 4f;
+                for (int h = 0; h < 24; h++)
+                {
+                    Rect cell = new Rect(localHoursX + h * hourCellW, ry + 3f, hourCellW - 1f, rowH - 6f);
+                    HospitalStaffRole cellRole = sched.GetRoleAtHour(c, h);
+                    Color col = HospitalStaffSchedule.GetRoleColor(cellRole);
+                    if (h == curHour) col *= 1.25f;
+                    Widgets.DrawBoxSolid(cell, col);
+
+                    if (cellRole != HospitalStaffRole.None)
+                    {
+                        Text.Font = GameFont.Tiny;
+                        Text.Anchor = TextAnchor.MiddleCenter;
+                        Widgets.Label(cell, HospitalStaffSchedule.GetRoleShortLabel(cellRole));
+                        Text.Anchor = TextAnchor.UpperLeft;
+                        Text.Font = GameFont.Small;
+                    }
+
+                    if (Mouse.IsOver(cell))
+                    {
+                        Widgets.DrawBox(cell, 1);
+                        if (Input.GetMouseButton(0))
+                        {
+                            sched.SetRoleAtHour(c, h, selectedStaffBrush);
+                        }
+                        else if (Input.GetMouseButton(1))
+                        {
+                            sched.SetRoleAtHour(c, h, HospitalStaffRole.None);
+                        }
+                    }
+                }
+
+                // Quick shift buttons: Day (6-18), Night (18-6), Clear
+                float qx = localHoursX + hoursW + 4f;
+                float qbw = (quickColW - 10f) / 3f;
+                Text.Font = GameFont.Tiny;
+                if (Widgets.ButtonText(new Rect(qx, ry + 3f, qbw, 24f), "HospitalStaffQuickDay".Translate()))
+                {
+                    sched.FillRange(c, 6, 18, selectedStaffBrush);
+                }
+                if (Widgets.ButtonText(new Rect(qx + qbw + 2f, ry + 3f, qbw, 24f), "HospitalStaffQuickNight".Translate()))
+                {
+                    sched.FillRange(c, 18, 6, selectedStaffBrush);
+                }
+                if (Widgets.ButtonText(new Rect(qx + (qbw + 2f) * 2f, ry + 3f, qbw, 24f), "HospitalStaffQuickClear".Translate()))
+                {
+                    sched.ClearPawn(c);
+                }
+                Text.Font = GameFont.Small;
+            }
+
+            Widgets.EndScrollView();
         }
 
         private static string BuildStarsString(int filled, int total)

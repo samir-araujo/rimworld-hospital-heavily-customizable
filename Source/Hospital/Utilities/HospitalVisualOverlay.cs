@@ -37,10 +37,11 @@ namespace Hospital.Utilities
         private static readonly Dictionary<int, float> LastBubbleRealTimeByPawn = new Dictionary<int, float>();
 
         // Stage ring colors for patient badges
+        private static readonly Color StageCheckInColor = new Color(0.22f, 0.85f, 0.92f);
         private static readonly Color StageCriticalColor = new Color(0.95f, 0.26f, 0.26f);
         private static readonly Color StageSurgeryColor = new Color(0.75f, 0.42f, 0.96f);
         private static readonly Color StageWaitingColor = new Color(0.96f, 0.78f, 0.24f);
-        private static readonly Color StageRecoveringColor = new Color(0.32f, 0.76f, 0.95f);
+        private static readonly Color StageRecoveringColor = new Color(0.28f, 0.84f, 0.48f);
 
         public static bool IsPanoramicActive =>
             HospitalMod.Settings.EnablePanoramicVisuals && QuickVisualsVisible;
@@ -149,6 +150,8 @@ namespace Hospital.Utilities
                 }
             }
 
+            DrawVendingMachineStatusIcons(map, viewRect);
+
             if (HospitalMod.Settings.EnableRoomTiersAndWards && roomOverlay != null)
             {
                 if (HospitalMod.Settings.ShowRoomQualityAlerts && (IsPanoramicActive || HospitalRoomOverlay.ShowRoomQualityOverlay))
@@ -190,7 +193,7 @@ namespace Hospital.Utilities
 
                 // Circular stage ring around the badge (smooth & non-intrusive)
                 Color ringColor = GetPatientStageColor(pawn, data);
-                if (ringColor == StageCriticalColor)
+                if (ringColor == StageCriticalColor || ringColor == StageCheckInColor)
                 {
                     float pulse = 0.65f + 0.35f * Mathf.Sin(Time.realtimeSinceStartup * 6f);
                     ringColor.a = pulse;
@@ -249,16 +252,20 @@ namespace Hospital.Utilities
         public static string GetPatientStageLabel(Pawn pawn, PatientData data)
         {
             if (pawn == null || data == null) return "HospitalStage_Recovering".Translate();
+            if (HospitalMod.Settings.EnableClinicalStagingAndReception && !data.CheckedInAtReception)
+            {
+                return "HospitalStage_CheckIn".Translate();
+            }
             float bleed = pawn.health?.hediffSet?.BleedRateTotal ?? 0f;
-            if (bleed > 0.35f || (pawn.Downed && !pawn.InBed()))
+            if (bleed > 0.35f || (pawn.Downed && !pawn.InBed()) || data.Stage == PatientStage.CriticalIcu)
             {
                 return "HospitalStage_Critical".Translate();
             }
-            if (data.HasPendingSurgeryBill)
+            if (data.HasPendingSurgeryBill || data.Stage == PatientStage.Surgery)
             {
                 return "HospitalStage_PreOp".Translate();
             }
-            if (!pawn.InBed())
+            if (!pawn.InBed() || data.Stage == PatientStage.WaitingRoom)
             {
                 return "HospitalStage_Waiting".Translate();
             }
@@ -267,23 +274,61 @@ namespace Hospital.Utilities
 
         public static string GetPatientBadgeSummary(Pawn pawn, PatientData data)
         {
-            return "HospitalPatientInspectStatus".Translate(
+            string stageText = GetPatientStageLabel(pawn, data);
+            string baseLine = "HospitalPatientInspectStatus".Translate(
                 GetPatientCaseLabel(data),
-                GetPatientStageLabel(pawn, data));
+                stageText);
+
+            if (HospitalMod.Settings.EnableClinicalStagingAndReception && data != null)
+            {
+                string flow = BuildClinicalFlowTrack(pawn, data);
+                if (!string.IsNullOrEmpty(flow))
+                {
+                    baseLine += "\n" + flow;
+                }
+            }
+            return baseLine;
+        }
+
+        private static string BuildClinicalFlowTrack(Pawn pawn, PatientData data)
+        {
+            string sCheckIn = "HospitalFlow_CheckIn".Translate();
+            string sWait = "HospitalFlow_Waiting".Translate();
+            string sTreat = data.Type == PatientType.Surgery
+                ? "HospitalFlow_Surgery".Translate().ToString()
+                : "HospitalFlow_Icu".Translate().ToString();
+            string sRec = "HospitalFlow_Recovery".Translate();
+
+            int activeIdx;
+            if (!data.CheckedInAtReception) activeIdx = 0;
+            else if (data.Stage == PatientStage.CriticalIcu || data.Stage == PatientStage.Surgery) activeIdx = 2;
+            else if (!pawn.InBed() || data.Stage == PatientStage.WaitingRoom) activeIdx = 1;
+            else activeIdx = 3;
+
+            string[] steps = { sCheckIn, sWait, sTreat, sRec };
+            for (int i = 0; i < steps.Length; i++)
+            {
+                if (i == activeIdx) steps[i] = $"[{steps[i]}]";
+            }
+            return "HospitalFlowPrefix".Translate(string.Join(" → ", steps));
         }
 
         private static Color GetPatientStageColor(Pawn pawn, PatientData data)
         {
+            if (HospitalMod.Settings.EnableClinicalStagingAndReception && data != null && !data.CheckedInAtReception)
+            {
+                return StageCheckInColor;
+            }
             float bleed = pawn.health?.hediffSet?.BleedRateTotal ?? 0f;
-            if (bleed > 0.35f || (pawn.Downed && !pawn.InBed()))
+            if (bleed > 0.35f || (pawn.Downed && !pawn.InBed()) || (data != null && data.Stage == PatientStage.CriticalIcu))
             {
                 return StageCriticalColor;
             }
-            if (data.HasPendingSurgeryBill)
+            if ((data != null && data.HasPendingSurgeryBill) || (data != null && data.Stage == PatientStage.Surgery))
             {
                 return StageSurgeryColor;
             }
-            if (!pawn.InBed())
+            if (!pawn.InBed() || (data != null && data.Stage == PatientStage.WaitingRoom))
             {
                 return StageWaitingColor;
             }
@@ -305,21 +350,73 @@ namespace Hospital.Utilities
                 }
             }
 
-            // Academy Mentors & Residents (Stage 1 staff visibility; Phase 2 expands to full 5-role 24h schedule)
-            if (HospitalAcademy.IsEnabled && hospital.Academy != null && HospitalTextures.StaffDoctor != null)
+            // Phase 2: 24h Hospital Staff Schedule active role badges (hidden off-shift)
+            List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
             {
-                List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
-                for (int i = 0; i < colonists.Count; i++)
+                Pawn c = colonists[i];
+                if (c == null || c.Dead || !viewRect.Contains(c.Position)) continue;
+
+                Texture2D tex = null;
+                if (HospitalStaffSchedule.IsEnabled && hospital.StaffSchedule != null)
                 {
-                    Pawn c = colonists[i];
-                    if (c == null || c.Dead || !viewRect.Contains(c.Position)) continue;
+                    HospitalStaffRole activeRole = hospital.StaffSchedule.GetCurrentRole(c, map);
+                    tex = GetStaffRoleTexture(activeRole);
+                }
+
+                // Fallback to Academy badges if colonist has no active 24h staff role right now
+                if (tex == null && HospitalAcademy.IsEnabled && hospital.Academy != null)
+                {
                     AcademyRole role = hospital.Academy.GetRole(c);
-                    if (role == AcademyRole.None) continue;
-                    Texture2D tex = role == AcademyRole.Mentor ? HospitalTextures.StaffDoctor : HospitalTextures.StaffNurse;
-                    if (tex != null)
-                    {
-                        DrawWorldIcon(c.DrawPos + new Vector3(0.32f, 0f, 0.56f), badgeSize, tex);
-                    }
+                    if (role == AcademyRole.Mentor) tex = HospitalTextures.StaffDoctor;
+                    else if (role == AcademyRole.Resident) tex = HospitalTextures.StaffNurse;
+                }
+
+                if (tex != null)
+                {
+                    DrawWorldIcon(c.DrawPos + new Vector3(0.32f, 0f, 0.56f), badgeSize, tex);
+                }
+            }
+        }
+
+        private static Texture2D GetStaffRoleTexture(HospitalStaffRole role)
+        {
+            switch (role)
+            {
+                case HospitalStaffRole.Doctor: return HospitalTextures.StaffDoctor;
+                case HospitalStaffRole.Nurse: return HospitalTextures.StaffNurse;
+                case HospitalStaffRole.Receptionist: return HospitalTextures.StaffReceptionist;
+                case HospitalStaffRole.Janitor: return HospitalTextures.StaffJanitor;
+                case HospitalStaffRole.Security: return HospitalTextures.StaffSecurity;
+                default: return null;
+            }
+        }
+
+        private static ThingDef _vendingDef;
+
+        private static void DrawVendingMachineStatusIcons(Map map, CellRect viewRect)
+        {
+            _vendingDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_VendingMachine");
+            if (_vendingDef == null) return;
+
+            List<Building> machines = map.listerBuildings.AllBuildingsColonistOfDef(_vendingDef);
+            if (machines == null || machines.Count == 0) return;
+
+            for (int i = 0; i < machines.Count; i++)
+            {
+                if (!(machines[i] is Building_HospitalVendingMachine vm) || !vm.Spawned) continue;
+                if (!viewRect.Contains(vm.Position)) continue;
+
+                bool empty = vm.IsEmpty;
+                bool cashFull = vm.IsCashboxFull;
+                if (!empty && !cashFull) continue;
+
+                Texture2D icon = (empty && cashFull)
+                    ? HospitalTextures.VendingEmptyAndCashFull
+                    : (empty ? HospitalTextures.VendingEmpty : HospitalTextures.VendingCashFull);
+                if (icon != null)
+                {
+                    DrawWorldIcon(vm.DrawPos + new Vector3(0.28f, 0f, 0.42f), 22f, icon);
                 }
             }
         }
@@ -396,13 +493,23 @@ namespace Hospital.Utilities
                 Vector2 uiPos = Find.Camera.WorldToScreenPoint(worldPos) / Prefs.UIScale;
                 uiPos.y = UI.screenHeight - uiPos.y;
 
-                string label = snap.HasWarning
+                string wardText = snap.HasSurgeryBed
+                    ? "HospitalRoomSurgeryTag".Translate().ToString()
+                    : RoomTierUtility.GetWardTypeLabel(snap.PrimaryWardType);
+                string classText = RoomTierUtility.GetBedClassLabel(snap.HighestBedClass);
+                string tierText = snap.HasWarning
                     ? $"⚠ {RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier)}"
                     : RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier);
-                Vector2 textSize = Text.CalcSize(label);
-                Rect bgRect = new Rect(uiPos.x - (textSize.x + 12f) * 0.5f, uiPos.y - 10f, textSize.x + 12f, 20f);
 
-                Widgets.DrawBoxSolid(bgRect, new Color(0.08f, 0.10f, 0.12f, 0.80f));
+                string line1 = $"{wardText} • {classText}";
+                string label = $"{line1}\n{tierText}";
+                float w1 = Text.CalcSize(line1).x;
+                float w2 = Text.CalcSize(tierText).x;
+                float boxW = Mathf.Max(w1, w2) + 14f;
+                float boxH = 34f;
+                Rect bgRect = new Rect(uiPos.x - boxW * 0.5f, uiPos.y - boxH * 0.5f, boxW, boxH);
+
+                Widgets.DrawBoxSolid(bgRect, new Color(0.08f, 0.10f, 0.12f, 0.84f));
                 Color border = HospitalRoomOverlay.GetSnapshotColor(snap);
                 border.a = 0.95f;
                 GUI.color = border;

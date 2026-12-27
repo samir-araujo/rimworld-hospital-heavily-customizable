@@ -80,6 +80,16 @@ public class Settings : ModSettings
     public float EmotionBubbleCooldownSeconds = 8f;
     public bool ShowRoomQualityAlerts = true;
 
+    // Phase 2: 24h Staff Schedule, Clinical Staging, Reception & Waiting Room Events
+    public bool EnableStaffSchedule = false;
+    public bool EnableClinicalStagingAndReception = false;
+    public float ReceptionCheckInDurationSeconds = 5f;
+    public bool EmergenciesBypassReception = false;
+    public bool EnableWaitingRoomContagion = true;
+    public float WaitingRoomContagionChance = 0.15f;
+    public bool EnableWaitingRoomVomit = true;
+    public float WaitingRoomVomitBaseChance = 0.08f;
+
     // Difficulty tuning - all defaults reproduce the original hardcoded behaviour.
     public float GoodwillGainMultiplier = 1f;
     public int DeathGoodwillPenalty = 10;
@@ -155,6 +165,15 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EmotionBubbleCooldownSeconds, "emotionBubbleCooldownSeconds", 8f);
         Scribe_Values.Look(ref ShowRoomQualityAlerts, "showRoomQualityAlerts", true);
 
+        Scribe_Values.Look(ref EnableStaffSchedule, "enableStaffSchedule", false);
+        Scribe_Values.Look(ref EnableClinicalStagingAndReception, "enableClinicalStagingAndReception", false);
+        Scribe_Values.Look(ref ReceptionCheckInDurationSeconds, "receptionCheckInDurationSeconds", 5f);
+        Scribe_Values.Look(ref EmergenciesBypassReception, "emergenciesBypassReception", false);
+        Scribe_Values.Look(ref EnableWaitingRoomContagion, "enableWaitingRoomContagion", true);
+        Scribe_Values.Look(ref WaitingRoomContagionChance, "waitingRoomContagionChance", 0.15f);
+        Scribe_Values.Look(ref EnableWaitingRoomVomit, "enableWaitingRoomVomit", true);
+        Scribe_Values.Look(ref WaitingRoomVomitBaseChance, "waitingRoomVomitBaseChance", 0.08f);
+
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
         Scribe_Values.Look(ref DeathGoodwillPenalty, "deathGoodwillPenalty", 10);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
@@ -171,6 +190,8 @@ public class Settings : ModSettings
             + (EnableReputationSystem && EnableAlignmentSystem ? 200f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 50f : 0f)
             + (EnablePanoramicVisuals ? 175f : 0f)
+            + (EnableClinicalStagingAndReception ? 265f : 0f)
+            + 70f
             + (EnableBloodTransfusions ? 50f : 0f)
             + (EnableNicheEvents ? 50f : 0f)
             + (EnableAlliedDefense ? 50f : 0f)
@@ -401,6 +422,70 @@ public class Settings : ModSettings
                 "ShowRoomQualityAlerts".Translate(),
                 ref ShowRoomQualityAlerts,
                 "ShowRoomQualityAlertsTooltip".Translate());
+        }
+
+        listingStandard.CheckboxLabeled(
+            "EnableStaffSchedule".Translate(),
+            ref EnableStaffSchedule,
+            "EnableStaffScheduleTooltip".Translate());
+
+        listingStandard.CheckboxLabeled(
+            "EnableClinicalStagingAndReception".Translate(),
+            ref EnableClinicalStagingAndReception,
+            "EnableClinicalStagingAndReceptionTooltip".Translate());
+
+        if (EnableClinicalStagingAndReception)
+        {
+            listingStandard.SliderLabeled(
+                "ReceptionCheckInDurationSeconds".Translate(),
+                ref ReceptionCheckInDurationSeconds,
+                null,
+                1f,
+                20f,
+                "ReceptionCheckInDurationSecondsTooltip".Translate(),
+                step: 1f,
+                unit: "s");
+
+            listingStandard.CheckboxLabeled(
+                "EmergenciesBypassReception".Translate(),
+                ref EmergenciesBypassReception,
+                "EmergenciesBypassReceptionTooltip".Translate());
+
+            listingStandard.CheckboxLabeled(
+                "EnableWaitingRoomContagion".Translate(),
+                ref EnableWaitingRoomContagion,
+                "EnableWaitingRoomContagionTooltip".Translate());
+
+            if (EnableWaitingRoomContagion)
+            {
+                listingStandard.SliderLabeled(
+                    "WaitingRoomContagionChance".Translate(),
+                    ref WaitingRoomContagionChance,
+                    null,
+                    0f,
+                    0.50f,
+                    "WaitingRoomContagionChanceTooltip".Translate(),
+                    step: 0.05f,
+                    isPercent: true);
+            }
+
+            listingStandard.CheckboxLabeled(
+                "EnableWaitingRoomVomit".Translate(),
+                ref EnableWaitingRoomVomit,
+                "EnableWaitingRoomVomitTooltip".Translate());
+
+            if (EnableWaitingRoomVomit)
+            {
+                listingStandard.SliderLabeled(
+                    "WaitingRoomVomitBaseChance".Translate(),
+                    ref WaitingRoomVomitBaseChance,
+                    null,
+                    0f,
+                    0.30f,
+                    "WaitingRoomVomitBaseChanceTooltip".Translate(),
+                    step: 0.02f,
+                    isPercent: true);
+            }
         }
 
         listingStandard.GapLine();
@@ -787,6 +872,15 @@ public class Settings : ModSettings
         EmotionBubbleCooldownSeconds = 8f;
         ShowRoomQualityAlerts = true;
 
+        EnableStaffSchedule = false;
+        EnableClinicalStagingAndReception = false;
+        ReceptionCheckInDurationSeconds = 5f;
+        EmergenciesBypassReception = false;
+        EnableWaitingRoomContagion = true;
+        WaitingRoomContagionChance = 0.15f;
+        EnableWaitingRoomVomit = true;
+        WaitingRoomVomitBaseChance = 0.08f;
+
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         SurgeryFailGoodwillPenalty = 1;
@@ -874,6 +968,8 @@ public class Settings : ModSettings
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
         EnablePanoramicVisuals = true;
+        EnableStaffSchedule = true;
+        EnableClinicalStagingAndReception = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -900,6 +996,8 @@ public class Settings : ModSettings
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
         EnablePanoramicVisuals = true;
+        EnableStaffSchedule = true;
+        EnableClinicalStagingAndReception = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -929,6 +1027,8 @@ public class Settings : ModSettings
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
         EnablePanoramicVisuals = true;
+        EnableStaffSchedule = true;
+        EnableClinicalStagingAndReception = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -954,6 +1054,8 @@ public class Settings : ModSettings
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
         EnablePanoramicVisuals = true;
+        EnableStaffSchedule = true;
+        EnableClinicalStagingAndReception = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;
