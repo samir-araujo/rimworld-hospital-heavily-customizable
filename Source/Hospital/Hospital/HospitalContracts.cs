@@ -134,7 +134,7 @@ namespace Hospital
                     c.NextPayoutTick += PayoutIntervalDays * 60000;
                     if (c.SurvivalRate >= 0.90f)
                     {
-                        DeliverPeriodicReward(map, c);
+                        DeliverPeriodicReward(map, hospital, c);
                     }
                     else
                     {
@@ -149,19 +149,40 @@ namespace Hospital
                 {
                     if (c.SurvivalRate >= 0.90f)
                     {
-                        Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
-                        silver.stackCount = 500;
-                        IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
-                        DropPodUtility.DropThingsNear(dropCell, map, new List<Thing> { silver }, 110, false, false);
+                        int netDeposited = 0;
+                        int feePaid = 0;
+                        string bankName = null;
+                        bool deposited = HospitalMod.Settings.EnableVteBankIntegration
+                            && HospitalMod.Settings.VteDepositContractPayouts
+                            && VteBankUtility.TryDeposit(map, hospital, 500, c.Faction, out netDeposited, out feePaid, out bankName);
+
+                        LookTargets targets = LookTargets.Invalid;
+                        string letterText = "HospitalContractCompletedText".Translate(c.Faction.Name, c.PatientsCured, c.SurvivalRate.ToString("0%")).ToString();
+
+                        if (deposited)
+                        {
+                            string bankNote = feePaid > 0
+                                ? "HospitalVteBankNoteFee".Translate(((float)netDeposited).ToStringMoney(), ((float)feePaid).ToStringMoney(), bankName).ToString()
+                                : "HospitalVteBankNote".Translate(((float)netDeposited).ToStringMoney(), bankName).ToString();
+                            letterText += "\n\n" + bankNote;
+                        }
+                        else
+                        {
+                            Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
+                            silver.stackCount = 500;
+                            IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
+                            DropPodUtility.DropThingsNear(dropCell, map, new List<Thing> { silver }, 110, false, false);
+                            targets = new LookTargets(dropCell, map);
+                        }
 
                         c.Faction.TryAffectGoodwillWith(Faction.OfPlayer, 15, canSendMessage: false);
                         hospital.Reputation?.DebugAddXp(60, "HospitalContractCompletedLog".Translate(c.Faction.Name), map);
 
                         Find.LetterStack.ReceiveLetter(
                             "HospitalContractCompletedTitle".Translate(c.Faction.Name),
-                            "HospitalContractCompletedText".Translate(c.Faction.Name, c.PatientsCured, c.SurvivalRate.ToString("0%")),
+                            letterText,
                             LetterDefOf.PositiveEvent,
-                            new LookTargets(dropCell, map));
+                            targets);
                     }
                     else
                     {
@@ -187,8 +208,20 @@ namespace Hospital
             }
         }
 
-        private static void DeliverPeriodicReward(Map map, MedicalContract c)
+        private static void DeliverPeriodicReward(Map map, HospitalMapComponent hospital, MedicalContract c)
         {
+            if (c.RewardType == ContractRewardType.SilverStipend
+                && HospitalMod.Settings.EnableVteBankIntegration
+                && HospitalMod.Settings.VteDepositContractPayouts
+                && VteBankUtility.TryDeposit(map, hospital, 450, c.Faction, out int netDeposited, out int feePaid, out string bankName))
+            {
+                string msg = feePaid > 0
+                    ? "HospitalContractPeriodicDepositedFee".Translate(c.Faction.Name, ((float)netDeposited).ToStringMoney(), ((float)feePaid).ToStringMoney(), bankName)
+                    : "HospitalContractPeriodicDeposited".Translate(c.Faction.Name, ((float)netDeposited).ToStringMoney(), bankName);
+                Messages.Message(msg, MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+
             IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
             List<Thing> items = new List<Thing>();
 

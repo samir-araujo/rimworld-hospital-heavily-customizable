@@ -671,4 +671,41 @@
     <HospitalRoomSurgeryTag>Cirurgia</HospitalRoomSurgeryTag>
     <HospitalRoomsBedsUnit>cama(s)</HospitalRoomsBedsUnit>
     <HospitalRoomsMetricsLine>Imp: {0}  •  Limp: {1}  •  Beleza: {2}  •  Espaço: {3}</HospitalRoomsMetricsLine>
+
+    <!-- Compatibilidade com Banco do Vanilla Trading Expanded -->
+    <VteBankSettings>Vanilla Trading Expanded (Banco)</VteBankSettings>
+    <EnableVteBankIntegration>Ativar integração com o banco do VTE</EnableVteBankIntegration>
+    <EnableVteBankIntegrationTooltip>Permite que os fluxos de prata do hospital sejam depositados diretamente ou debitados das contas bancárias do Vanilla Trading Expanded. Volta para prata física caso nenhum banco elegível esteja disponível.</EnableVteBankIntegrationTooltip>
+    <VteDepositPatientPayments>Depositar pagamentos de pacientes no banco</VteDepositPatientPayments>
+    <VteDepositPatientPaymentsTooltip>Quando um paciente curado recebe alta, deposita a conta médica diretamente na sua conta bancária do VTE em vez de soltar prata física no chão.</VteDepositPatientPaymentsTooltip>
+    <VteDepositContractPayouts>Depositar pagamentos de contratos de facção no banco</VteDepositContractPayouts>
+    <VteDepositContractPayoutsTooltip>Deposita estipêndios periódicos de 5 dias e bônus de conclusão de contrato diretamente na sua conta bancária do VTE.</VteDepositContractPayoutsTooltip>
+    <VteDepositInspectionGrants>Depositar subvenções de Inspeção Sanitária no banco</VteDepositInspectionGrants>
+    <VteDepositInspectionGrantsTooltip>Deposita as subvenções em prata recebidas em eventos de Inspeção Sanitária diretamente na sua conta bancária do VTE.</VteDepositInspectionGrantsTooltip>
+    <VteDepositAcademyTuition>Depositar bolsas de intercâmbio da Academia no banco</VteDepositAcademyTuition>
+    <VteDepositAcademyTuitionTooltip>Deposita a bolsa em prata de residentes de intercâmbio da Academia Médica diretamente na sua conta bancária do VTE.</VteDepositAcademyTuitionTooltip>
+    <VtePayAcademyWorkshops>Pagar workshops da Academia com saldo bancário</VtePayAcademyWorkshops>
+    <VtePayAcademyWorkshopsTooltip>Se você não tiver prata física suficiente no mapa para realizar um Workshop da Academia Médica, cobre o valor restante usando o saldo da sua conta bancária do VTE.</VtePayAcademyWorkshopsTooltip>
+    <VteApplyBankFees>Aplicar taxas bancárias do VTE</VteApplyBankFees>
+    <VteApplyBankFeesTooltip>Desconta a taxa bancária baseada na boa vontade da facção do banco nos depósitos diretos, seguindo as regras normais do Vanilla Trading Expanded.</VteApplyBankFeesTooltip>
+    <VteRequireTradingTerminal>Exigir Terminal de Comércio energizado no mapa</VteRequireTradingTerminal>
+    <VteRequireTradingTerminalTooltip>Só permite depósitos e débitos bancários diretos quando o mapa do hospital possui um Terminal de Comércio (Trading Terminal) do VTE ligado na energia. Caso contrário, usa prata física.</VteRequireTradingTerminalTooltip>
+
+    <HospitalVteBankLabel>Banco VTE:</HospitalVteBankLabel>
+    <HospitalVteBankTooltip>Escolha qual banco do Vanilla Trading Expanded recebe depósitos diretos (e cobre despesas) neste mapa do hospital. O modo Automático prioriza o banco da própria facção pagadora ou o banco não hostil com menor taxa.</HospitalVteBankTooltip>
+    <HospitalVteBankAuto>Automático (facção / menor taxa)</HospitalVteBankAuto>
+    <HospitalVteBankUnavailable>{0} (indisponível — usando auto)</HospitalVteBankUnavailable>
+    <HospitalVteBankOption>{0} (taxa {1}, {2})</HospitalVteBankOption>
+
+    <HospitalPatientLeavesBank>{0} recebeu alta do hospital. {1} depositados em {2} (+{3} boa vontade com {4}).</HospitalPatientLeavesBank>
+    <HospitalPatientLeavesBankFee>{0} recebeu alta do hospital. {1} depositados em {3} (taxa bancária de {2}, +{4} boa vontade com {5}).</HospitalPatientLeavesBankFee>
+    <HospitalPatientLeavesNoFactionBank>{0} recebeu alta do hospital. {1} depositados em {2}.</HospitalPatientLeavesNoFactionBank>
+    <HospitalPatientLeavesNoFactionBankFee>{0} recebeu alta do hospital. {1} depositados em {3} (taxa bancária de {2}).</HospitalPatientLeavesNoFactionBankFee>
+    <HospitalVteBankNote>Transferência bancária: {0} depositados diretamente em {1}.</HospitalVteBankNote>
+    <HospitalVteBankNoteFee>Transferência bancária: {0} depositados diretamente em {2} (taxa bancária de {1}).</HospitalVteBankNoteFee>
+    <HospitalContractPeriodicDeposited>{0} depositou {1} (estipêndio periódico do contrato) em {2}.</HospitalContractPeriodicDeposited>
+    <HospitalContractPeriodicDepositedFee>{0} depositou {1} (estipêndio periódico do contrato, taxa de {2}) em {3}.</HospitalContractPeriodicDepositedFee>
+    <HospitalWorkshopCompletedBank>Workshop Médico concluído! {0} colono(s) ganharam +2000 XP em Medicina ({1} debitados de {2}).</HospitalWorkshopCompletedBank>
+    <HospitalExchangeAcceptedBank>Intercâmbio aprovado com {0}! Bolsa de {1} depositada em {2} (+25 XP de Prestígio).</HospitalExchangeAcceptedBank>
+    <HospitalExchangeAcceptedBankFee>Intercâmbio aprovado com {0}! Bolsa de {1} depositada em {3} (taxa bancária de {2}, +25 XP de Prestígio).</HospitalExchangeAcceptedBankFee>
 </LanguageData>

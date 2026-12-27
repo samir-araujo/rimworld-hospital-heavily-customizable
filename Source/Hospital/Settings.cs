@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hospital.Utilities;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -29,6 +30,16 @@ public class Settings : ModSettings
     public int BaseConsultationFee = 0;
     public int BedCostPerDay = 0;
     public float PatientGiftChance = 0f;
+
+    // Vanilla Trading Expanded (Bank) compatibility
+    public bool EnableVteBankIntegration = false;
+    public bool VteDepositPatientPayments = true;
+    public bool VteDepositContractPayouts = true;
+    public bool VteDepositInspectionGrants = true;
+    public bool VteDepositAcademyTuition = true;
+    public bool VtePayAcademyWorkshops = true;
+    public bool VteApplyBankFees = true;
+    public bool VteRequireTradingTerminal = false;
 
     // Chaos Mode
     public bool ChaosModeEnabled = false;
@@ -100,6 +111,15 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref BedCostPerDay, "bedCostPerDay", 0);
         Scribe_Values.Look(ref PatientGiftChance, "patientGiftChance", 0f);
 
+        Scribe_Values.Look(ref EnableVteBankIntegration, "enableVteBankIntegration", false);
+        Scribe_Values.Look(ref VteDepositPatientPayments, "vteDepositPatientPayments", true);
+        Scribe_Values.Look(ref VteDepositContractPayouts, "vteDepositContractPayouts", true);
+        Scribe_Values.Look(ref VteDepositInspectionGrants, "vteDepositInspectionGrants", true);
+        Scribe_Values.Look(ref VteDepositAcademyTuition, "vteDepositAcademyTuition", true);
+        Scribe_Values.Look(ref VtePayAcademyWorkshops, "vtePayAcademyWorkshops", true);
+        Scribe_Values.Look(ref VteApplyBankFees, "vteApplyBankFees", true);
+        Scribe_Values.Look(ref VteRequireTradingTerminal, "vteRequireTradingTerminal", false);
+
         Scribe_Values.Look(ref ChaosModeEnabled, "chaosModeEnabled", false);
         Scribe_Values.Look(ref ChaosOverbookingPercent, "chaosOverbookingPercent", 0.5f);
         Scribe_Values.Look(ref ChaosPaymentBonus, "chaosPaymentBonus", 0.5f);
@@ -153,7 +173,8 @@ public class Settings : ModSettings
             + (EnablePanoramicVisuals ? 170f : 0f)
             + (EnableBloodTransfusions ? 45f : 0f)
             + (EnableNicheEvents ? 45f : 0f)
-            + (EnableAlliedDefense ? 45f : 0f);
+            + (EnableAlliedDefense ? 45f : 0f)
+            + (VteBankUtility.IsAvailable ? (EnableVteBankIntegration ? 265f : 70f) : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
 
@@ -525,6 +546,57 @@ public class Settings : ModSettings
             "PatientGiftChanceTooltip".Translate());
         PatientGiftChance = Mathf.Round(PatientGiftChance * 20f) / 20f;
 
+        if (VteBankUtility.IsAvailable)
+        {
+            listingStandard.GapLine();
+            Text.Font = GameFont.Medium;
+            listingStandard.Label("VteBankSettings".Translate());
+            Text.Font = GameFont.Small;
+
+            listingStandard.CheckboxLabeled(
+                "EnableVteBankIntegration".Translate(),
+                ref EnableVteBankIntegration,
+                "EnableVteBankIntegrationTooltip".Translate());
+
+            if (EnableVteBankIntegration)
+            {
+                listingStandard.CheckboxLabeled(
+                    "VteDepositPatientPayments".Translate(),
+                    ref VteDepositPatientPayments,
+                    "VteDepositPatientPaymentsTooltip".Translate());
+
+                listingStandard.CheckboxLabeled(
+                    "VteDepositContractPayouts".Translate(),
+                    ref VteDepositContractPayouts,
+                    "VteDepositContractPayoutsTooltip".Translate());
+
+                listingStandard.CheckboxLabeled(
+                    "VteDepositInspectionGrants".Translate(),
+                    ref VteDepositInspectionGrants,
+                    "VteDepositInspectionGrantsTooltip".Translate());
+
+                listingStandard.CheckboxLabeled(
+                    "VteDepositAcademyTuition".Translate(),
+                    ref VteDepositAcademyTuition,
+                    "VteDepositAcademyTuitionTooltip".Translate());
+
+                listingStandard.CheckboxLabeled(
+                    "VtePayAcademyWorkshops".Translate(),
+                    ref VtePayAcademyWorkshops,
+                    "VtePayAcademyWorkshopsTooltip".Translate());
+
+                listingStandard.CheckboxLabeled(
+                    "VteApplyBankFees".Translate(),
+                    ref VteApplyBankFees,
+                    "VteApplyBankFeesTooltip".Translate());
+
+                listingStandard.CheckboxLabeled(
+                    "VteRequireTradingTerminal".Translate(),
+                    ref VteRequireTradingTerminal,
+                    "VteRequireTradingTerminalTooltip".Translate());
+            }
+        }
+
         // --- Chaos Mode ---
         listingStandard.GapLine();
         Text.Font = GameFont.Medium;
@@ -638,6 +710,15 @@ public class Settings : ModSettings
         BaseConsultationFee = 0;
         BedCostPerDay = 0;
         PatientGiftChance = 0f;
+
+        EnableVteBankIntegration = false;
+        VteDepositPatientPayments = true;
+        VteDepositContractPayouts = true;
+        VteDepositInspectionGrants = true;
+        VteDepositAcademyTuition = true;
+        VtePayAcademyWorkshops = true;
+        VteApplyBankFees = true;
+        VteRequireTradingTerminal = false;
 
         ChaosModeEnabled = false;
         ChaosOverbookingPercent = 0.5f;

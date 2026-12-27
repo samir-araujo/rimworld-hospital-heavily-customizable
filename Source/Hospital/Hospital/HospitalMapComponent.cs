@@ -48,6 +48,7 @@ namespace Hospital
         public HospitalAcademy Academy;
         public HospitalContracts Contracts;
         public HospitalRoomOverlay RoomOverlay;
+        public Faction vteBankFaction;
         
         public HospitalMapComponent(Map map) : base(map)
         {
@@ -125,6 +126,12 @@ namespace Hospital
             Academy ??= new HospitalAcademy();
             Scribe_Deep.Look(ref Contracts, "contracts");
             Contracts ??= new HospitalContracts();
+            Scribe_References.Look(ref vteBankFaction, "vteBankFaction");
+        }
+
+        public void SetVteBankFaction(Faction faction)
+        {
+            vteBankFaction = faction;
         }
 
         public override void FinalizeInit()
@@ -508,6 +515,22 @@ namespace Hospital
                 float silver = charityCare ? 0f : PatientUtility.CalculateSilverToReceive(pawn, patientData, this);
                 pawn.GetPatientRating(out float rating, this);
 
+                int remainingSilver = Mathf.RoundToInt(silver);
+                Map dropMap = pawn.Map ?? map;
+                bool depositedToBank = false;
+                int netDeposited = 0;
+                int feePaid = 0;
+                string bankName = null;
+
+                if (remainingSilver > 0
+                    && HospitalMod.Settings.EnableVteBankIntegration
+                    && HospitalMod.Settings.VteDepositPatientPayments)
+                {
+                    depositedToBank = VteBankUtility.TryDeposit(
+                        dropMap, this, remainingSilver, pawn.Faction,
+                        out netDeposited, out feePaid, out bankName);
+                }
+
                 // Goodwill and the departure message are not conditional on the bill. A patient
                 // can legitimately owe nothing - an implant install inflicts no wound, so nothing
                 // adds to their bill - and those patients used to walk out with no payment, no
@@ -515,30 +538,51 @@ namespace Hospital
                 if (pawn.Faction != null)
                 {
                     int goodwill = PatientUtility.CalculateGoodwillToGain(pawn, patientData, this, charityCare);
-                    Messages.Message(
-                        "HospitalPatientLeaves".Translate(pawn.NameFullColored, silver.ToStringMoney(), goodwill,
-                            pawn.Faction.name), MessageTypeDefOf.NeutralEvent);
+                    if (depositedToBank)
+                    {
+                        string msg = feePaid > 0
+                            ? "HospitalPatientLeavesBankFee".Translate(pawn.NameFullColored, ((float)netDeposited).ToStringMoney(), ((float)feePaid).ToStringMoney(), bankName, goodwill, pawn.Faction.name)
+                            : "HospitalPatientLeavesBank".Translate(pawn.NameFullColored, ((float)netDeposited).ToStringMoney(), bankName, goodwill, pawn.Faction.name);
+                        Messages.Message(msg, MessageTypeDefOf.NeutralEvent);
+                    }
+                    else
+                    {
+                        Messages.Message(
+                            "HospitalPatientLeaves".Translate(pawn.NameFullColored, silver.ToStringMoney(), goodwill,
+                                pawn.Faction.name), MessageTypeDefOf.NeutralEvent);
+                    }
                     pawn.Faction.TryAffectGoodwillWith(Faction.OfPlayer, goodwill, false);
                 }
                 else
                 {
-                    Messages.Message("HospitalPatientLeavesNoFaction".Translate(pawn.NameFullColored, silver.ToStringMoney()),
-                        MessageTypeDefOf.NeutralEvent);
+                    if (depositedToBank)
+                    {
+                        string msg = feePaid > 0
+                            ? "HospitalPatientLeavesNoFactionBankFee".Translate(pawn.NameFullColored, ((float)netDeposited).ToStringMoney(), ((float)feePaid).ToStringMoney(), bankName)
+                            : "HospitalPatientLeavesNoFactionBank".Translate(pawn.NameFullColored, ((float)netDeposited).ToStringMoney(), bankName);
+                        Messages.Message(msg, MessageTypeDefOf.NeutralEvent);
+                    }
+                    else
+                    {
+                        Messages.Message("HospitalPatientLeavesNoFaction".Translate(pawn.NameFullColored, silver.ToStringMoney()),
+                            MessageTypeDefOf.NeutralEvent);
+                    }
                 }
 
-                int remainingSilver = Mathf.RoundToInt(silver);
-                int stackLimit = Mathf.Max(1, ThingDefOf.Silver.stackLimit);
-                Map dropMap = pawn.Map ?? map;
-                IntVec3 dropPos = (pawn.Spawned && pawn.Map == dropMap)
-                    ? pawn.Position
-                    : DropCellFinder.TradeDropSpot(dropMap);
-                while (remainingSilver > 0 && dropMap != null)
+                if (!depositedToBank)
                 {
-                    int stack = Mathf.Min(remainingSilver, stackLimit);
-                    var silverThing = ThingMaker.MakeThing(ThingDefOf.Silver);
-                    silverThing.stackCount = stack;
-                    GenPlace.TryPlaceThing(silverThing, dropPos, dropMap, ThingPlaceMode.Near);
-                    remainingSilver -= stack;
+                    int stackLimit = Mathf.Max(1, ThingDefOf.Silver.stackLimit);
+                    IntVec3 dropPos = (pawn.Spawned && pawn.Map == dropMap)
+                        ? pawn.Position
+                        : DropCellFinder.TradeDropSpot(dropMap);
+                    while (remainingSilver > 0 && dropMap != null)
+                    {
+                        int stack = Mathf.Min(remainingSilver, stackLimit);
+                        var silverThing = ThingMaker.MakeThing(ThingDefOf.Silver);
+                        silverThing.stackCount = stack;
+                        GenPlace.TryPlaceThing(silverThing, dropPos, dropMap, ThingPlaceMode.Near);
+                        remainingSilver -= stack;
+                    }
                 }
 
                 Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare, Specializations);

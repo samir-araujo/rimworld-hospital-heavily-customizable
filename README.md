@@ -124,6 +124,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **Incompatible with:** Original `Hospital` (`Adamas.Hospital`) — do not enable both at the same time.
 
 ### Built-in Mod Compatibility
+- **Vanilla Trading Expanded (Bank):** optional direct banking integration with per-flow toggles (patient payments, faction contract payouts, Health Inspection grants, Medical Academy exchange tuition, and paying Academy workshops from bank balance), per-map bank selection (`Automatic` or specific bank), configurable VTE bank transaction fees (default ON), optional powered `Trading Terminal` requirement (default OFF), automatic repayment of overdue VTE loans on deposit, and safe fallback to physical silver.
 - **IV Drug Infuser:** automatically bills admitted patients for drugs, medicine tend boosts, serums, and hemogen packs administered by IV Drug Infusers (with no price cap, respecting your `Supply price markup` and silver multipliers).
 - **Combat Extended:** prevents admitted patients from getting up to perform CE tactical self-tend.
 - **Enemy Self Preservation:** prevents arriving patients from fleeing when arrival wounds or diseases are applied.

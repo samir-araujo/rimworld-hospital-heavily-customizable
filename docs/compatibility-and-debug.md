@@ -19,6 +19,7 @@
 
 | Mod | What the Built-in Patch Does |
 | :--- | :--- |
+| **Vanilla Trading Expanded (Bank)** | Opt-in direct banking integration with individual toggles for patient payments, faction contract payouts, Health Inspection grants, Medical Academy exchange tuition, and paying Academy workshops from bank balance. Configure in <code>Options → Mod Settings → Hospital → Vanilla Trading Expanded (Bank)</code> (including <code>Apply VTE bank transaction fees</code> and <code>Require powered Trading Terminal on map</code>) and pick a per-map bank in <code>Hospital Tab → Settings → VTE Bank</code> (<code>Automatic</code> prefers the paying faction's bank or lowest-fee bank; safely falls back to physical silver if unavailable). |
 | **IV Drug Infuser** | Automatically bills admitted patients for drugs, medicine tend boosts, serums, and hemogen packs administered via IV Drug Infusers (no price cap; respects your `Supply price markup` and silver multipliers). |
 | **Combat Extended (CE)** | Prevents admitted hospital patients from getting out of bed to perform CE tactical self-tending. |
 | **Enemy Self Preservation** | Prevents arriving patients from fleeing when arrival wounds or diseases are applied. |
@@ -42,5 +43,5 @@ Enable **Development Mode** in RimWorld options and open the **Debug Actions Men
 | **Adjust Reputation / Alignment / Spec Points** | Instantly add XP, shift alignment, or grant Specialization Points |
 
 <div class="search-keywords">
-Keywords: compatibility, iv drug infuser, combat extended, ce, enemy self preservation, integrated implants, more injuries, multiplayer, biotech, harmony, debug, dev mode, debug logging, test hospital
+Keywords: compatibility, vanilla trading expanded, vte, bank, banking, silver deposit, trading terminal, iv drug infuser, combat extended, ce, enemy self preservation, integrated implants, more injuries, multiplayer, biotech, harmony, debug, dev mode, debug logging, test hospital
 </div>

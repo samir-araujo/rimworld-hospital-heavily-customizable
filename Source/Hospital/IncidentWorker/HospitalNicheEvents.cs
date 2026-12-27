@@ -589,17 +589,35 @@ namespace Hospital
             int silverGrant = score >= 80 ? 600 : (score >= 55 ? 250 : 0);
 
             hospital.Reputation?.DebugAddXp(xpReward, "HospitalEvent_Inspection_Title".Translate(), map);
+            string inspectionText = "HospitalEvent_Inspection_Text".Translate(faction.Name, score, survival.ToString("0%"), beds, meds, xpReward, silverGrant).ToString();
             if (silverGrant > 0)
             {
-                Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
-                silver.stackCount = Mathf.Min(silverGrant, ThingDefOf.Silver.stackLimit);
-                IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
-                DropPodUtility.DropThingsNear(dropCell, map, new List<Thing> { silver }, 110, false, false);
+                int netDeposited = 0;
+                int feePaid = 0;
+                string bankName = null;
+                bool deposited = HospitalMod.Settings.EnableVteBankIntegration
+                    && HospitalMod.Settings.VteDepositInspectionGrants
+                    && VteBankUtility.TryDeposit(map, hospital, silverGrant, faction, out netDeposited, out feePaid, out bankName);
+
+                if (deposited)
+                {
+                    string bankNote = feePaid > 0
+                        ? "HospitalVteBankNoteFee".Translate(((float)netDeposited).ToStringMoney(), ((float)feePaid).ToStringMoney(), bankName).ToString()
+                        : "HospitalVteBankNote".Translate(((float)netDeposited).ToStringMoney(), bankName).ToString();
+                    inspectionText += "\n\n" + bankNote;
+                }
+                else
+                {
+                    Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
+                    silver.stackCount = Mathf.Min(silverGrant, ThingDefOf.Silver.stackLimit);
+                    IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
+                    DropPodUtility.DropThingsNear(dropCell, map, new List<Thing> { silver }, 110, false, false);
+                }
             }
 
             Find.LetterStack.ReceiveLetter(
                 "HospitalEvent_Inspection_Title".Translate(),
-                "HospitalEvent_Inspection_Text".Translate(faction.Name, score, survival.ToString("0%"), beds, meds, xpReward, silverGrant),
+                inspectionText,
                 score >= 55 ? LetterDefOf.PositiveEvent : LetterDefOf.NeutralEvent);
             return true;
         }

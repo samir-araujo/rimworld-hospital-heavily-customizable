@@ -29,7 +29,8 @@ namespace Hospital.MainTab
             + (HospitalMod.Settings.EnableReputationSystem ? 44f : 0f)
             + (HospitalMod.Settings.EnableReputationSystem && HospitalMod.Settings.EnableAlignmentSystem ? 66f : 0f)
             + (HospitalMod.Settings.EnableRoomTiersAndWards ? 58f : 0f)
-            + (HospitalMod.Settings.EnableHospitalCharters ? 36f : 0f));
+            + (HospitalMod.Settings.EnableHospitalCharters ? 36f : 0f)
+            + (VteBankUtility.IsAvailable && HospitalMod.Settings.EnableVteBankIntegration ? 32f : 0f));
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -121,6 +122,53 @@ namespace Hospital.MainTab
                             }));
                     }
                     Find.WindowStack.Add(new FloatMenu(charterOpts));
+                }
+                rect.y += 32f;
+            }
+
+            if (VteBankUtility.IsAvailable && HospitalMod.Settings.EnableVteBankIntegration)
+            {
+                Rect bankLabelRect = new Rect(0f, rect.y, 165f, 26f);
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Widgets.Label(bankLabelRect, "HospitalVteBankLabel".Translate());
+                GenUI.ResetLabelAlign();
+
+                List<VteBankUtility.BankInfo> availableBanks = VteBankUtility.GetAvailableBanks(includeHostile: false);
+                string currentBankLabel = "HospitalVteBankAuto".Translate().ToString();
+                if (hospital.vteBankFaction != null)
+                {
+                    bool found = false;
+                    for (int i = 0; i < availableBanks.Count; i++)
+                    {
+                        if (availableBanks[i].Faction == hospital.vteBankFaction)
+                        {
+                            currentBankLabel = $"{availableBanks[i].Name} ({availableBanks[i].Fees:0%})";
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        currentBankLabel = "HospitalVteBankUnavailable".Translate(hospital.vteBankFaction.Name).ToString();
+                    }
+                }
+
+                Rect bankBtnRect = new Rect(bankLabelRect.width, rect.y, inRect.width - bankLabelRect.width, 26f);
+                TooltipHandler.TipRegion(bankBtnRect, "HospitalVteBankTooltip".Translate());
+                if (Widgets.ButtonText(bankBtnRect, currentBankLabel))
+                {
+                    List<FloatMenuOption> bankOpts = new List<FloatMenuOption>
+                    {
+                        new FloatMenuOption("HospitalVteBankAuto".Translate(), () => hospital.SetVteBankFaction(null))
+                    };
+                    for (int i = 0; i < availableBanks.Count; i++)
+                    {
+                        VteBankUtility.BankInfo b = availableBanks[i];
+                        Faction localFaction = b.Faction;
+                        string optLabel = "HospitalVteBankOption".Translate(b.Name, b.Fees.ToString("0%"), ((float)b.Balance).ToStringMoney()).ToString();
+                        bankOpts.Add(new FloatMenuOption(optLabel, () => hospital.SetVteBankFaction(localFaction)));
+                    }
+                    Find.WindowStack.Add(new FloatMenu(bankOpts));
                 }
                 rect.y += 32f;
             }

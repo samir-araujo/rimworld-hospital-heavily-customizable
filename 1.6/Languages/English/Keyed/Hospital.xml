@@ -671,4 +671,41 @@
     <HospitalRoomSurgeryTag>Surgery</HospitalRoomSurgeryTag>
     <HospitalRoomsBedsUnit>bed(s)</HospitalRoomsBedsUnit>
     <HospitalRoomsMetricsLine>Imp: {0}  •  Clean: {1}  •  Beauty: {2}  •  Space: {3}</HospitalRoomsMetricsLine>
+
+    <!-- Vanilla Trading Expanded Bank Compatibility -->
+    <VteBankSettings>Vanilla Trading Expanded (Bank)</VteBankSettings>
+    <EnableVteBankIntegration>Enable VTE bank integration</EnableVteBankIntegration>
+    <EnableVteBankIntegrationTooltip>Allows hospital silver flows to deposit directly into or debit from Vanilla Trading Expanded bank accounts. Falls back to physical silver if no eligible bank is available.</EnableVteBankIntegrationTooltip>
+    <VteDepositPatientPayments>Deposit patient payments into bank</VteDepositPatientPayments>
+    <VteDepositPatientPaymentsTooltip>When a cured patient leaves, deposit their medical bill directly into your VTE bank account instead of dropping physical silver.</VteDepositPatientPaymentsTooltip>
+    <VteDepositContractPayouts>Deposit faction contract payouts into bank</VteDepositContractPayouts>
+    <VteDepositContractPayoutsTooltip>Deposit 5-day silver stipends and contract completion bonuses directly into your VTE bank account.</VteDepositContractPayoutsTooltip>
+    <VteDepositInspectionGrants>Deposit Health Inspection grants into bank</VteDepositInspectionGrants>
+    <VteDepositInspectionGrantsTooltip>Deposit silver grants earned from Health Inspection events directly into your VTE bank account.</VteDepositInspectionGrantsTooltip>
+    <VteDepositAcademyTuition>Deposit Academy exchange tuition into bank</VteDepositAcademyTuition>
+    <VteDepositAcademyTuitionTooltip>Deposit silver tuition from Medical Academy exchange residents directly into your VTE bank account.</VteDepositAcademyTuitionTooltip>
+    <VtePayAcademyWorkshops>Pay Academy workshops from bank balance</VtePayAcademyWorkshops>
+    <VtePayAcademyWorkshopsTooltip>If you don't have enough physical silver on the map to host a Medical Academy workshop, cover the remaining cost from your VTE bank balance.</VtePayAcademyWorkshopsTooltip>
+    <VteApplyBankFees>Apply VTE bank transaction fees</VteApplyBankFees>
+    <VteApplyBankFeesTooltip>Deduct the destination bank's goodwill-based fee rate from direct deposits, matching Vanilla Trading Expanded's normal deposit rules.</VteApplyBankFeesTooltip>
+    <VteRequireTradingTerminal>Require powered Trading Terminal on map</VteRequireTradingTerminal>
+    <VteRequireTradingTerminalTooltip>Only allow direct bank deposits and debits when the hospital map has a powered Vanilla Trading Expanded Trading Terminal. Otherwise falls back to physical silver.</VteRequireTradingTerminalTooltip>
+
+    <HospitalVteBankLabel>VTE Bank:</HospitalVteBankLabel>
+    <HospitalVteBankTooltip>Choose which Vanilla Trading Expanded bank receives direct deposits (and covers expenses) for this hospital map. Automatic prefers the paying faction's own bank, or falls back to the lowest-fee non-hostile bank.</HospitalVteBankTooltip>
+    <HospitalVteBankAuto>Automatic (faction / lowest fee)</HospitalVteBankAuto>
+    <HospitalVteBankUnavailable>{0} (unavailable — using auto)</HospitalVteBankUnavailable>
+    <HospitalVteBankOption>{0} ({1} fee, {2})</HospitalVteBankOption>
+
+    <HospitalPatientLeavesBank>{0} leaves the hospital after treatment. {1} deposited into {2} (+{3} goodwill with {4}).</HospitalPatientLeavesBank>
+    <HospitalPatientLeavesBankFee>{0} leaves the hospital after treatment. {1} deposited into {3} ({2} bank fee, +{4} goodwill with {5}).</HospitalPatientLeavesBankFee>
+    <HospitalPatientLeavesNoFactionBank>{0} leaves the hospital after treatment. {1} deposited into {2}.</HospitalPatientLeavesNoFactionBank>
+    <HospitalPatientLeavesNoFactionBankFee>{0} leaves the hospital after treatment. {1} deposited into {3} ({2} bank fee).</HospitalPatientLeavesNoFactionBankFee>
+    <HospitalVteBankNote>Bank transfer: {0} deposited directly into {1}.</HospitalVteBankNote>
+    <HospitalVteBankNoteFee>Bank transfer: {0} deposited directly into {2} ({1} bank fee).</HospitalVteBankNoteFee>
+    <HospitalContractPeriodicDeposited>{0} deposited {1} (periodic contract stipend) into {2}.</HospitalContractPeriodicDeposited>
+    <HospitalContractPeriodicDepositedFee>{0} deposited {1} (periodic contract stipend, {2} bank fee) into {3}.</HospitalContractPeriodicDepositedFee>
+    <HospitalWorkshopCompletedBank>Medical Workshop completed! {0} colonist(s) gained +2000 Medicine XP ({1} debited from {2}).</HospitalWorkshopCompletedBank>
+    <HospitalExchangeAcceptedBank>Exchange program approved with {0}! {1} tuition deposited into {2} (+25 Prestige XP).</HospitalExchangeAcceptedBank>
+    <HospitalExchangeAcceptedBankFee>Exchange program approved with {0}! {1} tuition deposited into {3} ({2} bank fee, +25 Prestige XP).</HospitalExchangeAcceptedBankFee>
 </LanguageData>

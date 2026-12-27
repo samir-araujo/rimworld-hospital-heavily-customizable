@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hospital.Utilities;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -185,15 +186,36 @@ namespace Hospital
                 return false;
             }
 
+            int bankDebited = 0;
+            string debitedBankName = null;
             if (!freeDebug)
             {
-                int silverAvail = TradeUtility.AllLaunchableThingsForTrade(map) != null ? CountMapSilver(map) : CountMapSilver(map);
-                if (silverAvail < WorkshopCostSilver)
+                int mapSilver = CountMapSilver(map);
+                if (mapSilver >= WorkshopCostSilver)
                 {
-                    Messages.Message("HospitalAcademyNotEnoughSilver".Translate(WorkshopCostSilver), MessageTypeDefOf.RejectInput, false);
-                    return false;
+                    ConsumeMapSilver(map, WorkshopCostSilver);
                 }
-                ConsumeMapSilver(map, WorkshopCostSilver);
+                else
+                {
+                    int shortfall = WorkshopCostSilver - mapSilver;
+                    HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
+                    if (HospitalMod.Settings.EnableVteBankIntegration
+                        && HospitalMod.Settings.VtePayAcademyWorkshops
+                        && VteBankUtility.GetTotalUsableBankBalance(map, hospital) >= shortfall
+                        && VteBankUtility.TryWithdrawForExpense(map, hospital, shortfall, out debitedBankName))
+                    {
+                        if (mapSilver > 0)
+                        {
+                            ConsumeMapSilver(map, mapSilver);
+                        }
+                        bankDebited = shortfall;
+                    }
+                    else
+                    {
+                        Messages.Message("HospitalAcademyNotEnoughSilver".Translate(WorkshopCostSilver), MessageTypeDefOf.RejectInput, false);
+                        return false;
+                    }
+                }
             }
 
             int trainedCount = 0;
@@ -208,7 +230,14 @@ namespace Hospital
             }
 
             LastWorkshopTick = Find.TickManager.TicksGame;
-            Messages.Message("HospitalWorkshopCompleted".Translate(trainedCount), MessageTypeDefOf.PositiveEvent);
+            if (bankDebited > 0)
+            {
+                Messages.Message("HospitalWorkshopCompletedBank".Translate(trainedCount, ((float)bankDebited).ToStringMoney(), debitedBankName), MessageTypeDefOf.PositiveEvent);
+            }
+            else
+            {
+                Messages.Message("HospitalWorkshopCompleted".Translate(trainedCount), MessageTypeDefOf.PositiveEvent);
+            }
             return true;
         }
 
@@ -243,15 +272,31 @@ namespace Hospital
             if (ally == null) return false;
 
             // Award tuition silver + Prestige XP and send a friendly visiting exchange resident
-            Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
-            silver.stackCount = 250;
-            IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
-            DropPodUtility.DropThingsNear(dropCell, map, new List<Thing> { silver }, 110, false, false);
+            int netDeposited = 0;
+            int feePaid = 0;
+            string bankName = null;
+            bool deposited = HospitalMod.Settings.EnableVteBankIntegration
+                && HospitalMod.Settings.VteDepositAcademyTuition
+                && VteBankUtility.TryDeposit(map, hospital, 250, ally, out netDeposited, out feePaid, out bankName);
 
             hospital.Reputation?.DebugAddXp(25, "HospitalExchangeResidentLog".Translate(ally.Name), map);
             LastExchangeTick = Find.TickManager.TicksGame;
 
-            Messages.Message("HospitalExchangeAccepted".Translate(ally.Name, 250), new LookTargets(dropCell, map), MessageTypeDefOf.PositiveEvent);
+            if (deposited)
+            {
+                string msg = feePaid > 0
+                    ? "HospitalExchangeAcceptedBankFee".Translate(ally.Name, ((float)netDeposited).ToStringMoney(), ((float)feePaid).ToStringMoney(), bankName)
+                    : "HospitalExchangeAcceptedBank".Translate(ally.Name, ((float)netDeposited).ToStringMoney(), bankName);
+                Messages.Message(msg, MessageTypeDefOf.PositiveEvent);
+            }
+            else
+            {
+                Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver);
+                silver.stackCount = 250;
+                IntVec3 dropCell = DropCellFinder.TradeDropSpot(map);
+                DropPodUtility.DropThingsNear(dropCell, map, new List<Thing> { silver }, 110, false, false);
+                Messages.Message("HospitalExchangeAccepted".Translate(ally.Name, 250), new LookTargets(dropCell, map), MessageTypeDefOf.PositiveEvent);
+            }
             return true;
         }
 

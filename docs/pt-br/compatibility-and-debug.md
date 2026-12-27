@@ -19,6 +19,7 @@
 
 | Mod | O que o Patch Embutido Faz |
 | :--- | :--- |
+| **Vanilla Trading Expanded (Banco)** | Integração bancária opcional com controles individuais para pagamentos de pacientes, contratos de facção, subvenções de Inspeção Sanitária, bolsas de intercâmbio da Academia e pagamento de workshops com saldo bancário. Configure em <code>Opções → Configurações de Mods → Hospital → Vanilla Trading Expanded (Banco)</code> (incluindo <code>Aplicar taxas bancárias do VTE</code> e <code>Exigir Terminal de Comércio energizado no mapa</code>) e escolha o banco por mapa em <code>Aba Hospital → Configurações → Banco VTE</code> (<code>Automático</code> prioriza o banco da facção pagadora ou o de menor taxa; volta para prata física caso indisponível). |
 | **IV Drug Infuser** | Cobra automaticamente dos pacientes drogas, impulsos de medicina, soros e bolsas de hemogen administrados via IV Drug Infuser (sem teto de preço; respeita sua `Margem sobre suprimentos` e multiplicadores de prata). |
 | **Combat Extended (CE)** | Impede que pacientes internados levantem da cama para fazer auto-tratamento tático do CE. |
 | **Enemy Self Preservation** | Impede que pacientes fujam ao receber ferimentos ou doenças na chegada. |
@@ -42,5 +43,5 @@ Ative o **Modo Desenvolvedor** nas opções do RimWorld e abra o menu **Debug Ac
 | **Adjust Reputation / Alignment / Spec Points** | Adiciona XP, ajusta alinhamento ou concede Pontos de Especialização na hora |
 
 <div class="search-keywords">
-Palavras-chave: compatibilidade, iv drug infuser, combat extended, ce, enemy self preservation, integrated implants, more injuries, multiplayer, biotech, harmony, debug, dev mode, log de debug
+Palavras-chave: compatibilidade, vanilla trading expanded, vte, banco, bancario, deposito, terminal de comercio, iv drug infuser, combat extended, ce, enemy self preservation, integrated implants, more injuries, multiplayer, biotech, harmony, debug, dev mode, log de debug
 </div>
