@@ -9,7 +9,7 @@
 <div class="quick-box">
 <strong>In 15 seconds:</strong><br>
 • <strong>What it does:</strong> Full control over patient arrival frequency, group size, billing multipliers, thank-you gifts, and Chaos Mode.<br>
-• <strong>How to configure:</strong> <code>Options → Mod Settings → Hospital (Heavily Customizable)</code>.<br>
+• <strong>How to configure:</strong> <code>Options → Mod Settings → Hospital (Heavily Customizable)</code> (every slider supports <code>[-]</code>/<code>[+]</code> fine steps — <code>Shift</code> ×10, <code>Ctrl</code> micro-step — or typing any exact number directly).<br>
 • <strong>Quick tip:</strong> Want patients even with just 2–3 beds? Turn OFF <code>Scale arrival frequency with free beds</code>.
 </div>
 

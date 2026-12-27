@@ -708,4 +708,6 @@
     <HospitalWorkshopCompletedBank>Medical Workshop completed! {0} colonist(s) gained +2000 Medicine XP ({1} debited from {2}).</HospitalWorkshopCompletedBank>
     <HospitalExchangeAcceptedBank>Exchange program approved with {0}! {1} tuition deposited into {2} (+25 Prestige XP).</HospitalExchangeAcceptedBank>
     <HospitalExchangeAcceptedBankFee>Exchange program approved with {0}! {1} tuition deposited into {3} ({2} bank fee, +25 Prestige XP).</HospitalExchangeAcceptedBankFee>
+
+    <HospitalSliderFineControlTooltip>Click: ±{0}\nShift + Click: ±{1}\nCtrl + Click: ±{2}\nOr type any exact value in the box.</HospitalSliderFineControlTooltip>
 </LanguageData>

@@ -115,6 +115,8 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - Fixed surgery recipe class checks (`IsAssignableFrom` instead of strict equality) so modded natural/artificial body part transplant recipes (such as *Questionable Ethics Enhanced*) properly apply missing/damaged part hediffs instead of spawning healthy wandering patients.
 - Fixed **Psychiatric / Rehab Ward** patients getting stuck in the waiting room instead of claiming `Ward: Psychiatric` beds (`HealthAIUtility.ShouldSeekMedicalRest` postfix for active Rehab stays).
 - Upgraded **Require permission before joining colony (global)** (`ChoiceLetter_RescueJoinOffer`): globally intercepts `JoinColonyBecauseRescuedBy`, `Pawn.SetFaction`, and `Thing.SetFactionDirect` (while preserving Dev Mode, prisoner/slave recruitment, newborns, and vanilla Accept choice letters), persists tracked hospital/garrison pawn IDs across saves, and lets you inspect and Accept or Decline every join request.
+- Added **fine slider controls & direct numeric input** across all Mod Settings and Charity Program sliders (`[-]` / `[+]` buttons with `Shift` ×10 coarse step and `Ctrl` 1-unit/1% micro-step, plus a direct text box to type any exact value).
+- Fixed **Volcanic Winter** blocking normal patient arrivals and trapping cured patients inside the hospital (`VolcanicWinter` is no longer treated as a map danger; `ToxicFallout`, hostile factions, and manhunters still pause discharge when `AcceptDanger` is off), and ensured manually dismissed patients always leave the map even during map dangers.
 
 ---
 

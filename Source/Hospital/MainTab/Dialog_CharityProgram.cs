@@ -68,26 +68,26 @@ namespace Hospital.MainTab
 
             if (charity.QuotaMode == CharityQuotaMode.FixedCount)
             {
-                float count = charity.FixedQuotaCount;
                 list.SliderLabeled(
                     "HospitalCharityFixedCountLabel".Translate(),
-                    ref count,
-                    count.ToString("0"),
+                    ref charity.FixedQuotaCount,
+                    null,
                     0f,
                     20f,
-                    "HospitalCharityFixedCountTooltip".Translate());
-                charity.FixedQuotaCount = Mathf.Clamp(Mathf.RoundToInt(count), 0, 20);
+                    "HospitalCharityFixedCountTooltip".Translate(),
+                    step: 1f);
             }
             else if (charity.QuotaMode == CharityQuotaMode.PercentOfBeds)
             {
                 list.SliderLabeled(
                     "HospitalCharityBedPercentLabel".Translate(),
                     ref charity.BedPercentQuota,
-                    charity.BedPercentQuota.ToString("0%"),
+                    null,
                     0.05f,
                     1f,
-                    "HospitalCharityBedPercentTooltip".Translate());
-                charity.BedPercentQuota = Mathf.Round(charity.BedPercentQuota * 20f) / 20f;
+                    "HospitalCharityBedPercentTooltip".Translate(),
+                    step: 0.05f,
+                    isPercent: true);
             }
 
             // Live status preview

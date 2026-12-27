@@ -352,14 +352,12 @@ namespace Hospital.Utilities
             var fallout = map.GameConditionManager.ConditionIsActive(GameConditionDefOf.ToxicFallout);
             var potentiallyDangerous = map.mapPawns.AllPawnsSpawned.Where(p => !p.Dead && !p.IsPrisoner && !p.Downed && !IsFogged(p) && !p.InContainerEnclosed).ToArray();
             var hostileFactions = potentiallyDangerous.Where(p => p.Faction != null).Select(p => p.Faction).Where(f => f.HostileTo(Faction.OfPlayer)).ToArray();
-            var winter = map.GameConditionManager.ConditionIsActive(GameConditionDefOf.VolcanicWinter);
             var manhunters = potentiallyDangerous.Where(p => p.InAggroMentalState);        
 
-            if (!fallout && !winter && !hostileFactions.Any() && !manhunters.Any()) return false; // All clear
+            if (!fallout && !hostileFactions.Any() && !manhunters.Any()) return false; // All clear
 
             var reasonList = new List<string>(); // string, so we can check for Distinct later
             if (fallout) reasonList.Add("!!! " + GameConditionDefOf.ToxicFallout.LabelCap);
-            if (winter) reasonList.Add("!!! " + GameConditionDefOf.VolcanicWinter.LabelCap);
 
             foreach (var f in hostileFactions)
             {

@@ -51,16 +51,22 @@ namespace Hospital
                                    && !hasPendingSurgery
                                    && !stillInRehab
                                    && pawn.health.healthState == PawnHealthState.Mobile);
+            bool isActivePatient = pawn.IsPatient(out _, includeDismissed: true);
+            if (!isActivePatient)
+            {
+                return true; // already dismissed (manual Dismiss, surgery timeout, etc.) - let them leave
+            }
+
             // sometimes patients have to be reminded to stay in bed :)
-            if (pawn.IsPatient(out _) && !canbedismissed && pawn.mindState != null
+            if (!canbedismissed && pawn.mindState != null
                 && (pawn.mindState.duty == null || !pawn.mindState.duty.def.defName.Equals("Patient")))
             {
                 pawn.mindState.duty = new PawnDuty(DefDatabase<DutyDef>.GetNamed("Patient"), pawn.Position, 100f);
             }
             
-            if (PatientUtility.DangersOnMap(pawn.Map, out var reasons) && pawn.IsPatient(out _)) return false; //do not send cured patients into dangerous map
+            if (PatientUtility.DangersOnMap(pawn.Map, out var reasons)) return false; //do not send cured patients into dangerous map
 
-            return canbedismissed || !pawn.IsPatient(out _, true);
+            return canbedismissed;
         }
     }
 }

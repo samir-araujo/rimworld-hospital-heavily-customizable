@@ -55,11 +55,6 @@ public static class IncidentHelper
             if (HospitalMod.Settings.EnableDebugLogging) Log.Message("[Hospital] CanSpawnPatient=False: ToxicFallout active and AcceptDanger=false.");
             return false;
         }
-        if (map.GameConditionManager.ConditionIsActive(GameConditionDefOf.VolcanicWinter) && !hospital.AcceptDanger)
-        {
-            if (HospitalMod.Settings.EnableDebugLogging) Log.Message("[Hospital] CanSpawnPatient=False: VolcanicWinter active and AcceptDanger=false.");
-            return false;
-        }
         IntVec3 cell;
         bool hasEntry = TryFindEntryCell(map, out cell);
         if (!hasEntry && HospitalMod.Settings.EnableDebugLogging)

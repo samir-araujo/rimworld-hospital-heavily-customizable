@@ -708,4 +708,6 @@
     <HospitalWorkshopCompletedBank>Workshop Médico concluído! {0} colono(s) ganharam +2000 XP em Medicina ({1} debitados de {2}).</HospitalWorkshopCompletedBank>
     <HospitalExchangeAcceptedBank>Intercâmbio aprovado com {0}! Bolsa de {1} depositada em {2} (+25 XP de Prestígio).</HospitalExchangeAcceptedBank>
     <HospitalExchangeAcceptedBankFee>Intercâmbio aprovado com {0}! Bolsa de {1} depositada em {3} (taxa bancária de {2}, +25 XP de Prestígio).</HospitalExchangeAcceptedBankFee>
+
+    <HospitalSliderFineControlTooltip>Clique: ±{0}\nShift + Clique: ±{1}\nCtrl + Clique: ±{2}\nOu digite o valor exato na caixa.</HospitalSliderFineControlTooltip>
 </LanguageData>

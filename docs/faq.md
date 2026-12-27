@@ -29,6 +29,12 @@ Make sure `Require permission before joining colony (global)` is checked in `Opt
 ### Why are patients leaving their beds to sit in the Waiting Room?
 This was fixed! Patients resting in hospital beds stay in their beds, and patients waiting at a `HospitalWaitingSpot` automatically claim a hospital bed as soon as one becomes free. Make sure you are on the latest version of the mod.
 
+### Why were cured patients staying inside during Volcanic Winter?
+In older versions, `VolcanicWinter` was flagged as a map danger (alongside `ToxicFallout`, raids, and manhunters), which paused normal arrivals and prevented cured patients from leaving for weeks. This has been fixed: `VolcanicWinter` no longer blocks arrivals or discharges, and manually dismissed patients always leave the map immediately.
+
+### How can I set an exact number on a settings slider (e.g., `200` instead of `190` / `210`)?
+Every slider in `Options → Mod Settings → Hospital (Heavily Customizable)` (and in the Charity Program dialog) includes **`[-]` / `[+]`** step buttons (`Click` = standard step, `Shift + Click` = ×10 step, `Ctrl + Click` = 1-unit / `1%` fine step) plus a **direct numeric input box** where you can type any exact value.
+
 ---
 
 ## Full Overhaul & Saves

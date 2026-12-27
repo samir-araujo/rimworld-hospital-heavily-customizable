@@ -29,6 +29,12 @@ Verifique se `Exigir permissão antes de entrar na colônia (global)` está marc
 ### Por que os pacientes saíam da cama para sentar na Sala de Espera?
 Isso foi corrigido! Pacientes descansando em camas hospitalares permanecem na cama, e pacientes na Sala de Espera (`HospitalWaitingSpot`) vão automaticamente para uma cama assim que uma vaga abre. Garanta que está na versão mais recente do mod.
 
+### Por que pacientes curados ficavam presos dentro do hospital durante o Inverno Vulcânico?
+Em versões anteriores, o evento `VolcanicWinter` era tratado como perigo imediato no mapa (junto com `ToxicFallout`, invasões e animais caçadores), bloqueando chegadas normais e impedindo pacientes curados de irem embora por semanas. Isso foi corrigido: `VolcanicWinter` não bloqueia mais chegadas nem altas, e pacientes dispensados manualmente sempre saem do mapa imediatamente.
+
+### Como definir um número exato nos sliders de configuração (ex.: `200` em vez de `190` / `210`)?
+Todos os sliders em `Opções → Configurações de Mods → Hospital (Heavily Customizable)` (e no Programa de Caridade) agora possuem botões **`[-]` / `[+]`** (`Clique` = passo padrão, `Shift + Clique` = ×10, `Ctrl + Clique` = ajuste fino de `1` unidade / `1%`) e uma **caixa de texto numérica** onde você pode digitar qualquer valor exato.
+
 ---
 
 ## Full Overhaul e Saves

@@ -9,7 +9,7 @@
 <div class="quick-box">
 <strong>Em 15 segundos:</strong><br>
 • <strong>O que faz:</strong> Controle total sobre frequência de chegada, tamanho dos grupos, multiplicadores de prata, presentes de agradecimento e Modo Caos.<br>
-• <strong>Onde configurar:</strong> <code>Opções → Configurações de Mods → Hospital (Heavily Customizable)</code>.<br>
+• <strong>Onde configurar:</strong> <code>Opções → Configurações de Mods → Hospital (Heavily Customizable)</code> (todos os sliders têm botões <code>[-]</code>/<code>[+]</code> — <code>Shift</code> ×10, <code>Ctrl</code> ajuste fino — e caixa para digitar o número exato).<br>
 • <strong>Dica rápida:</strong> Quer receber pacientes rápido mesmo com só 2–3 camas? Desmarque <code>Escalar frequência com camas livres</code>.
 </div>
 

@@ -165,15 +165,15 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1530f
-            + (ChaosModeEnabled ? 200f : 0f)
-            + (EnableReputationSystem ? 110f : 0f)
-            + (EnableReputationSystem && EnableAlignmentSystem ? 185f : 0f)
-            + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
-            + (EnablePanoramicVisuals ? 170f : 0f)
-            + (EnableBloodTransfusions ? 45f : 0f)
-            + (EnableNicheEvents ? 45f : 0f)
-            + (EnableAlliedDefense ? 45f : 0f)
+        float contentHeight = 1600f
+            + (ChaosModeEnabled ? 215f : 0f)
+            + (EnableReputationSystem ? 115f : 0f)
+            + (EnableReputationSystem && EnableAlignmentSystem ? 200f : 0f)
+            + (EnableReputationSystem && EnableSpecializations ? 50f : 0f)
+            + (EnablePanoramicVisuals ? 175f : 0f)
+            + (EnableBloodTransfusions ? 50f : 0f)
+            + (EnableNicheEvents ? 50f : 0f)
+            + (EnableAlliedDefense ? 50f : 0f)
             + (VteBankUtility.IsAvailable ? (EnableVteBankIntegration ? 265f : 70f) : 0f);
         Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
         Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
@@ -225,45 +225,41 @@ public class Settings : ModSettings
 
             if (EnableAlignmentSystem)
             {
-                float cheapMax = AlignmentCheapBillMax;
                 listingStandard.SliderLabeled(
                     "AlignmentCheapBillMax".Translate(),
-                    ref cheapMax,
-                    cheapMax.ToString("0"),
+                    ref AlignmentCheapBillMax,
+                    null,
                     0f,
                     2000f,
-                    "AlignmentCheapBillMaxTooltip".Translate());
-                AlignmentCheapBillMax = Mathf.Clamp(Mathf.RoundToInt(cheapMax / 10f) * 10, 0, 2000);
+                    "AlignmentCheapBillMaxTooltip".Translate(),
+                    step: 10f);
 
-                float expMin = AlignmentExpensiveBillMin;
                 listingStandard.SliderLabeled(
                     "AlignmentExpensiveBillMin".Translate(),
-                    ref expMin,
-                    expMin.ToString("0"),
+                    ref AlignmentExpensiveBillMin,
+                    null,
                     50f,
                     10000f,
-                    "AlignmentExpensiveBillMinTooltip".Translate());
-                AlignmentExpensiveBillMin = Mathf.Clamp(Mathf.RoundToInt(expMin / 10f) * 10, 50, 10000);
+                    "AlignmentExpensiveBillMinTooltip".Translate(),
+                    step: 10f);
 
-                float highConsult = AlignmentHighConsultationFeeMin;
                 listingStandard.SliderLabeled(
                     "AlignmentHighConsultationFeeMin".Translate(),
-                    ref highConsult,
-                    highConsult.ToString("0"),
+                    ref AlignmentHighConsultationFeeMin,
+                    null,
                     20f,
                     5000f,
-                    "AlignmentHighConsultationFeeMinTooltip".Translate());
-                AlignmentHighConsultationFeeMin = Mathf.Clamp(Mathf.RoundToInt(highConsult / 10f) * 10, 20, 5000);
+                    "AlignmentHighConsultationFeeMinTooltip".Translate(),
+                    step: 10f);
 
-                float highBed = AlignmentHighBedCostMin;
                 listingStandard.SliderLabeled(
                     "AlignmentHighBedCostMin".Translate(),
-                    ref highBed,
-                    highBed.ToString("0"),
+                    ref AlignmentHighBedCostMin,
+                    null,
                     20f,
                     5000f,
-                    "AlignmentHighBedCostMinTooltip".Translate());
-                AlignmentHighBedCostMin = Mathf.Clamp(Mathf.RoundToInt(highBed / 10f) * 10, 20, 5000);
+                    "AlignmentHighBedCostMinTooltip".Translate(),
+                    step: 10f);
             }
 
             listingStandard.CheckboxLabeled(
@@ -273,28 +269,26 @@ public class Settings : ModSettings
 
             if (EnableSpecializations)
             {
-                float respecDays = SpecializationRespecCooldownDays;
-                string respecLabel = SpecializationRespecCooldownDays <= 0
-                    ? "HospitalSpecRespecFree".Translate().ToString()
-                    : "HospitalSpecRespecDays".Translate(SpecializationRespecCooldownDays).ToString();
                 listingStandard.SliderLabeled(
                     "SpecializationRespecCooldownDays".Translate(),
-                    ref respecDays,
-                    respecLabel,
+                    ref SpecializationRespecCooldownDays,
+                    null,
                     0f,
                     60f,
-                    "SpecializationRespecCooldownDaysTooltip".Translate());
-                SpecializationRespecCooldownDays = Mathf.Clamp(Mathf.RoundToInt(respecDays), 0, 60);
+                    "SpecializationRespecCooldownDaysTooltip".Translate(),
+                    step: 1f,
+                    unit: "d");
             }
 
             listingStandard.SliderLabeled(
                 "ReputationXpMultiplier".Translate(),
                 ref ReputationXpMultiplier,
-                ReputationXpMultiplier.ToString("0%"),
+                null,
                 0.25f,
                 5f,
-                "ReputationXpMultiplierTooltip".Translate());
-            ReputationXpMultiplier = Mathf.Round(ReputationXpMultiplier * 20f) / 20f;
+                "ReputationXpMultiplierTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
         }
 
         listingStandard.CheckboxLabeled(
@@ -312,11 +306,12 @@ public class Settings : ModSettings
             listingStandard.SliderLabeled(
                 "AutoTransfusionBloodLossThreshold".Translate(),
                 ref AutoTransfusionBloodLossThreshold,
-                AutoTransfusionBloodLossThreshold.ToString("0%"),
+                null,
                 0.15f,
                 0.80f,
-                "AutoTransfusionBloodLossThresholdTooltip".Translate());
-            AutoTransfusionBloodLossThreshold = Mathf.Round(AutoTransfusionBloodLossThreshold * 20f) / 20f;
+                "AutoTransfusionBloodLossThresholdTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
         }
 
         listingStandard.CheckboxLabeled(
@@ -326,15 +321,15 @@ public class Settings : ModSettings
 
         if (EnableNicheEvents)
         {
-            float nicheDays = NicheEventIntervalDays;
             listingStandard.SliderLabeled(
                 "NicheEventIntervalDays".Translate(),
-                ref nicheDays,
-                nicheDays.ToString("0"),
+                ref NicheEventIntervalDays,
+                null,
                 1f,
                 15f,
-                "NicheEventIntervalDaysTooltip".Translate());
-            NicheEventIntervalDays = Mathf.Clamp(Mathf.RoundToInt(nicheDays), 1, 15);
+                "NicheEventIntervalDaysTooltip".Translate(),
+                step: 1f,
+                unit: "d");
         }
 
         listingStandard.CheckboxLabeled(
@@ -349,15 +344,15 @@ public class Settings : ModSettings
 
         if (EnableAlliedDefense)
         {
-            float reinfDays = AlliedReinforcementCooldownDays;
             listingStandard.SliderLabeled(
                 "AlliedReinforcementCooldownDays".Translate(),
-                ref reinfDays,
-                reinfDays.ToString("0"),
+                ref AlliedReinforcementCooldownDays,
+                null,
                 1f,
                 15f,
-                "AlliedReinforcementCooldownDaysTooltip".Translate());
-            AlliedReinforcementCooldownDays = Mathf.Clamp(Mathf.RoundToInt(reinfDays), 1, 15);
+                "AlliedReinforcementCooldownDaysTooltip".Translate(),
+                step: 1f,
+                unit: "d");
         }
 
         listingStandard.CheckboxLabeled(
@@ -395,11 +390,12 @@ public class Settings : ModSettings
             listingStandard.SliderLabeled(
                 "EmotionBubbleCooldownSeconds".Translate(),
                 ref EmotionBubbleCooldownSeconds,
-                "HospitalSecondsValue".Translate(EmotionBubbleCooldownSeconds.ToString("0")),
+                null,
                 0f,
                 30f,
-                "EmotionBubbleCooldownSecondsTooltip".Translate());
-            EmotionBubbleCooldownSeconds = Mathf.Round(EmotionBubbleCooldownSeconds);
+                "EmotionBubbleCooldownSecondsTooltip".Translate(),
+                step: 1f,
+                unit: "s");
 
             listingStandard.CheckboxLabeled(
                 "ShowRoomQualityAlerts".Translate(),
@@ -422,20 +418,21 @@ public class Settings : ModSettings
         listingStandard.SliderLabeled(
             "PatientArrivalFrequencyMultiplier".Translate(),
             ref PatientArrivalFrequencyMultiplier,
-            PatientArrivalFrequencyMultiplier.ToString("0%"),
+            null,
             0.1f,
             20f,
-            "PatientArrivalFrequencyMultiplierTooltip".Translate());
-        PatientArrivalFrequencyMultiplier = Mathf.Round(PatientArrivalFrequencyMultiplier * 20f) / 20f;
+            "PatientArrivalFrequencyMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
         listingStandard.SliderLabeled(
             "AveragePatientsPerArrival".Translate(),
             ref AveragePatientsPerArrival,
-            AveragePatientsPerArrival.ToString("0.0"),
+            null,
             1f,
             10f,
-            "AveragePatientsPerArrivalTooltip".Translate());
-        AveragePatientsPerArrival = Mathf.Round(AveragePatientsPerArrival * 2f) / 2f;
+            "AveragePatientsPerArrivalTooltip".Translate(),
+            step: 0.5f);
 
         listingStandard.CheckboxLabeled(
             "ScaleFrequencyWithFreeBeds".Translate(),
@@ -447,33 +444,30 @@ public class Settings : ModSettings
             ref AllowHiddenNeutralFactions,
             "AllowHiddenNeutralFactionsTooltip".Translate());
 
-        float mceDays = MassCasualtyIntervalDays;
         listingStandard.SliderLabeled(
             "MassCasualtyIntervalDays".Translate(),
-            ref mceDays,
-            mceDays.ToString("0"),
+            ref MassCasualtyIntervalDays,
+            null,
             1f,
             30f,
-            "MassCasualtyIntervalDaysTooltip".Translate());
-        MassCasualtyIntervalDays = Mathf.Clamp(Mathf.RoundToInt(mceDays), 1, 30);
+            "MassCasualtyIntervalDaysTooltip".Translate(),
+            step: 1f,
+            unit: "d");
 
         listingStandard.CheckboxLabeled(
             "OnlyAcceptExecutableSurgeries".Translate(),
             ref OnlyAcceptExecutableSurgeries,
             "OnlyAcceptExecutableSurgeriesTooltip".Translate());
 
-        float maxSurgeryWaitHours = SurgeryMissingIngredientsMaxWaitHours;
-        string maxSurgeryWaitLabel = SurgeryMissingIngredientsMaxWaitHours <= 0
-            ? "HospitalSurgeryWaitDisabled".Translate().ToString()
-            : "HospitalSurgeryWaitHoursValue".Translate(SurgeryMissingIngredientsMaxWaitHours, (SurgeryMissingIngredientsMaxWaitHours / 24f).ToString("0.0")).ToString();
         listingStandard.SliderLabeled(
             "SurgeryMissingIngredientsMaxWaitHours".Translate(),
-            ref maxSurgeryWaitHours,
-            maxSurgeryWaitLabel,
+            ref SurgeryMissingIngredientsMaxWaitHours,
+            null,
             0f,
             240f,
-            "SurgeryMissingIngredientsMaxWaitHoursTooltip".Translate());
-        SurgeryMissingIngredientsMaxWaitHours = Mathf.Clamp(Mathf.RoundToInt(maxSurgeryWaitHours / 6f) * 6, 0, 240);
+            "SurgeryMissingIngredientsMaxWaitHoursTooltip".Translate(),
+            step: 6f,
+            unit: "h");
 
         // --- Economy & Billing ---
         listingStandard.GapLine();
@@ -484,67 +478,70 @@ public class Settings : ModSettings
         listingStandard.SliderLabeled(
             "SilverMultiplier".Translate(),
             ref SilverMultiplier,
-            SilverMultiplier.ToString("0%"),
+            null,
             0f,
             50f,
-            "SilverMultiplierTooltip".Translate());
-        SilverMultiplier = Mathf.Round(SilverMultiplier * 20f) / 20f;
+            "SilverMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
         listingStandard.SliderLabeled(
             "SurgerySilverMultiplier".Translate(),
             ref SurgerySilverMultiplier,
-            SurgerySilverMultiplier.ToString("0%"),
+            null,
             0f,
             50f,
-            "SurgerySilverMultiplierTooltip".Translate());
-        SurgerySilverMultiplier = Mathf.Round(SurgerySilverMultiplier * 20f) / 20f;
+            "SurgerySilverMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
         listingStandard.SliderLabeled(
             "StandardCareSilverMultiplier".Translate(),
             ref StandardCareSilverMultiplier,
-            StandardCareSilverMultiplier.ToString("0%"),
+            null,
             0f,
             50f,
-            "StandardCareSilverMultiplierTooltip".Translate());
-        StandardCareSilverMultiplier = Mathf.Round(StandardCareSilverMultiplier * 20f) / 20f;
+            "StandardCareSilverMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
         listingStandard.SliderLabeled(
             "SupplyMarkupPercent".Translate(),
             ref SupplyMarkupPercent,
-            SupplyMarkupPercent.ToString("0%"),
+            null,
             0f,
             10f,
-            "SupplyMarkupPercentTooltip".Translate());
-        SupplyMarkupPercent = Mathf.Round(SupplyMarkupPercent * 20f) / 20f;
+            "SupplyMarkupPercentTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
-        float consultationFee = BaseConsultationFee;
         listingStandard.SliderLabeled(
             "BaseConsultationFee".Translate(),
-            ref consultationFee,
-            consultationFee.ToString("0"),
+            ref BaseConsultationFee,
+            null,
             0f,
             10000f,
-            "BaseConsultationFeeTooltip".Translate());
-        BaseConsultationFee = Mathf.Clamp(Mathf.RoundToInt(consultationFee / 10f) * 10, 0, 10000);
+            "BaseConsultationFeeTooltip".Translate(),
+            step: 10f);
 
-        float bedCost = BedCostPerDay;
         listingStandard.SliderLabeled(
             "BedCostPerDay".Translate(),
-            ref bedCost,
-            bedCost.ToString("0"),
+            ref BedCostPerDay,
+            null,
             0f,
             10000f,
-            "BedCostPerDayTooltip".Translate());
-        BedCostPerDay = Mathf.Clamp(Mathf.RoundToInt(bedCost / 10f) * 10, 0, 10000);
+            "BedCostPerDayTooltip".Translate(),
+            step: 10f);
 
         listingStandard.SliderLabeled(
             "PatientGiftChance".Translate(),
             ref PatientGiftChance,
-            PatientGiftChance.ToString("0%"),
+            null,
             0f,
             5f,
-            "PatientGiftChanceTooltip".Translate());
-        PatientGiftChance = Mathf.Round(PatientGiftChance * 20f) / 20f;
+            "PatientGiftChanceTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
         if (VteBankUtility.IsAvailable)
         {
@@ -613,47 +610,52 @@ public class Settings : ModSettings
             listingStandard.SliderLabeled(
                 "ChaosOverbookingPercent".Translate(),
                 ref ChaosOverbookingPercent,
-                ChaosOverbookingPercent.ToString("0%"),
+                null,
                 0f,
                 10f,
-                "ChaosOverbookingPercentTooltip".Translate());
-            ChaosOverbookingPercent = Mathf.Round(ChaosOverbookingPercent * 20f) / 20f;
+                "ChaosOverbookingPercentTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
 
             listingStandard.SliderLabeled(
                 "ChaosPaymentBonus".Translate(),
                 ref ChaosPaymentBonus,
-                ChaosPaymentBonus.ToString("0%"),
+                null,
                 0f,
                 5f,
-                "ChaosPaymentBonusTooltip".Translate());
-            ChaosPaymentBonus = Mathf.Round(ChaosPaymentBonus * 20f) / 20f;
+                "ChaosPaymentBonusTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
 
             listingStandard.SliderLabeled(
                 "ChaosGoodwillGainBonus".Translate(),
                 ref ChaosGoodwillGainBonus,
-                ChaosGoodwillGainBonus.ToString("0%"),
+                null,
                 0f,
                 5f,
-                "ChaosGoodwillGainBonusTooltip".Translate());
-            ChaosGoodwillGainBonus = Mathf.Round(ChaosGoodwillGainBonus * 20f) / 20f;
+                "ChaosGoodwillGainBonusTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
 
             listingStandard.SliderLabeled(
                 "ChaosGoodwillLossPenalty".Translate(),
                 ref ChaosGoodwillLossPenalty,
-                ChaosGoodwillLossPenalty.ToString("0%"),
+                null,
                 0f,
                 5f,
-                "ChaosGoodwillLossPenaltyTooltip".Translate());
-            ChaosGoodwillLossPenalty = Mathf.Round(ChaosGoodwillLossPenalty * 20f) / 20f;
+                "ChaosGoodwillLossPenaltyTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
 
             listingStandard.SliderLabeled(
                 "ChaosDoctorFatiguePercent".Translate(),
                 ref ChaosDoctorFatiguePercent,
-                ChaosDoctorFatiguePercent.ToString("0%"),
+                null,
                 0f,
                 5f,
-                "ChaosDoctorFatiguePercentTooltip".Translate());
-            ChaosDoctorFatiguePercent = Mathf.Round(ChaosDoctorFatiguePercent * 20f) / 20f;
+                "ChaosDoctorFatiguePercentTooltip".Translate(),
+                step: 0.05f,
+                isPercent: true);
         }
 
         // --- Difficulty ---
@@ -662,23 +664,53 @@ public class Settings : ModSettings
         listingStandard.Label("DifficultySettings".Translate());
         Text.Font = GameFont.Small;
 
-        listingStandard.SliderLabeled("GoodwillGainMultiplier".Translate(), ref GoodwillGainMultiplier, GoodwillGainMultiplier.ToString("0%"), 0f, 3f,
-            "GoodwillGainMultiplierTooltip".Translate());
+        listingStandard.SliderLabeled(
+            "GoodwillGainMultiplier".Translate(),
+            ref GoodwillGainMultiplier,
+            null,
+            0f,
+            3f,
+            "GoodwillGainMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
-        float deathPenalty = DeathGoodwillPenalty;
-        listingStandard.SliderLabeled("DeathGoodwillPenalty".Translate(), ref deathPenalty, deathPenalty.ToString("0"), 0f, 50f,
-            "DeathGoodwillPenaltyTooltip".Translate());
-        DeathGoodwillPenalty = Mathf.RoundToInt(deathPenalty);
+        listingStandard.SliderLabeled(
+            "DeathGoodwillPenalty".Translate(),
+            ref DeathGoodwillPenalty,
+            null,
+            0f,
+            50f,
+            "DeathGoodwillPenaltyTooltip".Translate(),
+            step: 1f);
 
-        float surgeryFailPenalty = SurgeryFailGoodwillPenalty;
-        listingStandard.SliderLabeled("SurgeryFailGoodwillPenalty".Translate(), ref surgeryFailPenalty, surgeryFailPenalty.ToString("0"), 0f, 50f,
-            "SurgeryFailGoodwillPenaltyTooltip".Translate());
-        SurgeryFailGoodwillPenalty = Mathf.RoundToInt(surgeryFailPenalty);
+        listingStandard.SliderLabeled(
+            "SurgeryFailGoodwillPenalty".Translate(),
+            ref SurgeryFailGoodwillPenalty,
+            null,
+            0f,
+            50f,
+            "SurgeryFailGoodwillPenaltyTooltip".Translate(),
+            step: 1f);
 
-        listingStandard.SliderLabeled("DiseaseSeverityMultiplier".Translate(), ref DiseaseSeverityMultiplier, DiseaseSeverityMultiplier.ToString("0%"), 0.25f, 2f,
-            "DiseaseSeverityMultiplierTooltip".Translate());
-        listingStandard.SliderLabeled("WoundSeverityMultiplier".Translate(), ref WoundSeverityMultiplier, WoundSeverityMultiplier.ToString("0%"), 0.25f, 2f,
-            "WoundSeverityMultiplierTooltip".Translate());
+        listingStandard.SliderLabeled(
+            "DiseaseSeverityMultiplier".Translate(),
+            ref DiseaseSeverityMultiplier,
+            null,
+            0.25f,
+            2f,
+            "DiseaseSeverityMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
+
+        listingStandard.SliderLabeled(
+            "WoundSeverityMultiplier".Translate(),
+            ref WoundSeverityMultiplier,
+            null,
+            0.25f,
+            2f,
+            "WoundSeverityMultiplierTooltip".Translate(),
+            step: 0.05f,
+            isPercent: true);
 
         listingStandard.Gap();
         if (listingStandard.ButtonText("ResetToDefaults".Translate(), widthPct: 0.35f))
