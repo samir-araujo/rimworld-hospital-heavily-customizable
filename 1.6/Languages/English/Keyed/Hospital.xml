@@ -109,8 +109,15 @@
     <ShowMessageAtArrivalTooltip>Shows as a message instead of a letter when a new patient arrives.</ShowMessageAtArrivalTooltip>
     <PreventIncapacitatedArrivals>Prevent incapacitated arrivals</PreventIncapacitatedArrivals>
     <PreventIncapacitatedArrivalsTooltip>Patients stop being wounded just before they would collapse, so they arrive hurt but still able to walk. Disable for tougher mass casualty events with downed patients you must rescue.</PreventIncapacitatedArrivalsTooltip>
-    <PreventPatientsFromJoining>Prevent patients from joining colony</PreventPatientsFromJoining>
-    <PreventPatientsFromJoiningTooltip>Stops rescued hospital patients from automatically joining your colony via RimWorld's vanilla rescue gratitude mechanic. Recommended if you want to keep a limited colony size. (default: enabled)</PreventPatientsFromJoiningTooltip>
+    <PreventPatientsFromJoining>Require permission before joining colony (global)</PreventPatientsFromJoining>
+    <PreventPatientsFromJoiningTooltip>Prevents anyone from silently joining your colony without asking (patients, rescued pawns, allies, or any other automatic join — excluding intentional prisoner/slave recruitment and Dev Mode). Opens an Accept / Decline choice letter instead. (default: enabled)</PreventPatientsFromJoiningTooltip>
+    <HospitalRescueJoinOfferTitle>Request to join: {0}</HospitalRescueJoinOfferTitle>
+    <HospitalRescueJoinOfferText>{0} is deeply grateful for your care and is asking to join your colony permanently.\n\nYou can inspect {PAWN_objective} before deciding whether to accept or decline.</HospitalRescueJoinOfferText>
+    <HospitalRescueJoinOfferTextWithRescuer>{0} is deeply grateful after being helped by {1} and is asking to join your colony permanently.\n\nYou can inspect {PAWN_objective} before deciding whether to accept or decline.</HospitalRescueJoinOfferTextWithRescuer>
+    <HospitalRescueJoinAccept>Accept into colony</HospitalRescueJoinAccept>
+    <HospitalRescueJoinDecline>Decline</HospitalRescueJoinDecline>
+    <HospitalRescueJoinAccepted>{0} has joined your colony.</HospitalRescueJoinAccepted>
+    <HospitalRescueJoinDeclined>You declined {0}'s request to join the colony.</HospitalRescueJoinDeclined>
     <MassCasualties>Enable mass casualty events</MassCasualties>
     <MassCasualtiesTooltip>A MCE will sporadically overwhelm your hospital with patients.</MassCasualtiesTooltip>
     <!-- button -->

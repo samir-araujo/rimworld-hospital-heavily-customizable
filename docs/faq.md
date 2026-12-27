@@ -23,8 +23,8 @@ Check these 5 things in order:
 ### Can I start a hospital with just 1 or 2 beds?
 **Yes!** The hospital works from Day 1 with as little as **1 hospital bed**. Turning off `Scale arrival frequency with free beds` makes small early-game clinics feel lively right away.
 
-### Why did a rescued hospital patient join my colony?
-Make sure `Prevent patients from joining colony` is checked (it is `ON` by default in recent versions). It blocks RimWorld's vanilla rescue gratitude join mechanic for admitted hospital patients.
+### Why did a rescued pawn or patient join my colony without asking?
+Make sure `Require permission before joining colony (global)` is checked in `Options → Mod Settings → Hospital (Heavily Customizable)` (it is `ON` by default). When enabled, any automatic join attempt (patients, garrison guards, rescued allies, vanilla rescues, or mods — excluding prisoner/slave recruitment and Dev Mode) opens an interactive **Accept / Decline** choice letter instead of silently adding the pawn.
 
 ### Why are patients leaving their beds to sit in the Waiting Room?
 This was fixed! Patients resting in hospital beds stay in their beds, and patients waiting at a `HospitalWaitingSpot` automatically claim a hospital bed as soon as one becomes free. Make sure you are on the latest version of the mod.

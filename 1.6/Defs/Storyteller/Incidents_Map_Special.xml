@@ -47,4 +47,12 @@
     <flashInterval>40</flashInterval>
     <arriveSound>LetterArrive</arriveSound>
   </LetterDef>
+  <LetterDef>
+    <defName>Hospital_RescueJoinOffer</defName>
+    <letterClass>Hospital.ChoiceLetter_RescueJoinOffer</letterClass>
+    <color>(150, 210, 170)</color>
+    <flashColor>(190, 240, 205)</flashColor>
+    <flashInterval>40</flashInterval>
+    <arriveSound>LetterArrive_Good</arriveSound>
+  </LetterDef>
 </Defs>

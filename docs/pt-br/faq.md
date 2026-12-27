@@ -23,8 +23,8 @@ Confira estes 5 pontos na ordem:
 ### Posso começar um hospital com apenas 1 ou 2 camas?
 **Sim!** O hospital funciona desde o Dia 1 com apenas **1 cama hospitalar**. Desativar `Escalar frequência com camas livres` deixa clínicas pequenas bem mais movimentadas no início.
 
-### Por que um paciente resgatado entrou na minha colônia?
-Verifique se `Impedir pacientes de entrar na colônia` está marcado (vem `ON` por padrão nas versões recentes). Ele bloqueia a mecânica vanilla de gratidão do resgate para pacientes do hospital.
+### Por que alguém resgatado ou paciente entrou na minha colônia sem perguntar?
+Verifique se `Exigir permissão antes de entrar na colônia (global)` está marcado em `Opções → Configurações de Mods → Hospital (Heavily Customizable)` (vem `ON` por padrão). Com ele ativo, qualquer tentativa de entrada automática (pacientes, guardas da guarnição, aliados, resgates vanilla ou mods — exceto recrutamento de prisioneiros/escravos e Console Dev) abre uma carta interativa de **Aceitar / Recusar** em vez de adicionar a pessoa silenciosamente.
 
 ### Por que os pacientes saíam da cama para sentar na Sala de Espera?
 Isso foi corrigido! Pacientes descansando em camas hospitalares permanecem na cama, e pacientes na Sala de Espera (`HospitalWaitingSpot`) vão automaticamente para uma cama assim que uma vaga abre. Garanta que está na versão mais recente do mod.

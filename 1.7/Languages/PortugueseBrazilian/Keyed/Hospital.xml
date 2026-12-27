@@ -109,8 +109,15 @@
     <ShowMessageAtArrivalTooltip>Exibe uma mensagem discreta em vez de uma carta quando um novo paciente chega.</ShowMessageAtArrivalTooltip>
     <PreventIncapacitatedArrivals>Impedir chegadas incapacitadas</PreventIncapacitatedArrivals>
     <PreventIncapacitatedArrivalsTooltip>Os pacientes param de receber ferimentos pouco antes de desmaiar, chegando feridos mas andando. Desative para emergências mais difíceis com pacientes caídos que precisam de resgate.</PreventIncapacitatedArrivalsTooltip>
-    <PreventPatientsFromJoining>Impedir pacientes de entrar na colônia</PreventPatientsFromJoining>
-    <PreventPatientsFromJoiningTooltip>Impede que pacientes resgatados do hospital entrem automaticamente na sua colônia pela mecânica vanilla de gratidão por resgate do RimWorld. Recomendado para manter uma colônia com tamanho limitado. (padrão: ativado)</PreventPatientsFromJoiningTooltip>
+    <PreventPatientsFromJoining>Exigir permissão antes de entrar na colônia (global)</PreventPatientsFromJoining>
+    <PreventPatientsFromJoiningTooltip>Impede que qualquer pessoa entre na sua colônia sem perguntar (pacientes, resgatados, aliados ou qualquer entrada automática — exceto recrutamento de prisioneiros/escravos e Console Dev). Em vez disso, abre uma carta com Aceitar / Recusar. (padrão: ativado)</PreventPatientsFromJoiningTooltip>
+    <HospitalRescueJoinOfferTitle>Pedido para se juntar: {0}</HospitalRescueJoinOfferTitle>
+    <HospitalRescueJoinOfferText>{0} sente profunda gratidão pelos cuidados recebidos e está pedindo para se juntar permanentemente à sua colônia.\n\nVocê pode inspecionar a pessoa antes de aceitar ou recusar.</HospitalRescueJoinOfferText>
+    <HospitalRescueJoinOfferTextWithRescuer>{0} sente profunda gratidão após receber ajuda de {1} e está pedindo para se juntar permanentemente à sua colônia.\n\nVocê pode inspecionar a pessoa antes de aceitar ou recusar.</HospitalRescueJoinOfferTextWithRescuer>
+    <HospitalRescueJoinAccept>Aceitar na colônia</HospitalRescueJoinAccept>
+    <HospitalRescueJoinDecline>Recusar</HospitalRescueJoinDecline>
+    <HospitalRescueJoinAccepted>{0} se juntou à sua colônia.</HospitalRescueJoinAccepted>
+    <HospitalRescueJoinDeclined>Você recusou o pedido de {0} para se juntar à colônia.</HospitalRescueJoinDeclined>
     <MassCasualties>Ativar emergências em massa (MCE)</MassCasualties>
     <MassCasualtiesTooltip>Eventos de emergência em massa podem sobrecarregar seu hospital esporadicamente com vários feridos.</MassCasualtiesTooltip>
     <!-- button -->

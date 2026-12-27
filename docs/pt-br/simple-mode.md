@@ -17,7 +17,7 @@
 
 | Configuração | Faixa (Padrão) | O que Controla |
 | :--- | :--- | :--- |
-| **Impedir pacientes de entrar na colônia** | `ON` / `OFF` (`ON`) | Bloqueia a mecânica vanilla de gratidão do resgate que fazia pacientes entrarem na colônia automaticamente. |
+| **Exigir permissão antes de entrar na colônia (global)** | `ON` / `OFF` (`ON`) | Intercepta globalmente qualquer entrada automática na colônia (pacientes, guardas da guarnição, resgatados, aliados ou mods — exceto recrutamento de prisioneiros/escravos e Console Dev) e abre uma carta interativa de `Aceitar / Recusar` para que ninguém entre sem perguntar. |
 | **Impedir chegadas incapacitadas** | `ON` / `OFF` (`ON`) | Evita que pacientes já cheguem caídos na borda do mapa. |
 | **Frequência de chegada de pacientes** | `10% – 2000%` (`100%`) | Multiplicador global da frequência de novos pacientes. |
 | **Média de pacientes por chegada** | `1.0 – 10.0` (`1.0`) | Média (distribuição normal) por onda, limitada à capacidade livre. Cada paciente tem seu próprio Lord e vai embora sozinho quando curado. |

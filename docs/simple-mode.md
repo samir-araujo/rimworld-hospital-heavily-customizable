@@ -17,7 +17,7 @@
 
 | Setting | Range (Default) | What It Controls |
 | :--- | :--- | :--- |
-| **Prevent patients from joining colony** | `ON` / `OFF` (`ON`) | Stops rescued hospital patients from auto-joining via RimWorld's vanilla rescue gratitude mechanic. |
+| **Require permission before joining colony (global)** | `ON` / `OFF` (`ON`) | Globally intercepts any automatic colony join (patients, garrison guards, rescued pawns, allies, or mods — excluding prisoner/slave recruitment and Dev Mode) and opens an interactive `Accept / Decline` choice letter so nobody joins without asking. |
 | **Prevent incapacitated arrivals** | `ON` / `OFF` (`ON`) | Prevents patients from spawning already downed at the map edge. |
 | **Patient arrival frequency** | `10% – 2000%` (`100%`) | Global multiplier for how often patient arrival events trigger. |
 | **Average patients per arrival** | `1.0 – 10.0` (`1.0`) | Gaussian average per wave (capped by free capacity). Each patient gets their own Lord and leaves independently once cured. |

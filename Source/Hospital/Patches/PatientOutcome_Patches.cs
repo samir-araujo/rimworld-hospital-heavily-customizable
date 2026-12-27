@@ -1,5 +1,7 @@
+using System;
 using HarmonyLib;
 using Hospital.Utilities;
+using LudeonTK;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -10,6 +12,73 @@ namespace Hospital.Patches;
 
 public class PatientOutcome_Patches
 {
+    /// <summary>
+    /// Temporarily set while the player's own "Accept" click on ChoiceLetter_RescueJoinOffer
+    /// is applying Pawn.SetFaction(Faction.OfPlayer), so our global guard lets it through.
+    /// </summary>
+    internal static Pawn AllowingApprovedJoinFor;
+
+    internal static bool ShouldInterceptAutoJoin(Pawn pawn, Faction newFaction)
+    {
+        if (newFaction != Faction.OfPlayer || !HospitalMod.Settings.PreventPatientsFromJoining)
+        {
+            return false;
+        }
+        if (Current.ProgramState != ProgramState.Playing)
+        {
+            return false;
+        }
+        if (pawn == null || pawn.Dead || pawn.Destroyed || pawn.Faction == Faction.OfPlayer)
+        {
+            return false;
+        }
+        if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike)
+        {
+            return false;
+        }
+        if (AllowingApprovedJoinFor == pawn)
+        {
+            return false;
+        }
+        // Intentional colony recruitment of prisoners/slaves must always work normally
+        if (pawn.IsPrisoner || pawn.IsSlave)
+        {
+            return false;
+        }
+        // Newborn colonists
+        if (pawn.ageTracker != null && pawn.ageTracker.AgeBiologicalTicks < 600)
+        {
+            return false;
+        }
+        // Allow explicit Dev Mode / Debug Console actions
+        if (IsDevModeAction())
+        {
+            return false;
+        }
+        // Allow vanilla interactive choice letters where the player already clicked Accept
+        if (IsFromVanillaAcceptChoiceLetter())
+        {
+            return false;
+        }
+        return true;
+    }
+
+    private static bool IsDevModeAction()
+    {
+        if (!Prefs.DevMode) return false;
+        if (DebugTools.curTool != null) return true;
+        if (Find.WindowStack != null && Find.WindowStack.IsOpen<Dialog_Debug>()) return true;
+        return false;
+    }
+
+    private static bool IsFromVanillaAcceptChoiceLetter()
+    {
+        string trace = Environment.StackTrace;
+        if (string.IsNullOrEmpty(trace)) return false;
+        return trace.IndexOf("ChoiceLetter_AcceptJoiner", StringComparison.Ordinal) >= 0
+            || trace.IndexOf("ChoiceLetter_AcceptCreepJoiner", StringComparison.Ordinal) >= 0;
+    }
+
     /// <summary>
     /// Handle a patient that died
     /// </summary>
@@ -23,9 +92,9 @@ public class PatientOutcome_Patches
             HospitalMapComponent.FindHospitalOf(__instance)?.PatientDied(__instance);
         }
     }
-    
+
     /*
-     * from a  failed surgery you should not receive money
+     * from a failed surgery you should not receive money
      */
     [HarmonyPatch(typeof(SurgeryOutcome_Failure), "TryGainBotchedSurgeryThought")]
     public static class TryGainBotchedSurgeryThought
@@ -36,11 +105,10 @@ public class PatientOutcome_Patches
             if (patient.IsPatient(out var hospital)) hospital.SurgeryFailed(patient);
         }
     }
-    
+
     /*
      * no extra goodwill when running a hospital - the goodwill already has been given
      */
-    
     [HarmonyPatch(typeof(Faction), "Notify_MemberExitedMap")]
     public static class Notify_MemberExitedMap
     {
@@ -88,32 +156,28 @@ public class PatientOutcome_Patches
     }
 
     /*
-     * A captured patient that gets recruited joins the player faction. Clear any lingering
-     * patient state, otherwise the new colonist keeps the "Patient" go-to-bed duty and just
-     * wanders / refuses to work. Arrest keeps the pawn's original faction, so this only fires
-     * on the recruit -> player-faction transition.
+     * Global guard: whenever PreventPatientsFromJoining (ask-before-joining) is enabled,
+     * intercept any non-dev, non-prisoner humanlike attempt to join Faction.OfPlayer and
+     * present an Accept/Decline choice letter instead of silently adding them to the colony.
+     * When a join IS approved (or a prisoner is recruited), clean up any lingering patient state.
      */
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.SetFaction))]
     public static class SetFaction_ClearPatientState
     {
         [HarmonyPrefix]
-        public static bool Prefix(Pawn __instance, Faction newFaction)
+        public static bool Prefix(Pawn __instance, Faction newFaction, Pawn recruiter)
         {
-            if (newFaction == Faction.OfPlayer
-                && HospitalMod.Settings.PreventPatientsFromJoining
-                && __instance != null
-                && !__instance.IsPrisoner
-                && !__instance.IsSlave
-                && HospitalMapComponent.IsHospitalPatientOrRecent(__instance))
+            if (ShouldInterceptAutoJoin(__instance, newFaction))
             {
                 if (__instance.mindState != null)
                 {
-                    __instance.mindState.WillJoinColonyIfRescued = false;
+                    __instance.mindState.willJoinColonyIfRescuedInt = false;
                 }
                 if (HospitalMod.Settings.EnableDebugLogging)
                 {
-                    Log.Message($"[Hospital] Blocked patient '{__instance.LabelShort}' from joining player colony (PreventPatientsFromJoining=true).");
+                    Log.Message($"[Hospital] Intercepted Pawn.SetFaction(OfPlayer) for '{__instance.LabelShort}' — sending Accept/Decline choice letter.");
                 }
+                ChoiceLetter_RescueJoinOffer.SendOffer(__instance, recruiter);
                 return false;
             }
             return true;
@@ -127,82 +191,65 @@ public class PatientOutcome_Patches
         }
     }
 
-    /*
-     * Prevent rescued hospital patients from randomly joining the player's colony via
-     * RimWorld's vanilla "rescued pawn joins colony" mechanic. Uses IsHospitalPatientOrRecent so
-     * active patients, freshly discharged patients, failed-surgery patients, and patients whose
-     * Lord ended early are all covered while still on the map.
-     */
-    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.AnythingPreventsJoiningColonyIfRescued), MethodType.Getter)]
-    public static class AnythingPreventsJoiningColonyIfRescued_Patch
-    {
-        [HarmonyPostfix]
-        public static void Postfix(Pawn_MindState __instance, ref bool __result)
-        {
-            if (__result || !HospitalMod.Settings.PreventPatientsFromJoining) return;
-            if (__instance?.pawn != null && HospitalMapComponent.IsHospitalPatientOrRecent(__instance.pawn))
-            {
-                __result = true;
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.WillJoinColonyIfRescued), MethodType.Getter)]
-    public static class WillJoinColonyIfRescued_Patch
-    {
-        [HarmonyPostfix]
-        public static void Postfix(Pawn_MindState __instance, ref bool __result)
-        {
-            if (!__result || !HospitalMod.Settings.PreventPatientsFromJoining) return;
-            if (__instance?.pawn != null && HospitalMapComponent.IsHospitalPatientOrRecent(__instance.pawn))
-            {
-                __result = false;
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.WillJoinColonyIfRescued), MethodType.Setter)]
-    public static class WillJoinColonyIfRescued_Setter_Patch
+    [HarmonyPatch(typeof(Thing), nameof(Thing.SetFactionDirect))]
+    public static class SetFactionDirect_BlockPatientJoin
     {
         [HarmonyPrefix]
-        public static void Prefix(Pawn_MindState __instance, ref bool value)
+        public static bool Prefix(Thing __instance, Faction newFaction)
         {
-            if (!value || !HospitalMod.Settings.PreventPatientsFromJoining) return;
-            if (__instance?.pawn != null && HospitalMapComponent.IsHospitalPatientOrRecent(__instance.pawn))
+            if (__instance is Pawn pawn && ShouldInterceptAutoJoin(pawn, newFaction))
             {
-                value = false;
+                if (pawn.mindState != null)
+                {
+                    pawn.mindState.willJoinColonyIfRescuedInt = false;
+                }
+                if (HospitalMod.Settings.EnableDebugLogging)
+                {
+                    Log.Message($"[Hospital] Intercepted Thing.SetFactionDirect(OfPlayer) for '{pawn.LabelShort}' — sending Accept/Decline choice letter.");
+                }
+                ChoiceLetter_RescueJoinOffer.SendOffer(pawn, null);
+                return false;
             }
+            return true;
         }
     }
 
-    [HarmonyPatch(typeof(Pawn_RelationsTracker), nameof(Pawn_RelationsTracker.Notify_RescuedBy))]
-    public static class Notify_RescuedBy_Patch
-    {
-        [HarmonyPostfix]
-        public static void Postfix(Pawn_RelationsTracker __instance)
-        {
-            if (!HospitalMod.Settings.PreventPatientsFromJoining) return;
-            Pawn pawn = __instance?.pawn;
-            if (pawn != null && pawn.mindState != null && HospitalMapComponent.IsHospitalPatientOrRecent(pawn))
-            {
-                pawn.mindState.willJoinColonyIfRescuedInt = false;
-            }
-        }
-    }
-
+    /*
+     * Intercept RimWorld's vanilla rescue-join flow before it changes faction or sends the
+     * unconditional "Rescued pawn joined" letter, replacing it with an Accept/Decline choice letter.
+     */
     [HarmonyPatch(typeof(Pawn_MindState), nameof(Pawn_MindState.JoinColonyBecauseRescuedBy))]
     public static class JoinColonyBecauseRescuedBy_Patch
     {
         [HarmonyPrefix]
-        public static bool Prefix(Pawn_MindState __instance)
+        public static bool Prefix(Pawn_MindState __instance, Pawn by)
         {
             if (!HospitalMod.Settings.PreventPatientsFromJoining) return true;
-            if (__instance?.pawn != null && HospitalMapComponent.IsHospitalPatientOrRecent(__instance.pawn))
+            Pawn pawn = __instance?.pawn;
+            if (pawn == null || pawn.Faction == Faction.OfPlayer || pawn.IsPrisoner || pawn.IsSlave) return true;
+
+            __instance.willJoinColonyIfRescuedInt = false;
+            if (HospitalMod.Settings.EnableDebugLogging)
             {
-                __instance.willJoinColonyIfRescuedInt = false;
-                return false;
+                Log.Message($"[Hospital] Intercepted JoinColonyBecauseRescuedBy for '{pawn.LabelShort}' (rescuer='{by?.LabelShort ?? "none"}') — sending Accept/Decline choice letter.");
             }
-            return true;
+            ChoiceLetter_RescueJoinOffer.SendOffer(pawn, by);
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.TuckIntoBed))]
+    public static class TuckIntoBed_TrackHospitalRescue
+    {
+        [HarmonyPrefix]
+        public static void Prefix(Building_Bed bed, Pawn takee)
+        {
+            if (takee == null || takee.Faction == Faction.OfPlayer || takee.IsPrisoner || takee.IsSlave) return;
+            CompHospitalBed comp = bed?.TryGetComp<CompHospitalBed>();
+            if (comp != null && (comp.Hospital || comp.Garrison))
+            {
+                (bed.Map ?? takee.MapHeld)?.GetComponent<HospitalMapComponent>()?.MarkKnownHospitalPawn(takee);
+            }
         }
     }
 }

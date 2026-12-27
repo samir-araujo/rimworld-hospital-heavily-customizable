@@ -95,6 +95,7 @@ namespace Hospital
                 IntVec3 cell = CellFinder.RandomClosewalkCellNear(spawnEdge, map, 4);
                 GenSpawn.Spawn(guard, cell, map);
                 guard.guest?.SetGuestStatus(Faction.OfPlayer);
+                hospital.MarkKnownHospitalPawn(guard);
                 newGuards.Add(guard);
                 hospital.GarrisonGuards.Add(guard);
             }

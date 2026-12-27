@@ -74,7 +74,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - **Dev Mode Debug Actions (`Hospital` category)**: One-click `Build test hospital complex`, spawn normal/VIP/Rehab/downed patients, spawn blood packs, cure & discharge single or ALL patients, full-heal any colonist (restoring missing limbs & conditions), and adjust Reputation, Alignment, or Specialization Points.
 
 ### Patient Arrivals
-- **Prevent patients from joining colony (default `ON`)**: Stops rescued hospital patients from automatically joining your colony via RimWorld's vanilla rescue gratitude mechanic — ideal for limited-colony runs.
+- **Require permission before joining colony (global, default `ON`)**: Intercepts any automatic humanlike colony join (hospital patients, garrison guards, rescued allies, vanilla rescues, or other mods — excluding intentional prisoner/slave recruitment, newborns, vanilla Accept choice letters, and Dev Mode) and presents an interactive **Accept / Decline** choice letter with inspect/jump options so nobody ever joins without asking.
 - **Patient arrival frequency (`10%` – `2000%`, default `100%`)**: Multiplier for how frequently patients arrive at your hospital.
 - **Average patients per arrival (`1.0` – `10.0`, default `1.0`)**: Average number of patients arriving per event (Gaussian distribution around the average, capped by available capacity). Multiple arriving patients get individual Lords so they leave independently when healed, and a single grouped arrival letter/message.
 - **Scale arrival frequency with free beds (default `ON`)**: Toggle the original `freeBeds / 20` scaling. Uncheck to use the full arrival frequency whenever at least 1 slot is free.
@@ -114,7 +114,7 @@ I love playing RimWorld colonies that act as the world's hospital — where inst
 - Safe handling for abrupt patient removal (including Dev Mode `Pass to world`, forced despawn, external destruction, or recruitment), preventing `NullReferenceException` errors and lingering guest/Lord state.
 - Fixed surgery recipe class checks (`IsAssignableFrom` instead of strict equality) so modded natural/artificial body part transplant recipes (such as *Questionable Ethics Enhanced*) properly apply missing/damaged part hediffs instead of spawning healthy wandering patients.
 - Fixed **Psychiatric / Rehab Ward** patients getting stuck in the waiting room instead of claiming `Ward: Psychiatric` beds (`HealthAIUtility.ShouldSeekMedicalRest` postfix for active Rehab stays).
-- Hardened **Prevent patients from joining colony** across rescue/relations/faction-change hooks and failed-surgery recovery so non-prisoner patients never auto-join while still allowing intentional prisoner recruitment.
+- Upgraded **Require permission before joining colony (global)** (`ChoiceLetter_RescueJoinOffer`): globally intercepts `JoinColonyBecauseRescuedBy`, `Pawn.SetFaction`, and `Thing.SetFactionDirect` (while preserving Dev Mode, prisoner/slave recruitment, newborns, and vanilla Accept choice letters), persists tracked hospital/garrison pawn IDs across saves, and lets you inspect and Accept or Decline every join request.
 
 ---
 
