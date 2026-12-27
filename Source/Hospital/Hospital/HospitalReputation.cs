@@ -9,10 +9,17 @@ namespace Hospital
     public enum HospitalTier
     {
         MedicalPost = 0,
-        LocalClinic = 1,
-        RegionalHospital = 2,
-        TraumaCenter = 3,
-        WorldMedicalSanctuary = 4
+        RuralOutpost = 1,
+        LocalClinic = 2,
+        CommunityER = 3,
+        ClinicalCenter = 4,
+        MunicipalHospital = 5,
+        RegionalHospital = 6,
+        TraumaCenter = 7,
+        ReferenceHospital = 8,
+        AdvancedMedicalInstitute = 9,
+        IntercolonialMedicalComplex = 10,
+        WorldMedicalSanctuary = 11
     }
 
     public enum HospitalAlignment
@@ -51,16 +58,50 @@ namespace Hospital
     public class HospitalReputation : IExposable
     {
         public const int StarsPerTier = 5;
+        public const float TierBonusStep = 0.03f;
         private const int MaxLogEntries = 25;
         private const float AlignmentThreshold = 25f;
+        private const float SecondaryAlignmentThreshold = 18f;
+        private const float SecondaryAlignmentRatio = 0.40f;
 
-        // XP required per star in each tier:
-        // Tier 0: 50 * 5 = 250 XP -> Tier 1
-        // Tier 1: 100 * 5 = 500 XP -> Tier 2 (total 750)
-        // Tier 2: 180 * 5 = 900 XP -> Tier 3 (total 1650)
-        // Tier 3: 300 * 5 = 1500 XP -> Tier 4 (total 3150)
-        // Tier 4: 500 * 5 = 2500 XP -> 5-star mastery (total 5650)
-        private static readonly int[] XpPerStarByTier = { 50, 100, 180, 300, 500 };
+        // XP required per star in each of the 12 tiers (5 stars per tier, total 40,000 XP at Tier 11 5★):
+        // T0  MedicalPost:                 50 * 5 =   250 (cum:    250)
+        // T1  RuralOutpost:                90 * 5 =   450 (cum:    700)
+        // T2  LocalClinic:                140 * 5 =   700 (cum:  1,400)
+        // T3  CommunityER:                200 * 5 = 1,000 (cum:  2,400)
+        // T4  ClinicalCenter:             280 * 5 = 1,400 (cum:  3,800)
+        // T5  MunicipalHospital:          380 * 5 = 1,900 (cum:  5,700)
+        // T6  RegionalHospital:           500 * 5 = 2,500 (cum:  8,200)
+        // T7  TraumaCenter:               650 * 5 = 3,250 (cum: 11,450)
+        // T8  ReferenceHospital:          850 * 5 = 4,250 (cum: 15,700)
+        // T9  AdvancedMedicalInstitute:  1100 * 5 = 5,500 (cum: 21,200)
+        // T10 IntercolonialMedicalComplex:1500* 5 = 7,500 (cum: 28,700)
+        // T11 WorldMedicalSanctuary:     2260 * 5 =11,300 (cum: 40,000)
+        private static readonly int[] XpPerStarByTier =
+        {
+            50, 90, 140, 200, 280, 380, 500, 650, 850, 1100, 1500, 2260
+        };
+
+        public static float GetMinXpForTier(HospitalTier targetTier)
+        {
+            int idx = Mathf.Clamp((int)targetTier, 0, XpPerStarByTier.Length - 1);
+            float xp = 0f;
+            for (int t = 0; t < idx; t++)
+            {
+                xp += XpPerStarByTier[t] * StarsPerTier;
+            }
+            return xp;
+        }
+
+        public static float GetMaxMasteryXp()
+        {
+            float xp = 0f;
+            for (int t = 0; t < XpPerStarByTier.Length; t++)
+            {
+                xp += XpPerStarByTier[t] * StarsPerTier;
+            }
+            return xp;
+        }
 
         public float TotalXp;
 
@@ -188,6 +229,166 @@ namespace Hospital
             }
         }
 
+        /// <summary>
+        /// Secondary Trait (Level 1) for Hybrid Alignment. Returns Balanced when no second axis qualifies.
+        /// </summary>
+        public HospitalAlignment SecondaryAlignment
+        {
+            get
+            {
+                HospitalAlignment primary = Alignment;
+                if (primary == HospitalAlignment.Balanced)
+                {
+                    return HospitalAlignment.Balanced;
+                }
+
+                float primaryScore = GetAxisScore(primary);
+                float minRequired = Mathf.Max(SecondaryAlignmentThreshold, primaryScore * SecondaryAlignmentRatio);
+
+                HospitalAlignment bestSecondary = HospitalAlignment.Balanced;
+                float bestScore = 0f;
+
+                if (primary != HospitalAlignment.Altruistic && AltruismScore >= minRequired && AltruismScore > bestScore)
+                {
+                    bestSecondary = HospitalAlignment.Altruistic;
+                    bestScore = AltruismScore;
+                }
+                if (primary != HospitalAlignment.Corporate && CorporateScore >= minRequired && CorporateScore > bestScore)
+                {
+                    bestSecondary = HospitalAlignment.Corporate;
+                    bestScore = CorporateScore;
+                }
+                if (primary != HospitalAlignment.Clandestine && ClandestineScore >= minRequired && ClandestineScore > bestScore)
+                {
+                    bestSecondary = HospitalAlignment.Clandestine;
+                }
+
+                return bestSecondary;
+            }
+        }
+
+        public float GetAxisScore(HospitalAlignment axis)
+        {
+            switch (axis)
+            {
+                case HospitalAlignment.Altruistic: return AltruismScore;
+                case HospitalAlignment.Corporate: return CorporateScore;
+                case HospitalAlignment.Clandestine: return ClandestineScore;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>
+        /// Returns 2 for Primary Focus, 1 for Secondary Trait, 0 otherwise.
+        /// </summary>
+        public int GetAlignmentLevel(HospitalAlignment axis)
+        {
+            if (axis == HospitalAlignment.Balanced || !HospitalMod.Settings.EnableAlignmentSystem) return 0;
+            if (Alignment == axis) return 2;
+            if (SecondaryAlignment == axis) return 1;
+            return 0;
+        }
+
+        public string GetHybridIdentityLabel()
+        {
+            HospitalAlignment primary = Alignment;
+            HospitalAlignment secondary = SecondaryAlignment;
+            if (primary == HospitalAlignment.Balanced || secondary == HospitalAlignment.Balanced)
+            {
+                return GetAlignmentLabel(primary);
+            }
+            return $"HospitalHybrid_{primary}_{secondary}".Translate();
+        }
+
+        public string GetHybridIdentityDesc()
+        {
+            HospitalAlignment primary = Alignment;
+            HospitalAlignment secondary = SecondaryAlignment;
+            if (primary == HospitalAlignment.Balanced || secondary == HospitalAlignment.Balanced)
+            {
+                return GetAlignmentDesc(primary);
+            }
+            return $"HospitalHybridDesc_{primary}_{secondary}".Translate();
+        }
+
+        /// <summary>
+        /// Estimates the live alignment pull based on current hospital policies and economy settings
+        /// so players can see the direction their choices push them toward.
+        /// </summary>
+        public static void EstimatePolicyTendency(HospitalMapComponent hospital, out float altruismPull, out float corporatePull, out float clandestinePull)
+        {
+            altruismPull = 0f;
+            corporatePull = 0f;
+            clandestinePull = 0f;
+
+            Settings s = HospitalMod.Settings;
+            if (s == null) return;
+
+            if (hospital != null)
+            {
+                if (hospital.CharityProgram != null && hospital.CharityProgram.Enabled)
+                {
+                    altruismPull += hospital.CharityProgram.QuotaMode == CharityQuotaMode.Unlimited ? 5f : 3f;
+                }
+                else if (hospital.CharityMode)
+                {
+                    altruismPull += 5f;
+                }
+
+                if (HospitalCharterUtility.IsEnabled)
+                {
+                    switch (hospital.Charter)
+                    {
+                        case HospitalCharter.NeutralSanctuary:
+                            altruismPull += 3f;
+                            break;
+                        case HospitalCharter.AlliedMedicalBase:
+                            altruismPull += 1f;
+                            corporatePull += 1f;
+                            break;
+                        case HospitalCharter.WarHospital:
+                            clandestinePull += 2.5f;
+                            corporatePull += 1f;
+                            break;
+                    }
+                }
+            }
+
+            if (s.BaseConsultationFee >= s.AlignmentHighConsultationFeeMin)
+            {
+                corporatePull += 3f;
+            }
+            else if (s.BaseConsultationFee == 0)
+            {
+                altruismPull += 1.5f;
+            }
+
+            if (s.BedCostPerDay >= s.AlignmentHighBedCostMin)
+            {
+                corporatePull += 2.5f;
+            }
+
+            if (s.SilverMultiplier >= 2f || s.SurgerySilverMultiplier >= 2.5f)
+            {
+                corporatePull += 2f;
+            }
+            else if (s.SilverMultiplier <= 0.75f)
+            {
+                altruismPull += 2f;
+            }
+
+            if (s.SupplyMarkupPercent >= 0.75f)
+            {
+                corporatePull += 1.5f;
+                clandestinePull += 1f;
+            }
+
+            if (s.AllowHiddenNeutralFactions)
+            {
+                clandestinePull += 1f;
+            }
+        }
+
         public float SurvivalRate
         {
             get
@@ -208,16 +409,18 @@ namespace Hospital
         {
             if (!HospitalMod.Settings.EnableReputationSystem) return 1f;
 
-            // +5% per prestige tier above Medical Post (up to +20% at Tier 4)
-            float mult = 1f + ((int)Tier * 0.05f);
+            // +3% per prestige tier above Medical Post (up to +33% at Tier 11)
+            float mult = 1f + ((int)Tier * TierBonusStep);
 
             if (HospitalMod.Settings.EnableAlignmentSystem)
             {
-                switch (Alignment)
+                if (Alignment == HospitalAlignment.Corporate)
                 {
-                    case HospitalAlignment.Corporate:
-                        mult *= 1.20f;
-                        break;
+                    mult *= 1.20f;
+                }
+                else if (SecondaryAlignment == HospitalAlignment.Corporate)
+                {
+                    mult *= 1.10f;
                 }
             }
             return mult;
@@ -230,22 +433,34 @@ namespace Hospital
                 return 1f;
             }
 
+            float mult = 1f;
             switch (Alignment)
             {
                 case HospitalAlignment.Corporate:
-                    return 1.10f;
+                    mult *= 1.10f;
+                    break;
                 case HospitalAlignment.Clandestine:
-                    return 1.35f;
-                default:
-                    return 1f;
+                    mult *= 1.35f;
+                    break;
             }
+
+            switch (SecondaryAlignment)
+            {
+                case HospitalAlignment.Corporate:
+                    mult *= 1.05f;
+                    break;
+                case HospitalAlignment.Clandestine:
+                    mult *= 1.15f;
+                    break;
+            }
+            return mult;
         }
 
         public float GetGoodwillMultiplier()
         {
             if (!HospitalMod.Settings.EnableReputationSystem) return 1f;
 
-            float mult = 1f + ((int)Tier * 0.05f);
+            float mult = 1f + ((int)Tier * TierBonusStep);
 
             if (HospitalMod.Settings.EnableAlignmentSystem)
             {
@@ -261,6 +476,19 @@ namespace Hospital
                         mult *= 0.70f;
                         break;
                 }
+
+                switch (SecondaryAlignment)
+                {
+                    case HospitalAlignment.Altruistic:
+                        mult *= 1.10f;
+                        break;
+                    case HospitalAlignment.Corporate:
+                        mult *= 0.95f;
+                        break;
+                    case HospitalAlignment.Clandestine:
+                        mult *= 0.88f;
+                        break;
+                }
             }
             return mult;
         }
@@ -269,7 +497,7 @@ namespace Hospital
         {
             if (!HospitalMod.Settings.EnableReputationSystem) return 0f;
 
-            float bonus = (int)Tier * 0.05f;
+            float bonus = (int)Tier * TierBonusStep;
             if (charityCare)
             {
                 bonus += 0.35f;
@@ -286,6 +514,16 @@ namespace Hospital
                         bonus += 0.25f;
                         break;
                 }
+
+                switch (SecondaryAlignment)
+                {
+                    case HospitalAlignment.Altruistic:
+                        bonus += 0.10f;
+                        break;
+                    case HospitalAlignment.Clandestine:
+                        bonus += 0.10f;
+                        break;
+                }
             }
             return bonus;
         }
@@ -293,9 +531,16 @@ namespace Hospital
         public float GetXpMultiplier()
         {
             float mult = HospitalMod.Settings.ReputationXpMultiplier;
-            if (HospitalMod.Settings.EnableAlignmentSystem && Alignment == HospitalAlignment.Altruistic)
+            if (HospitalMod.Settings.EnableAlignmentSystem)
             {
-                mult *= 1.15f;
+                if (Alignment == HospitalAlignment.Altruistic)
+                {
+                    mult *= 1.15f;
+                }
+                else if (SecondaryAlignment == HospitalAlignment.Altruistic)
+                {
+                    mult *= 1.07f;
+                }
             }
             return mult;
         }
@@ -413,9 +658,10 @@ namespace Hospital
 
             ApplyXpChange(deltaXp, reason, pawn.Map);
 
-            // Alignment shifts
+            // Alignment shifts (using configurable price thresholds)
             if (HospitalMod.Settings.EnableAlignmentSystem)
             {
+                Settings s = HospitalMod.Settings;
                 if (charityCare)
                 {
                     AltruismScore += 10f;
@@ -424,16 +670,18 @@ namespace Hospital
                 {
                     AltruismScore += 5f;
                 }
-                else if (silverPaid <= 120f && HospitalMod.Settings.BaseConsultationFee == 0)
+                else if (silverPaid <= s.AlignmentCheapBillMax && s.BaseConsultationFee < s.AlignmentHighConsultationFeeMin)
                 {
                     AltruismScore += 2.5f;
                 }
 
-                if (!charityCare && (silverPaid >= 500f || HospitalMod.Settings.BaseConsultationFee >= 200 || HospitalMod.Settings.BedCostPerDay >= 100))
+                if (!charityCare && (silverPaid >= s.AlignmentExpensiveBillMin
+                    || s.BaseConsultationFee >= s.AlignmentHighConsultationFeeMin
+                    || s.BedCostPerDay >= s.AlignmentHighBedCostMin))
                 {
                     CorporateScore += wasSurgery ? 7f : 4.5f;
                 }
-                else if (!charityCare && wasSurgery && silverPaid >= 250f)
+                else if (!charityCare && wasSurgery && silverPaid >= s.AlignmentExpensiveBillMin * 0.5f)
                 {
                     CorporateScore += 3f;
                 }

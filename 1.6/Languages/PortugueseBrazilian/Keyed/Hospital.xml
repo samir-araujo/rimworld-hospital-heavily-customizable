@@ -533,4 +533,135 @@
     <HospitalEmergencyDropPaidPrestige>Cobrado -15 XP de Prestígio (sem prata disponível).</HospitalEmergencyDropPaidPrestige>
     <HospitalEmergencyDropTitle>Cápsula Médica de Emergência</HospitalEmergencyDropTitle>
     <HospitalEmergencyDropText>A logística aliada lançou um carregamento emergencial de 10 Medicinas Industriais, 10 Medicinas Herbais e 5 Bolsas de Sangue!\n\n{0}</HospitalEmergencyDropText>
+
+    <!-- Hospital Vivo Fase 1: 12 Tiers, Alinhamento Híbrido, Faixas de Preço, Caridade por Cota, Camada Visual Panorâmica & Inspetor de Quartos -->
+    <HospitalTier_RuralOutpost>Ambulatório Rural</HospitalTier_RuralOutpost>
+    <HospitalTier_CommunityER>Pronto-Socorro Comunitário</HospitalTier_CommunityER>
+    <HospitalTier_ClinicalCenter>Centro Clínico</HospitalTier_ClinicalCenter>
+    <HospitalTier_MunicipalHospital>Hospital Municipal</HospitalTier_MunicipalHospital>
+    <HospitalTier_ReferenceHospital>Hospital de Referência</HospitalTier_ReferenceHospital>
+    <HospitalTier_AdvancedMedicalInstitute>Instituto Médico Avançado</HospitalTier_AdvancedMedicalInstitute>
+    <HospitalTier_IntercolonialMedicalComplex>Complexo Médico Intercolonial</HospitalTier_IntercolonialMedicalComplex>
+
+    <HospitalHybrid_Altruistic_Corporate>Hospital Filantrópico Privado</HospitalHybrid_Altruistic_Corporate>
+    <HospitalHybridDesc_Altruistic_Corporate>Coração altruísta com disciplina corporativa: forte ganho de boa vontade e XP apoiado por prata extra constante.</HospitalHybridDesc_Altruistic_Corporate>
+    <HospitalHybrid_Corporate_Altruistic>Clínica Corporativa Social</HospitalHybrid_Corporate_Altruistic>
+    <HospitalHybridDesc_Corporate_Altruistic>Clínica focada em lucro com ala humanitária: altos multiplicadores de prata com menor perda de boa vontade e presentes extras.</HospitalHybridDesc_Corporate_Altruistic>
+    <HospitalHybrid_Corporate_Clandestine>Clínica de Fachada</HospitalHybrid_Corporate_Clandestine>
+    <HospitalHybridDesc_Corporate_Clandestine>Fachada corporativa lucrativa com acordos nos bastidores: bônus de prata tanto no atendimento comum quanto em cirurgias.</HospitalHybridDesc_Corporate_Clandestine>
+    <HospitalHybrid_Clandestine_Corporate>Sindicato Médico Clandestino</HospitalHybrid_Clandestine_Corporate>
+    <HospitalHybridDesc_Clandestine_Corporate>Empreendimento médico obscuro: pagamentos cirúrgicos altíssimos e prata extra às custas da confiança das facções.</HospitalHybridDesc_Clandestine_Corporate>
+    <HospitalHybrid_Altruistic_Clandestine>Santuário Subterrâneo</HospitalHybrid_Altruistic_Clandestine>
+    <HospitalHybridDesc_Altruistic_Clandestine>Refúgio compassivo fora do radar: ótimo XP, presentes e bônus cirúrgicos com reputação mista.</HospitalHybridDesc_Altruistic_Clandestine>
+    <HospitalHybrid_Clandestine_Altruistic>Refúgio Sem Perguntas</HospitalHybrid_Clandestine_Altruistic>
+    <HospitalHybridDesc_Clandestine_Altruistic>Atende qualquer um sem fazer perguntas: lucros cirúrgicos clandestinos suavizados pela gratidão popular.</HospitalHybridDesc_Clandestine_Altruistic>
+
+    <HospitalAlignmentHybridBadges>Foco Principal (Nv.2): {0}  •  Traço Secundário (Nv.1): {1}</HospitalAlignmentHybridBadges>
+    <HospitalAlignmentPrimaryOnlyBadge>Foco Principal (Nv.2): {0}</HospitalAlignmentPrimaryOnlyBadge>
+
+    <HospitalTagAltruistic>[+Altruísta]</HospitalTagAltruistic>
+    <HospitalTagCorporate>[+Corporativo]</HospitalTagCorporate>
+    <HospitalTagClandestine>[+Clandestino]</HospitalTagClandestine>
+    <HospitalAlignmentTendencyHeader>Tendência de alinhamento prevista pelas políticas:</HospitalAlignmentTendencyHeader>
+    <HospitalAlignmentTendencyNeutral>Equilibrado (políticas neutras)</HospitalAlignmentTendencyNeutral>
+
+    <AlignmentCheapBillMax>Alinhamento: limite de conta barata (prata)</AlignmentCheapBillMax>
+    <AlignmentCheapBillMaxTooltip>Contas finais iguais ou menores que este valor em prata puxam o hospital para Altruísta (padrão: 120).</AlignmentCheapBillMaxTooltip>
+    <AlignmentExpensiveBillMin>Alinhamento: mínimo de conta cara (prata)</AlignmentExpensiveBillMin>
+    <AlignmentExpensiveBillMinTooltip>Contas finais iguais ou maiores que este valor em prata puxam o hospital para Corporativo (padrão: 500).</AlignmentExpensiveBillMinTooltip>
+    <AlignmentHighConsultationFeeMin>Alinhamento: mínimo de taxa de consulta alta</AlignmentHighConsultationFeeMin>
+    <AlignmentHighConsultationFeeMinTooltip>Definir a Taxa Base de Consulta igual ou acima deste valor puxa o hospital para Corporativo (padrão: 200).</AlignmentHighConsultationFeeMinTooltip>
+    <AlignmentHighBedCostMin>Alinhamento: mínimo de diária de cama alta</AlignmentHighBedCostMin>
+    <AlignmentHighBedCostMinTooltip>Definir a Diária de Cama igual ou acima deste valor puxa o hospital para Corporativo (padrão: 100).</AlignmentHighBedCostMinTooltip>
+
+    <HospitalCharityOff>Desligado</HospitalCharityOff>
+    <HospitalCharityUnlimitedShort>Ilimitado (100%)</HospitalCharityUnlimitedShort>
+    <HospitalCharityQuotaShort>{0}/{1} vagas</HospitalCharityQuotaShort>
+    <HospitalCharityProgramLabel>Programa de caridade</HospitalCharityProgramLabel>
+    <HospitalCharityConfigureBtn>Configurar ({0})</HospitalCharityConfigureBtn>
+    <HospitalCharityDialogTitle>Programa de Caridade &amp; Cota</HospitalCharityDialogTitle>
+    <HospitalAlignmentTag_Altruistic_Charity>[+Altruísta] Atendimento gratuito gera Altruísmo, Boa Vontade, XP e presentes de gratidão.</HospitalAlignmentTag_Altruistic_Charity>
+    <HospitalCharityEnableLabel>Ativar Programa de Caridade</HospitalCharityEnableLabel>
+    <HospitalCharityEnableTooltip>Admite pacientes não-VIP gratuitamente conforme a cota, os tipos de caso e as regras de ala configurados.</HospitalCharityEnableTooltip>
+    <HospitalCharityQuotaModeLabel>Modo de cota</HospitalCharityQuotaModeLabel>
+    <HospitalCharityMode_Unlimited>Ilimitado (todos os pacientes grátis)</HospitalCharityMode_Unlimited>
+    <HospitalCharityMode_FixedCount>Número fixo simultâneo</HospitalCharityMode_FixedCount>
+    <HospitalCharityMode_PercentOfBeds>Porcentagem das camas hospitalares</HospitalCharityMode_PercentOfBeds>
+    <HospitalCharityFixedCountLabel>Máx. pacientes de caridade simultâneos</HospitalCharityFixedCountLabel>
+    <HospitalCharityFixedCountTooltip>Número máximo de pacientes gratuitos internados ao mesmo tempo.</HospitalCharityFixedCountTooltip>
+    <HospitalCharityBedPercentLabel>Parcela das camas reservada</HospitalCharityBedPercentLabel>
+    <HospitalCharityBedPercentTooltip>Porcentagem das suas camas hospitalares disponível para pacientes de caridade simultâneos.</HospitalCharityBedPercentTooltip>
+    <HospitalCharityStatusUnlimited>Pacientes de caridade ativos: {0} (Modo ilimitado)</HospitalCharityStatusUnlimited>
+    <HospitalCharityStatusQuota>Pacientes de caridade ativos: {0} / {1} vagas da cota</HospitalCharityStatusQuota>
+    <HospitalCharityAcceptedTypesHeader>Tipos de caso aceitos na caridade:</HospitalCharityAcceptedTypesHeader>
+    <HospitalCharityAcceptWounds>Ferimentos e Trauma</HospitalCharityAcceptWounds>
+    <HospitalCharityAcceptDiseases>Doenças e Infecções</HospitalCharityAcceptDiseases>
+    <HospitalCharityAcceptSurgeries>Cirurgias Agendadas</HospitalCharityAcceptSurgeries>
+    <HospitalCharityAcceptRehab>Psiquiátrico / Rehab</HospitalCharityAcceptRehab>
+    <HospitalCharityRestrictStandardWard>Restringir caridade à Enfermaria Comum</HospitalCharityRestrictStandardWard>
+    <HospitalCharityRestrictStandardWardTooltip>Mantém Quartos Privados e Suítes VIP reservados para pacientes pagantes.</HospitalCharityRestrictStandardWardTooltip>
+    <HospitalCharityFoodPolicy>Política alimentar da caridade</HospitalCharityFoodPolicy>
+    <HospitalCharityCustomMedCare>Usar cuidado médico próprio na caridade</HospitalCharityCustomMedCare>
+    <HospitalCharityMedCareLabel>Cuidado médico da caridade</HospitalCharityMedCareLabel>
+
+    <EnablePanoramicVisuals>Ativar Camada Visual Panorâmica (Badges &amp; Bolhas)</EnablePanoramicVisuals>
+    <EnablePanoramicVisualsTooltip>Exibe badges discretos em pacientes e equipe, bolhas animadas de emoção/satisfação e alertas de qualidade de quarto. Pode ser ligado/desligado no mapa com 1 clique.</EnablePanoramicVisualsTooltip>
+    <ShowPatientBadges>Mostrar badges de tipo e estágio nos pacientes</ShowPatientBadges>
+    <ShowPatientBadgesTooltip>Exibe um ícone compacto do tipo de caso (Trauma, Doença, Cirurgia, Rehab, VIP, Caridade) com anel colorido do estágio.</ShowPatientBadgesTooltip>
+    <ShowStaffBadges>Mostrar badges na equipe do hospital</ShowStaffBadges>
+    <ShowStaffBadgesTooltip>Exibe ícones de papel na equipe ativa, mentores/residentes da academia e guardas da guarnição.</ShowStaffBadgesTooltip>
+    <ShowEmotionBubbles>Mostrar bolhas animadas de emoção e satisfação</ShowEmotionBubbles>
+    <ShowEmotionBubblesTooltip>Exibe bolhas flutuantes leves para cura bem-sucedida, pagamento em prata, gratidão de caridade, espera longa, beleza e sujeira.</ShowEmotionBubblesTooltip>
+    <EmotionBubbleCooldownSeconds>Intervalo entre bolhas por paciente</EmotionBubbleCooldownSeconds>
+    <EmotionBubbleCooldownSecondsTooltip>Segundos mínimos entre bolhas no mesmo paciente (0s = super animado, 30s = bem discreto).</EmotionBubbleCooldownSecondsTooltip>
+    <HospitalSecondsValue>{0}s</HospitalSecondsValue>
+    <ShowRoomQualityAlerts>Mostrar alertas de qualidade (!) nas camas</ShowRoomQualityAlerts>
+    <ShowRoomQualityAlertsTooltip>Exibe um ícone discreto (!) sobre camas Privadas/VIP cujo quarto está abaixo do padrão exigido.</ShowRoomQualityAlertsTooltip>
+
+    <HospitalToggleVisualsTooltip>Alternar Camada Visual Panorâmica do Hospital (Badges de pacientes/equipe e bolhas de emoção).\n\nLegenda do Anel de Estágio:\n• Vermelho (pulsando): Crítico / Caído\n• Roxo: Pré-Op / Cirurgia Pendente\n• Amarelo: Aguardando Cama\n• Azul: Em Tratamento / Recuperação</HospitalToggleVisualsTooltip>
+    <HospitalCase_Wounds>Ferimentos / Trauma</HospitalCase_Wounds>
+    <HospitalCase_Disease>Doença</HospitalCase_Disease>
+    <HospitalCase_Surgery>Cirurgia</HospitalCase_Surgery>
+    <HospitalCase_Rehab>Psiquiátrico / Rehab</HospitalCase_Rehab>
+    <HospitalCase_VipTag>VIP</HospitalCase_VipTag>
+    <HospitalCase_CharityTag>Caridade</HospitalCase_CharityTag>
+    <HospitalStage_Critical>Crítico</HospitalStage_Critical>
+    <HospitalStage_PreOp>Pré-Op (Cirurgia)</HospitalStage_PreOp>
+    <HospitalStage_Waiting>Aguardando cama</HospitalStage_Waiting>
+    <HospitalStage_Recovering>Em tratamento / Recuperação</HospitalStage_Recovering>
+    <HospitalPatientInspectStatus>Hospital: {0} • Estágio: {1}</HospitalPatientInspectStatus>
+    <HospitalToggleRoomOverlayTooltip>Alternar Mapa de Qualidade Hospitalar (colore quartos por Básico / Confortável / VIP / Alerta e mostra checklist de gargalos ao passar o mouse).</HospitalToggleRoomOverlayTooltip>
+
+    <HospitalRoomBottleneck_None>Nenhum</HospitalRoomBottleneck_None>
+    <HospitalRoomBottleneck_Outdoors>Ao ar livre</HospitalRoomBottleneck_Outdoors>
+    <HospitalRoomBottleneck_NotPrivate>Quarto compartilhado</HospitalRoomBottleneck_NotPrivate>
+    <HospitalRoomBottleneck_Cleanliness>Limpeza</HospitalRoomBottleneck_Cleanliness>
+    <HospitalRoomBottleneck_Space>Espaço</HospitalRoomBottleneck_Space>
+    <HospitalRoomBottleneck_Beauty>Beleza</HospitalRoomBottleneck_Beauty>
+    <HospitalRoomBottleneck_Wealth>Riqueza</HospitalRoomBottleneck_Wealth>
+
+    <HospitalRoomBottleneckTip_None>O quarto atende a todos os requisitos.</HospitalRoomBottleneckTip_None>
+    <HospitalRoomBottleneckTip_Outdoors>Principal gargalo: Ao ar livre — feche o quarto com paredes e teto.</HospitalRoomBottleneckTip_Outdoors>
+    <HospitalRoomBottleneckTip_NotPrivate>Principal gargalo: Privacidade — mantenha apenas 1 cama humana neste quarto.</HospitalRoomBottleneckTip_NotPrivate>
+    <HospitalRoomBottleneckTip_Cleanliness>Principal gargalo: Limpeza — limpe sangue/sujeira ou use piso estéril.</HospitalRoomBottleneckTip_Cleanliness>
+    <HospitalRoomBottleneckTip_Space>Principal gargalo: Espaço — amplie a área interna do quarto.</HospitalRoomBottleneckTip_Space>
+    <HospitalRoomBottleneckTip_Beauty>Principal gargalo: Beleza — adicione esculturas, piso melhor ou vasos.</HospitalRoomBottleneckTip_Beauty>
+    <HospitalRoomBottleneckTip_Wealth>Principal gargalo: Riqueza — melhore móveis, pisos ou adicione decoração valiosa.</HospitalRoomBottleneckTip_Wealth>
+
+    <HospitalRoomCheckEnclosed>Fechado</HospitalRoomCheckEnclosed>
+    <HospitalRoomCheckPrivate>Privado (1 cama)</HospitalRoomCheckPrivate>
+    <HospitalRoomCheckImpressiveness>Impressionabilidade {0}/{1}</HospitalRoomCheckImpressiveness>
+    <HospitalRoomCheckCleanliness>Limpeza {0}/{1}</HospitalRoomCheckCleanliness>
+    <HospitalRoomCheckImpressivenessSimple>Impressionabilidade {0} • Limpeza {1}</HospitalRoomCheckImpressivenessSimple>
+
+    <HospitalTabRooms>Quartos &amp; Salas</HospitalTabRooms>
+    <HospitalRoomsHeader>Quartos &amp; Inspetor de Qualidade Hospitalar</HospitalRoomsHeader>
+    <HospitalRoomsSubtitle>Visão geral de todas as salas fechadas com camas hospitalares, nível real de qualidade e alertas de gargalo.</HospitalRoomsSubtitle>
+    <HospitalRoomsOverlayOnBtn>Mapa de Qualidade: LIGADO</HospitalRoomsOverlayOnBtn>
+    <HospitalRoomsOverlayOffBtn>Mapa de Qualidade: DESLIGADO</HospitalRoomsOverlayOffBtn>
+    <HospitalRoomsEmpty>Nenhuma sala fechada com camas hospitalares ativas encontrada neste mapa.</HospitalRoomsEmpty>
+    <HospitalRoomsFocusBtn>Focar</HospitalRoomsFocusBtn>
+    <HospitalRoomSurgeryTag>Cirurgia</HospitalRoomSurgeryTag>
+    <HospitalRoomsBedsUnit>cama(s)</HospitalRoomsBedsUnit>
+    <HospitalRoomsMetricsLine>Imp: {0}  •  Limp: {1}  •  Beleza: {2}  •  Espaço: {3}</HospitalRoomsMetricsLine>
 </LanguageData>

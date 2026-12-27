@@ -140,16 +140,23 @@ public class CompHospitalBed : ThingComp
         if (!HospitalMod.Settings.EnableRoomTiersAndWards || !Hospital) return null;
         if (!(parent is Building_Bed { Medical: true, ForPrisoners: false } bed)) return null;
 
-        RoomEvaluation eval = RoomTierUtility.EvaluateBedRoom(bed);
+        RoomEvaluation eval = RoomTierUtility.EvaluateBedRoom(bed, BedClass);
         string privacyText = eval.HasRoom
             ? (eval.IsPrivate ? "HospitalRoomPrivacyPrivate".Translate().ToString() : "HospitalRoomPrivacyShared".Translate(eval.BedCount).ToString())
             : "HospitalRoomPrivacyOutdoors".Translate().ToString();
 
-        return "HospitalBedInspectSummary".Translate(
+        string summary = "HospitalBedInspectSummary".Translate(
             RoomTierUtility.GetBedClassLabel(BedClass),
             RoomTierUtility.GetWardTypeLabel(WardType),
             RoomTierUtility.GetRoomTierLabel(eval.Tier),
             privacyText);
+
+        string checklist = RoomTierUtility.BuildChecklistSummary(eval, BedClass);
+        if (!string.IsNullOrEmpty(checklist))
+        {
+            summary += "\n" + checklist;
+        }
+        return summary;
     }
 
     public override IEnumerable<Gizmo> CompGetGizmosExtra()

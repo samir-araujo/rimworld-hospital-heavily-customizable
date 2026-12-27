@@ -2,6 +2,7 @@ using HarmonyLib;
 using Hospital.Utilities;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace Hospital.Patches;
 
@@ -90,6 +91,8 @@ public class Patients_BedFinder_Patch
 
             // Scored bed matching when Room Tiers & Wards are enabled
             bool isVip = data != null && data.IsVip;
+            bool isCharity = data != null && data.IsCharityPatient;
+            bool charityStandardOnly = isCharity && hospital.CharityProgram != null && hospital.CharityProgram.RestrictToStandardWard;
             bool isRehab = data != null && data.Type == PatientType.Rehab;
             bool wantsIcu = data != null && (data.Type == PatientType.Disease || (sleeper.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f);
 
@@ -148,9 +151,17 @@ public class Patients_BedFinder_Patch
                 }
                 else
                 {
-                    if (comp.BedClass == HospitalBedClass.VipSuite) score -= 85f; // Keep VIP suites free for VIPs
-                    else if (comp.BedClass == HospitalBedClass.PrivateRoom) score -= 10f;
-                    else score += 10f;
+                    if (charityStandardOnly)
+                    {
+                        if (comp.BedClass == HospitalBedClass.StandardWard) score += 60f;
+                        else score -= 180f; // Keep charity patients in standard ward when configured
+                    }
+                    else
+                    {
+                        if (comp.BedClass == HospitalBedClass.VipSuite) score -= 85f; // Keep VIP suites free for VIPs
+                        else if (comp.BedClass == HospitalBedClass.PrivateRoom) score -= 10f;
+                        else score += 10f;
+                    }
                 }
 
                 if (score > bestScore)
@@ -165,6 +176,44 @@ public class Patients_BedFinder_Patch
                 __result = bestBed;
                 hospital.ApplyBedRoomToPatient(sleeper, bestBed);
             }
+        }
+    }
+
+    /// <summary>
+    /// Allows active hospital patients (including hostile-faction truce/war-hospital patients and downed
+    /// patients after social/faction fights) to legally use medical hospital beds, preventing vanilla
+    /// RestUtility.IsValidBedFor from rejecting them during rescue or bed claiming.
+    /// </summary>
+    [HarmonyPatch(typeof(RestUtility), nameof(RestUtility.IsValidBedFor))]
+    public static class HospitalPatient_IsValidBedFor_Patch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Thing bedThing, Pawn sleeper, Pawn traveler, ref bool __result)
+        {
+            if (__result) return;
+            if (sleeper == null || !(bedThing is Building_Bed bed)) return;
+            if (!bed.Spawned || !bed.Medical || bed.ForPrisoners || bed.forOwnerType == BedOwnerType.Slave) return;
+            if (bed.IsBurning() || !bed.def.building.bed_humanlike) return;
+            if (traveler != null && bed.IsForbidden(traveler)) return;
+            if (!sleeper.IsPatient(out _)) return;
+
+            CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+            if (comp == null || !comp.Hospital) return;
+
+            // Bed must have an unoccupied slot (or already be claimed by this sleeper)
+            if (bed.CurOccupants != null)
+            {
+                int occupiedByOthers = 0;
+                foreach (Pawn occ in bed.CurOccupants)
+                {
+                    if (occ != null && occ != sleeper) occupiedByOthers++;
+                }
+                if (occupiedByOthers >= bed.SleepingSlotsCount) return;
+            }
+
+            if (traveler != null && !traveler.CanReserve(bed, bed.SleepingSlotsCount, 0)) return;
+
+            __result = true;
         }
     }
 

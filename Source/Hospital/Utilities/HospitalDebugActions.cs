@@ -678,5 +678,149 @@ namespace Hospital.Utilities
             pawn.health.capacities.Clear();
             pawn.health.CheckForStateChange(null, null);
         }
+
+        // --- Phase 1 Debug Actions (12 Tiers, Hybrid Alignment, Charity Quota, Panoramic Visuals, Room Quality Inspector) ---
+
+        [DebugAction(Category, "Set Prestige Tier...", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SetPrestigeTierMenu()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Reputation == null) return;
+
+            List<DebugMenuOption> opts = new List<DebugMenuOption>();
+            foreach (HospitalTier tier in System.Enum.GetValues(typeof(HospitalTier)))
+            {
+                HospitalTier localTier = tier;
+                float minXp = HospitalReputation.GetMinXpForTier(localTier);
+                opts.Add(new DebugMenuOption($"T{(int)localTier}: {HospitalReputation.GetTierLabel(localTier)} ({minXp:0} XP)", DebugMenuOptionMode.Action, () =>
+                {
+                    hospital.Reputation.TotalXp = minXp;
+                    Messages.Message($"[Hospital Debug] Prestige set to T{(int)localTier} {HospitalReputation.GetTierLabel(localTier)} ({minXp:0} XP).", MessageTypeDefOf.PositiveEvent, false);
+                }));
+            }
+            opts.Add(new DebugMenuOption($"T11 5★ Mastery ({HospitalReputation.GetMaxMasteryXp():0} XP)", DebugMenuOptionMode.Action, () =>
+            {
+                hospital.Reputation.TotalXp = HospitalReputation.GetMaxMasteryXp();
+                Messages.Message($"[Hospital Debug] Prestige set to Max Mastery ({hospital.Reputation.TotalXp:0} XP).", MessageTypeDefOf.PositiveEvent, false);
+            }));
+
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(opts));
+        }
+
+        [DebugAction(Category, "Set Hybrid Alignment...", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SetHybridAlignmentMenu()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Reputation == null) return;
+
+            var presets = new (string label, float alt, float corp, float clan)[]
+            {
+                ("Balanced (0 / 0 / 0)", 0f, 0f, 0f),
+                ("Altruistic + Corporate (Philanthropic Private)", 80f, 45f, 5f),
+                ("Corporate + Altruistic (Social Corporate)", 45f, 80f, 5f),
+                ("Corporate + Clandestine (Front Clinic)", 5f, 80f, 45f),
+                ("Clandestine + Corporate (Clandestine Syndicate)", 5f, 45f, 80f),
+                ("Altruistic + Clandestine (Underground Sanctuary)", 80f, 5f, 45f),
+                ("Clandestine + Altruistic (No-Questions Refuge)", 45f, 5f, 80f)
+            };
+
+            List<DebugMenuOption> opts = new List<DebugMenuOption>(presets.Length);
+            for (int i = 0; i < presets.Length; i++)
+            {
+                var p = presets[i];
+                opts.Add(new DebugMenuOption(p.label, DebugMenuOptionMode.Action, () =>
+                {
+                    HospitalMod.Settings.EnableReputationSystem = true;
+                    HospitalMod.Settings.EnableAlignmentSystem = true;
+                    hospital.Reputation.AltruismScore = p.alt;
+                    hospital.Reputation.CorporateScore = p.corp;
+                    hospital.Reputation.ClandestineScore = p.clan;
+                    Messages.Message($"[Hospital Debug] Alignment: {hospital.Reputation.GetHybridIdentityLabel()}", MessageTypeDefOf.PositiveEvent, false);
+                }));
+            }
+
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(opts));
+        }
+
+        [DebugAction(Category, "Emit emotion bubbles on all patients", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void EmitEmotionBubblesAllPatients()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Patients == null) return;
+
+            HospitalMod.Settings.EnablePanoramicVisuals = true;
+            HospitalVisualOverlay.QuickVisualsVisible = true;
+            int idx = 0;
+            int count = 0;
+            foreach (var pair in hospital.Patients)
+            {
+                Pawn p = pair.Key;
+                if (p == null || pair.Value == null || pair.Value.Dismissed || p.Dead || !p.Spawned) continue;
+                HospitalBubbleType type = (HospitalBubbleType)(idx % 6);
+                HospitalVisualOverlay.TryEmitBubble(p, type, bypassCooldown: true);
+                idx++;
+                count++;
+            }
+            Messages.Message($"[Hospital Debug] Emitted emotion bubbles on {count} active patient(s).", MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction(Category, "Toggle Room Quality Overlay", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void ToggleRoomQualityOverlayDebug()
+        {
+            HospitalMod.Settings.EnableRoomTiersAndWards = true;
+            HospitalRoomOverlay.ShowRoomQualityOverlay = !HospitalRoomOverlay.ShowRoomQualityOverlay;
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            hospital?.RoomOverlay?.MarkDirty();
+            Messages.Message($"[Hospital Debug] Room Quality Overlay = {HospitalRoomOverlay.ShowRoomQualityOverlay}.", MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        [DebugAction(Category, "Dirty room under mouse (test quality alert)", actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DirtyRoomUnderMouse()
+        {
+            Map map = Find.CurrentMap;
+            if (map == null) return;
+            IntVec3 cell = UI.MouseCell();
+            if (!cell.InBounds(map)) return;
+            Room room = cell.GetRoom(map);
+            if (room == null || room.PsychologicallyOutdoors)
+            {
+                Messages.Message("[Hospital Debug] Click inside an enclosed room.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            int placed = 0;
+            foreach (IntVec3 c in room.Cells)
+            {
+                if (placed >= 8) break;
+                if (c.Standable(map))
+                {
+                    FilthMaker.TryMakeFilth(c, map, ThingDefOf.Filth_Blood, 2);
+                    placed++;
+                }
+            }
+            HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
+            hospital?.RoomOverlay?.MarkDirty();
+            Messages.Message($"[Hospital Debug] Added filth to {placed} cells in room to test quality alerts.", MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        [DebugAction(Category, "Enable Charity Quota (2) & Spawn Patient", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void EnableCharityQuotaAndSpawn()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+
+            HospitalMod.Settings.EnableReputationSystem = true;
+            hospital.CharityProgram ??= new HospitalCharityProgram();
+            hospital.CharityProgram.Enabled = true;
+            hospital.CharityProgram.QuotaMode = CharityQuotaMode.FixedCount;
+            hospital.CharityProgram.FixedQuotaCount = 2;
+            hospital.CharityProgram.AcceptWounds = true;
+            hospital.CharityProgram.AcceptDiseases = true;
+            hospital.CharityProgram.AcceptSurgeries = true;
+            hospital.CharityProgram.AcceptRehab = true;
+
+            SpawnPatientNow();
+        }
     }
 }

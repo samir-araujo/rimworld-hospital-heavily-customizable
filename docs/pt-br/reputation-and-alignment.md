@@ -8,38 +8,39 @@
 
 <div class="quick-box">
 <strong>Em 15 segundos:</strong><br>
-• <strong>O que faz:</strong> Acompanha XP do Hospital → Estrelas (0★–5★) → 5 Tiers de Prestígio, além do Alinhamento ético (Altruísta, Corporativo ou Clandestino).<br>
+• <strong>O que faz:</strong> Acompanha XP do Hospital → Estrelas (0★–5★) → 12 Tiers de Prestígio (até <code>40.000 XP</code>), Alinhamento Híbrido (Principal + Secundário), faixas de preço configuráveis e Programa de Caridade por Cota.<br>
 • <strong>Como ativar:</strong> Marque <code>Reputação e Prestígio</code> e <code>Alinhamento do Hospital</code> nas Configurações do Mod (ou use qualquer Preset de Full Overhaul).<br>
-• <strong>Dica rápida:</strong> Abra a aba <code>Visão Geral e Reputação</code> na janela de Pacientes para ver o extrato recente, os pilares de desempenho e os bônus ativos.
+• <strong>Dica rápida:</strong> Abra as <code>Políticas do Hospital</code> para ver as tags de alinhamento ao vivo e a barra de tendência prevista antes de ajustar tarifas ou cotas de caridade.
 </div>
 
-## Progressão de Prestígio
+## Progressão de Prestígio (12 Tiers)
 
 Cada paciente curado, quarto de alta qualidade, cirurgia bem-sucedida ou evento resolvido gera **XP do Hospital** (ajustável pelo `Multiplicador de XP de Reputação` de `25%` a `500%`). Mortes e falhas cirúrgicas reduzem o XP.
 
 - **XP sem teto por paciente:** O ganho de XP **não** tem limite fixo por paciente. Além do XP base de cura/cirurgia, avaliação e quarto, realizar **múltiplas cirurgias** no mesmo paciente concede `+10` XP por cirurgia adicional, **biônicos e implantes** de alto valor concedem `+1` XP a cada `100` de valor cirúrgico base acima de `250`, pacientes **VIP** concedem `+5` XP e internações **Psiquiátricas / Rehab** concedem `+6` XP — recompensando clínicas cirúrgicas e de biônicos tanto quanto prontos-socorros de alto volume.
 
-```mermaid
-flowchart TD
-    T0["Tier 0 — Posto Médico (0★ → 5★)"] --> T1["Tier 1 — Clínica Local (0★ → 5★)"]
-    T1 --> T2["Tier 2 — Hospital Regional (0★ → 5★)"]
-    T2 --> T3["Tier 3 — Centro de Trauma (0★ → 5★)"]
-    T3 --> T4["Tier 4 — Santuário Médico Mundial (0★ → 5★)"]
-```
+### Os 12 Tiers de Prestígio (`Tier 0 → Tier 11`)
 
-### O que Cada Tier Desbloqueia
+Cada Tier evolui de `0★` a `5★` antes da promoção. Cada promoção concede **`+3%`** de bônus passivo em prata, boa vontade e presentes (até **`+33%`** no Tier 11) e **`+1` Ponto de Especialização** (mais **`+1` Ponto de Maestria** no Tier 11 `5★`, totalizando até **12 Pontos de Especialização**):
 
-| Tier | Nome | Bônus Passivos | Marcos |
+| Tier | Nome | XP Acumulado | Bônus Passivo |
 | :--- | :--- | :--- | :--- |
-| **0** | Posto Médico | Pagamentos base | Tier inicial (funciona com qualquer quantidade de camas) |
-| **1** | Clínica Local | `+5%` prata, boa vontade e presentes | +1 Ponto de Especialização |
-| **2** | Hospital Regional | `+10%` prata, boa vontade e presentes | +1 Ponto • Reforços Aliados chegam de cápsula (drop-pod) |
-| **3** | Centro de Trauma | `+15%` prata, boa vontade e presentes | +1 Ponto • Eventos avançados e VIPs |
-| **4** | Santuário Médico Mundial | `+20%` prata, boa vontade e presentes | +1 Ponto (+1 Ponto de Maestria ao atingir `5★`, totalizando 5 pontos) |
+| **0** | Posto Médico | `0` | Pagamentos base (funciona com qualquer nº de camas) |
+| **1** | Ambulatório Rural | `250` | `+3%` prata, boa vontade e presentes |
+| **2** | Clínica Local | `700` | `+6%` prata, boa vontade e presentes |
+| **3** | Pronto-Socorro Comunitário | `1.400` | `+9%` prata, boa vontade e presentes |
+| **4** | Centro Clínico | `2.400` | `+12%` prata, boa vontade e presentes |
+| **5** | Hospital Municipal | `3.800` | `+15%` prata, boa vontade e presentes |
+| **6** | Hospital Regional | `5.700` | `+18%` prata, boa vontade e presentes |
+| **7** | Centro de Trauma | `8.200` | `+21%` prata, boa vontade e presentes |
+| **8** | Hospital de Referência | `11.450` | `+24%` prata, boa vontade e presentes |
+| **9** | Instituto Médico Avançado | `15.700` | `+27%` prata, boa vontade e presentes |
+| **10** | Complexo Médico Intercolonial | `21.200` | `+30%` prata, boa vontade e presentes |
+| **11** | Santuário Médico Mundial | `28.700` (`40.000` em `5★`) | `+33%` prata, boa vontade e presentes (+1 Maestria em `5★`) |
 
 ---
 
-## Alinhamento do Hospital
+## Alinhamento Híbrido & Faixas de Preço Configuráveis
 
 <div class="module-tags">
   <span class="module-tags-label">Requer:</span>
@@ -47,23 +48,18 @@ flowchart TD
   <ModuleTag id="alignment" />
 </div>
 
-Seu hospital começa como **Equilibrado** e assume um Alinhamento assim que qualquer eixo atinge **`25` pontos** (vence a maior pontuação):
+Seu hospital começa como **Equilibrado**. Quando qualquer eixo atinge **`25` pontos**, torna-se seu **Foco Principal (Nv. 2)**. Se um segundo eixo atingir pelo menos **`18` pontos** e **`40%`** da pontuação principal, torna-se seu **Traço Secundário (Nv. 1)**, desbloqueando uma **Identidade Híbrida nomeada** (*Hospital Filantrópico Privado*, *Clínica Corporativa Social*, *Clínica de Fachada*, *Sindicato Médico Clandestino*, *Santuário Subterrâneo* ou *Refúgio Sem Perguntas*) com bônus combinados.
 
-| Alinhamento | Como Alcançar (Valores Exatos) | Identidade e Bônus |
-| :--- | :--- | :--- |
-| <span class="align-badge align-altruistic">💙 Altruísta</span> | <ul class="cell-list"><li>Ativar <code>Atendimento de Caridade</code> (<code>+10</code> pts/paciente)</li><li>Tratar pacientes sem facção (<code>+5</code> pts)</li><li>Cobrar barato: conta final <code>≤ 120</code> prata com <code>Taxa base de consulta</code> = <code>0</code> (<code>+2.5</code> pts)</li><li>Escolhas humanitárias e de resgate em eventos</li></ul> | <ul class="cell-list"><li>Bônus de boa vontade com facções</li><li>Mais presentes de agradecimento</li><li>XP extra de Reputação em cuidados solidários</li></ul> |
-| <span class="align-badge align-corporate">💰 Corporativo</span> | <ul class="cell-list"><li>Cobrar valores altos: conta final <code>≥ 500</code> prata, OU <code>Taxa base de consulta</code> <code>≥ 200</code>, OU <code>Diária por cama</code> <code>≥ 100</code> (<code>+4.5</code> pts comum / <code>+7</code> pts cirurgia)</li><li>Cirurgias pagas entre <code>250–499</code> prata (<code>+3</code> pts)</li><li>Foco em pacientes VIP e cobranças premium</li></ul> | <ul class="cell-list"><li>Pagamentos em prata mais fortes</li><li>Maior apelo para clientes VIP</li></ul> |
-| <span class="align-badge align-clandestine">🎭 Clandestino</span> | <ul class="cell-list"><li>Capturar um paciente internado (<code>+15</code> pts, <code>-8</code> Altruísta)</li><li>Mortes de pacientes sob cuidado (<code>+12</code> pts, <code>-4</code> Altruísta)</li><li>Falhas cirúrgicas (<code>+6</code> pts)</li><li>Abrigar fugitivos misteriosos e escolhas sombrias em eventos</li></ul> | <ul class="cell-list"><li>Recompensas altas no mercado paralelo</li><li>Oportunidades clandestinas lucrativas</li><li>Maior risco e escrutínio</li></ul> |
+- **Faixas de Preço Configuráveis:** Em `Configurações do Mod → Módulos de Overhaul → Alinhamento`, ajuste o que considera conta barata (`≤ 120` padrão → `+Altruísta`), conta cara (`≥ 500` padrão → `+Corporativo`), taxa de consulta alta (`≥ 200`) e diária de cama alta (`≥ 100`) para calibrar o sistema à sua economia.
+- **Intencionalidade ao Vivo:** A tela de `Políticas do Hospital` exibe tags explícitas (`[+Altruísta]`, `[+Corporativo]`, `[+Clandestino]`) junto com uma **barra de tendência prevista em tempo real**.
 
-### Política de Atendimento de Caridade
+### Programa de Caridade & Cota
 
-Disponível nas **Políticas do Hospital** (com Reputação ativa):
-- Zera a conta em prata dos pacientes em troca de **bônus de boa vontade**, **XP extra de Reputação**, pontos para **Altruísta** e **maior chance de presentes**.
-
-::: info Em Breve no Living Hospital (Fase 1)
-O Alinhamento vai evoluir para um sistema **Híbrido (Principal + Secundário)** — como *Hospital Filantrópico Privado* ou *Clínica de Fachada* — com tags ao vivo em cada política e uma **Cota de Caridade configurável** para atender um número definido de pacientes de graça sem abrir mão de toda a receita.
-:::
+Acesse `Políticas do Hospital → Programa de caridade → Configurar` para manter uma ala solidária sem abrir mão de toda a receita:
+- **Modos de Cota:** `Ilimitado (100%)`, `Número fixo simultâneo` (`0–20`) ou `Porcentagem das camas hospitalares` (`5%–100%`).
+- **Filtros de Caso:** Escolha individualmente se aceita Ferimentos, Doenças, Cirurgias e Psiquiátrico/Rehab.
+- **Alas e Políticas Próprias:** Restrinja pacientes de caridade à `Enfermaria Comum` e defina políticas próprias de comida e medicina.
 
 <div class="search-keywords">
-Palavras-chave: reputacao, prestigio, estrelas, xp, tiers, posto medico, clinica local, hospital regional, centro de trauma, santuario medico mundial, alinhamento, altruista, corporativo, clandestino, caridade
+Palavras-chave: reputacao, prestigio, estrelas, xp, 12 tiers, posto medico, ambulatorio rural, clinica local, pronto socorro, hospital municipal, hospital regional, centro de trauma, hospital de referencia, santuario medico mundial, alinhamento hibrido, altruista, corporativo, clandestino, cota de caridade, faixas de preco
 </div>

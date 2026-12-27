@@ -20,10 +20,16 @@
   <ModuleTag id="wards" />
 </div>
 
-O mod avalia automaticamente a privacidade e qualidade do quarto de cada cama e exibe o resultado no painel de inspeção:
+O mod avalia automaticamente a privacidade e qualidade do quarto de cada cama e exibe um **checklist `✓` / `✗`** + **diagnóstico automático de gargalo** (*Espaço, Beleza, Riqueza, Limpeza ou Privacidade*) no painel de inspeção da cama:
 - **Básico** — enfermaria compartilhada ou quarto simples
-- **Confortável** — quarto privado limpo e agradável
-- **Luxo VIP** — suíte privada, impressionante e bem equipada
+- **Confortável** — sala limpa com `40+` de Impressionabilidade
+- **Luxo VIP** — quarto privado (`1` cama) com `65+` de Impressionabilidade e piso limpo (`≥ -0.2`)
+
+### Inspetor Visual de Qualidade de Quartos & Camada Visual Panorâmica
+- **Mapa de Qualidade Hospitalar (botão no canto inferior direito):** Colore o piso de todas as salas hospitalares (**Azul** = Básico, **Verde** = Confortável, **Dourado** = Pronto para VIP, **Laranja/Vermelho** = Alerta em cama Privada/VIP abaixo do padrão) e mostra um cartão flutuante com checklist e gargalo ao passar o mouse.
+- **Alerta Discreto (`!`) na Cama:** Sinaliza camas Privadas ou VIP que perderam o padrão por sujeira, cama extra ou baixa beleza.
+- **Aba `Quartos & Salas`:** Na janela principal do Hospital, lista todas as salas, métricas, status (`✓` / `⚠`) e botão **Focar** para pular a câmera direto ao quarto.
+- **Badges & Bolhas Animadas (`Camada Visual Panorâmica`):** Exibe ícones compactos de caso e estágio nos pacientes, badges de papel na equipe/guarnição e bolhas animadas de satisfação (com intervalo configurável de `0s–30s` e botão rápido no canto inferior direito do mapa).
 
 ### Classes de Cama e Políticas Alimentares
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hospital.Utilities;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -12,7 +13,8 @@ namespace Hospital.MainTab
             Patients = 0,
             Overview = 1,
             Specializations = 2,
-            AcademyContracts = 3
+            AcademyContracts = 3,
+            Rooms = 4
         }
 
         private static PawnTableDef pawnTableDef;
@@ -21,6 +23,7 @@ namespace Hospital.MainTab
         private Vector2 specScrollPos = Vector2.zero;
         private Vector2 academyScrollPos = Vector2.zero;
         private Vector2 contractsScrollPos = Vector2.zero;
+        private Vector2 roomsScrollPos = Vector2.zero;
 
         private static readonly Color GoldColor = new Color(1f, 0.84f, 0.25f);
         private static readonly Color MutedStarColor = new Color(0.45f, 0.45f, 0.45f);
@@ -36,6 +39,7 @@ namespace Hospital.MainTab
 
         private static bool HasAnyExtraTabs =>
             HospitalMod.Settings.EnableReputationSystem
+            || HospitalMod.Settings.EnableRoomTiersAndWards
             || HospitalMod.Settings.EnableMedicalAcademy
             || HospitalMod.Settings.EnableFactionContracts;
 
@@ -46,12 +50,16 @@ namespace Hospital.MainTab
             get
             {
                 Vector2 baseSize = base.RequestedTabSize;
-                if (HasAnyExtraTabs && currentTab != HospitalTab.Patients)
+                if (HasAnyExtraTabs)
                 {
-                    float desiredHeight = (currentTab == HospitalTab.Specializations || currentTab == HospitalTab.AcademyContracts)
-                        ? 580f
-                        : (HospitalCharterUtility.IsEnabled || AlliedDefenseUtility.IsEnabled ? 590f : 520f);
-                    return new Vector2(Mathf.Max(baseSize.x, 1020f), Mathf.Max(baseSize.y, desiredHeight));
+                    if (currentTab != HospitalTab.Patients)
+                    {
+                        float desiredHeight = (currentTab == HospitalTab.Specializations || currentTab == HospitalTab.AcademyContracts || currentTab == HospitalTab.Rooms)
+                            ? 580f
+                            : (HospitalCharterUtility.IsEnabled || AlliedDefenseUtility.IsEnabled ? 610f : 520f);
+                        return new Vector2(Mathf.Max(baseSize.x, 1080f), Mathf.Max(baseSize.y, desiredHeight));
+                    }
+                    return new Vector2(Mathf.Max(baseSize.x, 1080f), baseSize.y);
                 }
                 return baseSize;
             }
@@ -85,6 +93,10 @@ namespace Hospital.MainTab
             {
                 SwitchTab(HospitalTab.Patients);
             }
+            if (currentTab == HospitalTab.Rooms && !HospitalMod.Settings.EnableRoomTiersAndWards)
+            {
+                SwitchTab(HospitalTab.Patients);
+            }
 
             HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
             DrawTopBar(new Rect(rect.x, rect.y, rect.width, 32f), hospital);
@@ -103,6 +115,11 @@ namespace Hospital.MainTab
                 Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
                 DrawSpecializations(bodyRect, hospital);
             }
+            else if (currentTab == HospitalTab.Rooms)
+            {
+                Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
+                DrawRoomsTab(bodyRect, hospital);
+            }
             else
             {
                 Rect bodyRect = new Rect(rect.x, rect.y + ExtraTopSpace, rect.width, rect.height - ExtraTopSpace);
@@ -113,16 +130,20 @@ namespace Hospital.MainTab
         private void DrawTopBar(Rect barRect, HospitalMapComponent hospital)
         {
             float cursorX = barRect.x;
-            float tabW = 130f;
+            Text.Font = GameFont.Small;
 
-            Rect patientsTabRect = new Rect(cursorX, barRect.y, tabW, 28f);
-            DrawTabButton(patientsTabRect, "HospitalTabPatients".Translate(), currentTab == HospitalTab.Patients, () => SwitchTab(HospitalTab.Patients));
+            string patientsLabel = "HospitalTabPatients".Translate();
+            float patientsW = Mathf.Max(92f, Text.CalcSize(patientsLabel).x + 22f);
+            Rect patientsTabRect = new Rect(cursorX, barRect.y, patientsW, 28f);
+            DrawTabButton(patientsTabRect, patientsLabel, currentTab == HospitalTab.Patients, () => SwitchTab(HospitalTab.Patients));
             cursorX = patientsTabRect.xMax + 6f;
 
             if (HospitalMod.Settings.EnableReputationSystem)
             {
-                Rect overviewTabRect = new Rect(cursorX, barRect.y, 175f, 28f);
-                DrawTabButton(overviewTabRect, "HospitalTabOverview".Translate(), currentTab == HospitalTab.Overview, () => SwitchTab(HospitalTab.Overview));
+                string overviewLabel = "HospitalTabOverview".Translate();
+                float overviewW = Mathf.Max(140f, Text.CalcSize(overviewLabel).x + 22f);
+                Rect overviewTabRect = new Rect(cursorX, barRect.y, overviewW, 28f);
+                DrawTabButton(overviewTabRect, overviewLabel, currentTab == HospitalTab.Overview, () => SwitchTab(HospitalTab.Overview));
                 cursorX = overviewTabRect.xMax + 6f;
 
                 if (HospitalMod.Settings.EnableSpecializations)
@@ -133,7 +154,8 @@ namespace Hospital.MainTab
                     string specTabLabel = avail > 0
                         ? $"{("HospitalTabSpecializations".Translate())} ({avail})"
                         : "HospitalTabSpecializations".Translate().ToString();
-                    Rect specTabRect = new Rect(cursorX, barRect.y, 155f, 28f);
+                    float specW = Mathf.Max(125f, Text.CalcSize(specTabLabel).x + 22f);
+                    Rect specTabRect = new Rect(cursorX, barRect.y, specW, 28f);
                     DrawTabButton(specTabRect, specTabLabel, currentTab == HospitalTab.Specializations, () => SwitchTab(HospitalTab.Specializations));
                     cursorX = specTabRect.xMax + 6f;
                 }
@@ -141,13 +163,29 @@ namespace Hospital.MainTab
 
             if (HospitalAcademy.IsEnabled || HospitalContracts.IsEnabled)
             {
-                Rect acadTabRect = new Rect(cursorX, barRect.y, 175f, 28f);
-                DrawTabButton(acadTabRect, "HospitalTabAcademyContracts".Translate(), currentTab == HospitalTab.AcademyContracts, () => SwitchTab(HospitalTab.AcademyContracts));
+                string acadLabel = "HospitalTabAcademyContracts".Translate();
+                float acadW = Mathf.Max(140f, Text.CalcSize(acadLabel).x + 22f);
+                Rect acadTabRect = new Rect(cursorX, barRect.y, acadW, 28f);
+                DrawTabButton(acadTabRect, acadLabel, currentTab == HospitalTab.AcademyContracts, () => SwitchTab(HospitalTab.AcademyContracts));
                 cursorX = acadTabRect.xMax + 6f;
             }
 
-            float rightStart = cursorX + 6f;
+            if (HospitalMod.Settings.EnableRoomTiersAndWards)
+            {
+                hospital?.RoomOverlay?.EnsureFresh();
+                int warnCount = hospital?.RoomOverlay?.WarningBeds?.Count ?? 0;
+                string roomsLabel = warnCount > 0
+                    ? $"{"HospitalTabRooms".Translate()} (⚠{warnCount})"
+                    : "HospitalTabRooms".Translate().ToString();
+                float roomsW = Mathf.Max(120f, Text.CalcSize(roomsLabel).x + 22f);
+                Rect roomsTabRect = new Rect(cursorX, barRect.y, roomsW, 28f);
+                DrawTabButton(roomsTabRect, roomsLabel, currentTab == HospitalTab.Rooms, () => SwitchTab(HospitalTab.Rooms));
+                cursorX = roomsTabRect.xMax + 6f;
+            }
+
+            float rightStart = cursorX + 8f;
             if (!HospitalMod.Settings.EnableReputationSystem || hospital?.Reputation == null) return;
+            if (barRect.xMax - rightStart < 60f) return;
 
             HospitalReputation rep = hospital.Reputation;
             rep.ComputeProgress(out HospitalTier tier, out int stars, out _, out _);
@@ -155,9 +193,9 @@ namespace Hospital.MainTab
             string summary = $"{HospitalReputation.GetTierLabel(tier)}  {starsText}";
             if (HospitalMod.Settings.EnableAlignmentSystem)
             {
-                summary += $"  |  {HospitalReputation.GetAlignmentLabel(rep.Alignment)}";
+                summary += $"  |  {rep.GetHybridIdentityLabel()}";
             }
-            if (hospital.CharityMode)
+            if ((hospital.CharityProgram != null && hospital.CharityProgram.Enabled) || hospital.CharityMode)
             {
                 summary += $"  |  {"HospitalCharityBadge".Translate()}";
             }
@@ -167,11 +205,18 @@ namespace Hospital.MainTab
             }
 
             Rect summaryRect = new Rect(rightStart, barRect.y, barRect.xMax - rightStart, 28f);
+            bool prevWrap = Text.WordWrap;
+            GameFont prevFont = Text.Font;
+            Text.Font = GameFont.Tiny;
+            Text.WordWrap = false;
             Text.Anchor = TextAnchor.MiddleRight;
             GUI.color = GoldColor;
-            Widgets.Label(summaryRect, summary);
+            Widgets.Label(summaryRect, summary.Truncate(summaryRect.width));
+            TooltipHandler.TipRegion(summaryRect, summary);
             GUI.color = Color.white;
             Text.Anchor = TextAnchor.UpperLeft;
+            Text.WordWrap = prevWrap;
+            Text.Font = prevFont;
         }
 
         private static void DrawTabButton(Rect rect, string label, bool selected, System.Action onClick)
@@ -196,7 +241,7 @@ namespace Hospital.MainTab
             float topOffset = 0f;
             if (HospitalCharterUtility.IsEnabled || AlliedDefenseUtility.IsEnabled)
             {
-                float charterCardHeight = 68f;
+                float charterCardHeight = 84f;
                 DrawCharterAndGarrisonBanner(new Rect(rect.x, rect.y, rect.width, charterCardHeight), hospital);
                 topOffset = charterCardHeight + 10f;
             }
@@ -287,8 +332,10 @@ namespace Hospital.MainTab
                 GUI.color = Color.white;
                 Text.Font = GameFont.Tiny;
                 GUI.color = new Color(0.84f, 0.88f, 0.94f);
-                Widgets.Label(new Rect(inner.x, inner.y + 24f, rightX - inner.x, 28f),
-                    HospitalCharterUtility.GetDescription(hospital.Charter));
+                Rect descRect = new Rect(inner.x, inner.y + 24f, rightX - inner.x, inner.height - 22f);
+                string charterDesc = HospitalCharterUtility.GetDescription(hospital.Charter);
+                Widgets.Label(descRect, charterDesc);
+                TooltipHandler.TipRegion(descRect, charterDesc);
                 GUI.color = Color.white;
                 Text.Font = GameFont.Small;
             }
@@ -344,15 +391,15 @@ namespace Hospital.MainTab
             Widgets.Label(barRect, barLabel);
             Text.Anchor = TextAnchor.UpperLeft;
 
-            // Active Prestige bonuses
+            // Active Prestige bonuses (+3% per tier, up to +33% at Tier 11)
             y += 32f;
-            int tierBonusPct = (int)tier * 5;
+            int tierBonusPct = (int)tier * 3;
             Widgets.Label(new Rect(inner.x, y, inner.width, 40f),
                 "HospitalPrestigeBonuses".Translate(tierBonusPct, tierBonusPct, tierBonusPct));
 
             // Combined effective totals (Settings + Prestige + Alignment + Specializations + Chaos)
             y += 44f;
-            bool charity = hospital != null && hospital.CharityMode;
+            bool charity = hospital != null && ((hospital.CharityProgram != null && hospital.CharityProgram.IsUnlimitedActive) || hospital.CharityMode);
             HospitalSpecializations specs = hospital?.Specializations;
             string stdSilver = charity ? "0%" : rep.GetEffectiveStandardSilverMultiplier().ToString("0%");
             string surgSilver = charity ? "0%" : rep.GetEffectiveSurgerySilverMultiplier(specs).ToString("0%");
@@ -382,20 +429,36 @@ namespace Hospital.MainTab
                 return;
             }
 
-            HospitalAlignment active = rep.Alignment;
-            GUI.color = GetAlignmentColor(active);
-            Widgets.Label(new Rect(inner.x, y, inner.width, 24f), HospitalReputation.GetAlignmentLabel(active));
+            HospitalAlignment primary = rep.Alignment;
+            HospitalAlignment secondary = rep.SecondaryAlignment;
+            GUI.color = GetAlignmentColor(primary);
+            Widgets.Label(new Rect(inner.x, y, inner.width, 24f), rep.GetHybridIdentityLabel());
             GUI.color = Color.white;
 
-            y += 24f;
-            Widgets.Label(new Rect(inner.x, y, inner.width, 44f), HospitalReputation.GetAlignmentDesc(active));
+            y += 22f;
+            if (primary != HospitalAlignment.Balanced)
+            {
+                Text.Font = GameFont.Tiny;
+                string focusLine = secondary != HospitalAlignment.Balanced
+                    ? "HospitalAlignmentHybridBadges".Translate(HospitalReputation.GetAlignmentLabel(primary), HospitalReputation.GetAlignmentLabel(secondary)).ToString()
+                    : "HospitalAlignmentPrimaryOnlyBadge".Translate(HospitalReputation.GetAlignmentLabel(primary)).ToString();
+                GUI.color = new Color(0.84f, 0.88f, 0.94f);
+                Widgets.Label(new Rect(inner.x, y, inner.width, 20f), focusLine);
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
+                y += 18f;
+            }
 
-            y += 50f;
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 38f), rep.GetHybridIdentityDesc());
+            Text.Font = GameFont.Small;
+
+            y += 42f;
             float maxScore = Mathf.Max(50f, rep.AltruismScore, rep.CorporateScore, rep.ClandestineScore);
             DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Altruistic".Translate(), rep.AltruismScore, maxScore, AltruisticColor);
-            y += 28f;
+            y += 26f;
             DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Corporate".Translate(), rep.CorporateScore, maxScore, CorporateColor);
-            y += 28f;
+            y += 26f;
             DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Clandestine".Translate(), rep.ClandestineScore, maxScore, ClandestineColor);
         }
 
@@ -645,6 +708,99 @@ namespace Hospital.MainTab
             }
         }
 
+        private void DrawRoomsTab(Rect rect, HospitalMapComponent hospital)
+        {
+            if (hospital?.RoomOverlay == null) return;
+            hospital.RoomOverlay.EnsureFresh(force: true);
+
+            Rect headerRect = new Rect(rect.x, rect.y, rect.width, 56f);
+            Widgets.DrawMenuSection(headerRect);
+            Rect hInner = headerRect.ContractedBy(10f);
+
+            float toggleW = 240f;
+            Rect toggleBtn = new Rect(hInner.xMax - toggleW, hInner.y + 3f, toggleW, 30f);
+            string toggleLbl = HospitalRoomOverlay.ShowRoomQualityOverlay
+                ? "HospitalRoomsOverlayOnBtn".Translate()
+                : "HospitalRoomsOverlayOffBtn".Translate();
+            if (Widgets.ButtonText(toggleBtn, toggleLbl))
+            {
+                HospitalRoomOverlay.ShowRoomQualityOverlay = !HospitalRoomOverlay.ShowRoomQualityOverlay;
+                hospital.RoomOverlay.MarkDirty();
+            }
+
+            Text.Font = GameFont.Medium;
+            Widgets.Label(new Rect(hInner.x, hInner.y - 2f, toggleBtn.x - hInner.x - 10f, 26f), "HospitalRoomsHeader".Translate());
+            Text.Font = GameFont.Tiny;
+            GUI.color = new Color(0.82f, 0.86f, 0.92f);
+            Widgets.Label(new Rect(hInner.x, hInner.y + 22f, toggleBtn.x - hInner.x - 10f, 20f), "HospitalRoomsSubtitle".Translate());
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+
+            Rect listOuter = new Rect(rect.x, headerRect.yMax + 10f, rect.width, rect.height - headerRect.height - 10f);
+            Widgets.DrawMenuSection(listOuter);
+            Rect listInner = listOuter.ContractedBy(10f);
+
+            IReadOnlyList<HospitalRoomSnapshot> rooms = hospital.RoomOverlay.Rooms;
+            if (rooms == null || rooms.Count == 0)
+            {
+                GUI.color = MutedStarColor;
+                Widgets.Label(listInner, "HospitalRoomsEmpty".Translate());
+                GUI.color = Color.white;
+                return;
+            }
+
+            float rowH = 58f;
+            Rect viewRect = new Rect(0f, 0f, listInner.width - 16f, rooms.Count * (rowH + 6f));
+            Widgets.BeginScrollView(listInner, ref roomsScrollPos, viewRect);
+
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                HospitalRoomSnapshot snap = rooms[i];
+                Rect row = new Rect(0f, i * (rowH + 6f), viewRect.width, rowH);
+                Widgets.DrawBoxSolid(row, i % 2 == 0 ? new Color(0.14f, 0.16f, 0.19f, 0.85f) : new Color(0.17f, 0.19f, 0.22f, 0.85f));
+                Color statusCol = HospitalRoomOverlay.GetSnapshotColor(snap);
+                Widgets.DrawBoxSolid(new Rect(row.x, row.y, 5f, row.height), statusCol);
+
+                Rect inner = row.ContractedBy(8f);
+                inner.xMin += 4f;
+
+                float focusW = 105f;
+                Rect focusBtn = new Rect(inner.xMax - focusW, inner.y + 6f, focusW, 30f);
+                if (Widgets.ButtonText(focusBtn, "HospitalRoomsFocusBtn".Translate()))
+                {
+                    CameraJumper.TryJumpAndSelect(snap.RepresentativeBed);
+                }
+
+                float infoW = focusBtn.x - inner.x - 10f;
+                string statusIcon = snap.HasWarning ? "⚠" : "✓";
+                string wardSuffix = snap.HasSurgeryBed
+                    ? $" • {"HospitalRoomSurgeryTag".Translate()}"
+                    : (snap.PrimaryWardType != HospitalWardType.General ? $" • {RoomTierUtility.GetWardTypeLabel(snap.PrimaryWardType)}" : "");
+                string titleLine = $"{statusIcon}  {RoomTierUtility.GetBedClassLabel(snap.HighestBedClass)}  ({snap.HospitalBedCount} {"HospitalRoomsBedsUnit".Translate()})  —  {RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier)}{wardSuffix}";
+
+                GUI.color = snap.HasWarning ? NegativeColor : PositiveColor;
+                Widgets.Label(new Rect(inner.x, inner.y, infoW, 22f), titleLine);
+                GUI.color = Color.white;
+
+                Text.Font = GameFont.Tiny;
+                string metrics = "HospitalRoomsMetricsLine".Translate(
+                    snap.Evaluation.Impressiveness.ToString("0"),
+                    snap.Evaluation.Cleanliness.ToString("0.0"),
+                    snap.Evaluation.Beauty.ToString("0.0"),
+                    snap.Evaluation.Space.ToString("0"));
+                if (snap.HasWarning && snap.Evaluation.Bottleneck != RoomQualityBottleneck.None)
+                {
+                    metrics += "  |  " + RoomTierUtility.GetBottleneckTip(snap.Evaluation.Bottleneck);
+                }
+                GUI.color = new Color(0.84f, 0.88f, 0.92f);
+                Widgets.Label(new Rect(inner.x, inner.y + 22f, infoW, 22f), metrics);
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
+            }
+
+            Widgets.EndScrollView();
+        }
+
         private void DrawAcademyAndContracts(Rect rect, HospitalMapComponent hospital)
         {
             if (hospital == null) return;
@@ -724,7 +880,7 @@ namespace Hospital.MainTab
 
                 int medLvl = c.skills?.GetSkill(SkillDefOf.Medicine)?.Level ?? 0;
                 Widgets.Label(new Rect(row.x + 4f, row.y + 4f, row.width - 160f, 22f),
-                    $"{c.LabelShortCap}  ({"Medicine".Translate()}: {medLvl})");
+                    $"{c.LabelShortCap}  ({SkillDefOf.Medicine.LabelCap}: {medLvl})");
 
                 AcademyRole role = academy.GetRole(c);
                 string roleLbl = role == AcademyRole.Mentor

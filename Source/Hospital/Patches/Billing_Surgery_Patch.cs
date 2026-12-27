@@ -125,6 +125,7 @@ public class Billing_Surgery_Patch
             }
 
             hospital.Academy?.NotifyMedicalProcedureCompleted(billDoer, pawn, hospital, isSurgery: true);
+            HospitalVisualOverlay.TryEmitBubble(pawn, HospitalBubbleType.Happy, bypassCooldown: true);
             patientData.HasPendingSurgeryBill = false;
         }
 

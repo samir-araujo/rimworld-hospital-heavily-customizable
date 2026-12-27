@@ -40,7 +40,9 @@ namespace Hospital.MainTab {
         
         public override int GetMinWidth(PawnTable table)
         {
-            return Mathf.Max(base.GetMinWidth(table), 120);
+            Text.Font = GameFont.Small;
+            int labelWidth = Mathf.CeilToInt(Text.CalcSize("HospitalMapSettings".Translate()).x) + 24;
+            return Mathf.Max(base.GetMinWidth(table), Mathf.Max(150, labelWidth));
         }
 
         public override int GetMaxWidth(PawnTable table)

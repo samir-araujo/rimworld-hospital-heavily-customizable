@@ -60,8 +60,24 @@ namespace Hospital
             for (int i = 0; i < lord.ownedPawns.Count; i++)
             {
                 Pawn pawn = lord.ownedPawns[i];
-                if (pawn == null || pawn.Destroyed || pawn.Dead || !pawn.Spawned || pawn.mindState == null) continue;
-                pawn.mindState.duty = new PawnDuty(patientDuty, pawn.Position, Data.radius);
+                if (pawn == null || pawn.Destroyed || pawn.Dead || pawn.mindState == null) continue;
+                IntVec3 focus = pawn.Spawned ? pawn.Position : (pawn.PositionHeld.IsValid ? pawn.PositionHeld : IntVec3.Invalid);
+                pawn.mindState.duty = new PawnDuty(patientDuty, focus, Data.radius);
+            }
+        }
+
+        public override void LordToilTick()
+        {
+            base.LordToilTick();
+            if (lord?.ownedPawns == null) return;
+            for (int i = 0; i < lord.ownedPawns.Count; i++)
+            {
+                Pawn pawn = lord.ownedPawns[i];
+                if (pawn != null && !pawn.Destroyed && !pawn.Dead && pawn.Spawned && pawn.mindState != null && pawn.mindState.duty == null)
+                {
+                    DutyDef patientDuty = DefDatabase<DutyDef>.GetNamed("Patient");
+                    pawn.mindState.duty = new PawnDuty(patientDuty, pawn.Position, Data.radius);
+                }
             }
         }
     }

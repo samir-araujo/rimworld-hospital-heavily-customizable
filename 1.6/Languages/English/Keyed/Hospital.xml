@@ -533,4 +533,135 @@
     <HospitalEmergencyDropPaidPrestige>Billed -15 Prestige XP (no silver available).</HospitalEmergencyDropPaidPrestige>
     <HospitalEmergencyDropTitle>Emergency Medical Supply Drop</HospitalEmergencyDropTitle>
     <HospitalEmergencyDropText>Allied logistics dropped an emergency shipment of 10 Industrial Medicine, 10 Herbal Medicine, and 5 Blood Packs!\n\n{0}</HospitalEmergencyDropText>
+
+    <!-- Living Hospital Phase 1: 12 Tiers, Hybrid Alignment, Price Thresholds, Charity Quota, Panoramic Visuals & Room Quality Inspector -->
+    <HospitalTier_RuralOutpost>Rural Outpost</HospitalTier_RuralOutpost>
+    <HospitalTier_CommunityER>Community ER</HospitalTier_CommunityER>
+    <HospitalTier_ClinicalCenter>Clinical Center</HospitalTier_ClinicalCenter>
+    <HospitalTier_MunicipalHospital>Municipal Hospital</HospitalTier_MunicipalHospital>
+    <HospitalTier_ReferenceHospital>Reference Hospital</HospitalTier_ReferenceHospital>
+    <HospitalTier_AdvancedMedicalInstitute>Advanced Medical Institute</HospitalTier_AdvancedMedicalInstitute>
+    <HospitalTier_IntercolonialMedicalComplex>Intercolonial Medical Complex</HospitalTier_IntercolonialMedicalComplex>
+
+    <HospitalHybrid_Altruistic_Corporate>Private Philanthropic Hospital</HospitalHybrid_Altruistic_Corporate>
+    <HospitalHybridDesc_Altruistic_Corporate>Altruistic heart with corporate discipline: strong goodwill and XP gains backed by steady extra silver.</HospitalHybridDesc_Altruistic_Corporate>
+    <HospitalHybrid_Corporate_Altruistic>Social Corporate Clinic</HospitalHybrid_Corporate_Altruistic>
+    <HospitalHybridDesc_Corporate_Altruistic>Profit-focused clinic with a humanitarian wing: high silver multipliers with softer goodwill loss and bonus gifts.</HospitalHybridDesc_Corporate_Altruistic>
+    <HospitalHybrid_Corporate_Clandestine>Front Clinic</HospitalHybrid_Corporate_Clandestine>
+    <HospitalHybridDesc_Corporate_Clandestine>High-margin corporate facade with quiet backroom deals: boosted silver across standard care and surgeries.</HospitalHybridDesc_Corporate_Clandestine>
+    <HospitalHybrid_Clandestine_Corporate>Clandestine Medical Syndicate</HospitalHybrid_Clandestine_Corporate>
+    <HospitalHybridDesc_Clandestine_Corporate>Shadowy medical enterprise: massive surgery payouts and extra silver at the cost of faction trust.</HospitalHybridDesc_Clandestine_Corporate>
+    <HospitalHybrid_Altruistic_Clandestine>Underground Sanctuary</HospitalHybrid_Altruistic_Clandestine>
+    <HospitalHybridDesc_Altruistic_Clandestine>Compassionate haven operating off the grid: strong XP, gifts, and surgery bonuses with mixed reputation.</HospitalHybridDesc_Altruistic_Clandestine>
+    <HospitalHybrid_Clandestine_Altruistic>No-Questions Refuge</HospitalHybrid_Clandestine_Altruistic>
+    <HospitalHybridDesc_Clandestine_Altruistic>Treats anyone with no questions asked: high clandestine surgery profits softened by grassroots gratitude.</HospitalHybridDesc_Clandestine_Altruistic>
+
+    <HospitalAlignmentHybridBadges>Primary Focus (Lv.2): {0}  •  Secondary Trait (Lv.1): {1}</HospitalAlignmentHybridBadges>
+    <HospitalAlignmentPrimaryOnlyBadge>Primary Focus (Lv.2): {0}</HospitalAlignmentPrimaryOnlyBadge>
+
+    <HospitalTagAltruistic>[+Altruistic]</HospitalTagAltruistic>
+    <HospitalTagCorporate>[+Corporate]</HospitalTagCorporate>
+    <HospitalTagClandestine>[+Clandestine]</HospitalTagClandestine>
+    <HospitalAlignmentTendencyHeader>Live policy alignment tendency:</HospitalAlignmentTendencyHeader>
+    <HospitalAlignmentTendencyNeutral>Balanced (neutral policies)</HospitalAlignmentTendencyNeutral>
+
+    <AlignmentCheapBillMax>Alignment: cheap bill threshold (silver)</AlignmentCheapBillMax>
+    <AlignmentCheapBillMaxTooltip>Final bills at or below this silver amount push your hospital toward Altruistic (default: 120).</AlignmentCheapBillMaxTooltip>
+    <AlignmentExpensiveBillMin>Alignment: expensive bill threshold (silver)</AlignmentExpensiveBillMin>
+    <AlignmentExpensiveBillMinTooltip>Final bills at or above this silver amount push your hospital toward Corporate (default: 500).</AlignmentExpensiveBillMinTooltip>
+    <AlignmentHighConsultationFeeMin>Alignment: high consultation fee threshold</AlignmentHighConsultationFeeMin>
+    <AlignmentHighConsultationFeeMinTooltip>Setting Base Consultation Fee at or above this value pulls your hospital toward Corporate (default: 200).</AlignmentHighConsultationFeeMinTooltip>
+    <AlignmentHighBedCostMin>Alignment: high daily bed cost threshold</AlignmentHighBedCostMin>
+    <AlignmentHighBedCostMinTooltip>Setting Daily Bed Cost at or above this value pulls your hospital toward Corporate (default: 100).</AlignmentHighBedCostMinTooltip>
+
+    <HospitalCharityOff>Off</HospitalCharityOff>
+    <HospitalCharityUnlimitedShort>Unlimited (100%)</HospitalCharityUnlimitedShort>
+    <HospitalCharityQuotaShort>{0}/{1} slots</HospitalCharityQuotaShort>
+    <HospitalCharityProgramLabel>Charity program</HospitalCharityProgramLabel>
+    <HospitalCharityConfigureBtn>Configure ({0})</HospitalCharityConfigureBtn>
+    <HospitalCharityDialogTitle>Charity Program &amp; Quota</HospitalCharityDialogTitle>
+    <HospitalAlignmentTag_Altruistic_Charity>[+Altruistic] Free care boosts Altruism, Goodwill, XP, and gratitude gifts.</HospitalAlignmentTag_Altruistic_Charity>
+    <HospitalCharityEnableLabel>Enable Charity Program</HospitalCharityEnableLabel>
+    <HospitalCharityEnableTooltip>Admits eligible non-VIP patients free of charge according to your configured quota, case types, and ward rules.</HospitalCharityEnableTooltip>
+    <HospitalCharityQuotaModeLabel>Quota mode</HospitalCharityQuotaModeLabel>
+    <HospitalCharityMode_Unlimited>Unlimited (all patients free)</HospitalCharityMode_Unlimited>
+    <HospitalCharityMode_FixedCount>Fixed concurrent patients</HospitalCharityMode_FixedCount>
+    <HospitalCharityMode_PercentOfBeds>Percentage of hospital beds</HospitalCharityMode_PercentOfBeds>
+    <HospitalCharityFixedCountLabel>Max concurrent charity patients</HospitalCharityFixedCountLabel>
+    <HospitalCharityFixedCountTooltip>Maximum number of active charity patients admitted simultaneously.</HospitalCharityFixedCountTooltip>
+    <HospitalCharityBedPercentLabel>Share of hospital beds reserved</HospitalCharityBedPercentLabel>
+    <HospitalCharityBedPercentTooltip>Percentage of your total hospital beds available for concurrent charity patients.</HospitalCharityBedPercentTooltip>
+    <HospitalCharityStatusUnlimited>Active charity patients: {0} (Unlimited mode)</HospitalCharityStatusUnlimited>
+    <HospitalCharityStatusQuota>Active charity patients: {0} / {1} quota slots</HospitalCharityStatusQuota>
+    <HospitalCharityAcceptedTypesHeader>Accepted charity case types:</HospitalCharityAcceptedTypesHeader>
+    <HospitalCharityAcceptWounds>Wounds &amp; Trauma</HospitalCharityAcceptWounds>
+    <HospitalCharityAcceptDiseases>Diseases &amp; Infections</HospitalCharityAcceptDiseases>
+    <HospitalCharityAcceptSurgeries>Scheduled Surgeries</HospitalCharityAcceptSurgeries>
+    <HospitalCharityAcceptRehab>Psychiatric / Rehab</HospitalCharityAcceptRehab>
+    <HospitalCharityRestrictStandardWard>Restrict charity patients to Standard Ward</HospitalCharityRestrictStandardWard>
+    <HospitalCharityRestrictStandardWardTooltip>Keeps Private Rooms and VIP Suites reserved for paying patients.</HospitalCharityRestrictStandardWardTooltip>
+    <HospitalCharityFoodPolicy>Charity food policy</HospitalCharityFoodPolicy>
+    <HospitalCharityCustomMedCare>Use custom medical care for charity</HospitalCharityCustomMedCare>
+    <HospitalCharityMedCareLabel>Charity medical care</HospitalCharityMedCareLabel>
+
+    <EnablePanoramicVisuals>Enable Panoramic Visual Layer (Badges &amp; Emotion Bubbles)</EnablePanoramicVisuals>
+    <EnablePanoramicVisualsTooltip>Shows compact status badges on patients and staff, animated emotion/satisfaction bubbles, and room quality warning icons. Can be toggled on the map with 1 click.</EnablePanoramicVisualsTooltip>
+    <ShowPatientBadges>Show patient case &amp; stage badges</ShowPatientBadges>
+    <ShowPatientBadgesTooltip>Displays a compact icon for case type (Trauma, Disease, Surgery, Rehab, VIP, Charity) with a stage-colored ring.</ShowPatientBadgesTooltip>
+    <ShowStaffBadges>Show hospital staff badges</ShowStaffBadges>
+    <ShowStaffBadgesTooltip>Displays role badges on active hospital staff, academy mentors/residents, and garrison guards.</ShowStaffBadgesTooltip>
+    <ShowEmotionBubbles>Show animated emotion &amp; satisfaction bubbles</ShowEmotionBubbles>
+    <ShowEmotionBubblesTooltip>Displays light floating bubbles for treatment success, silver payment, charity gratitude, long waits, beauty, and dirt.</ShowEmotionBubblesTooltip>
+    <EmotionBubbleCooldownSeconds>Emotion bubble cooldown per pawn</EmotionBubbleCooldownSeconds>
+    <EmotionBubbleCooldownSecondsTooltip>Minimum seconds between bubbles on the same patient (0s = very lively, 30s = discreet).</EmotionBubbleCooldownSecondsTooltip>
+    <HospitalSecondsValue>{0}s</HospitalSecondsValue>
+    <ShowRoomQualityAlerts>Show room quality warning icons on beds</ShowRoomQualityAlerts>
+    <ShowRoomQualityAlertsTooltip>Shows a discreet warning icon (!) over Private/VIP beds whose room currently falls below standard.</ShowRoomQualityAlertsTooltip>
+
+    <HospitalToggleVisualsTooltip>Toggle Hospital Panoramic Visuals (Patient/Staff badges &amp; emotion bubbles).\n\nStage Ring Legend:\n• Red (pulsing): Critical / Downed\n• Purple: Pre-Op / Pending Surgery\n• Yellow: Waiting for Bed\n• Blue: Recovering in Bed</HospitalToggleVisualsTooltip>
+    <HospitalCase_Wounds>Wounds / Trauma</HospitalCase_Wounds>
+    <HospitalCase_Disease>Disease</HospitalCase_Disease>
+    <HospitalCase_Surgery>Surgery</HospitalCase_Surgery>
+    <HospitalCase_Rehab>Psychiatric / Rehab</HospitalCase_Rehab>
+    <HospitalCase_VipTag>VIP</HospitalCase_VipTag>
+    <HospitalCase_CharityTag>Charity</HospitalCase_CharityTag>
+    <HospitalStage_Critical>Critical</HospitalStage_Critical>
+    <HospitalStage_PreOp>Pre-Op (Surgery)</HospitalStage_PreOp>
+    <HospitalStage_Waiting>Waiting for bed</HospitalStage_Waiting>
+    <HospitalStage_Recovering>In treatment / Recovering</HospitalStage_Recovering>
+    <HospitalPatientInspectStatus>Hospital: {0} • Stage: {1}</HospitalPatientInspectStatus>
+    <HospitalToggleRoomOverlayTooltip>Toggle Hospital Room Quality Overlay (colors rooms by Basic / Comfortable / VIP / Alert and shows bottleneck checklists on hover).</HospitalToggleRoomOverlayTooltip>
+
+    <HospitalRoomBottleneck_None>None</HospitalRoomBottleneck_None>
+    <HospitalRoomBottleneck_Outdoors>Outdoors</HospitalRoomBottleneck_Outdoors>
+    <HospitalRoomBottleneck_NotPrivate>Shared room</HospitalRoomBottleneck_NotPrivate>
+    <HospitalRoomBottleneck_Cleanliness>Cleanliness</HospitalRoomBottleneck_Cleanliness>
+    <HospitalRoomBottleneck_Space>Space</HospitalRoomBottleneck_Space>
+    <HospitalRoomBottleneck_Beauty>Beauty</HospitalRoomBottleneck_Beauty>
+    <HospitalRoomBottleneck_Wealth>Wealth</HospitalRoomBottleneck_Wealth>
+
+    <HospitalRoomBottleneckTip_None>Room meets all requirements.</HospitalRoomBottleneckTip_None>
+    <HospitalRoomBottleneckTip_Outdoors>Main bottleneck: Outdoors — enclose the room with walls and a roof.</HospitalRoomBottleneckTip_Outdoors>
+    <HospitalRoomBottleneckTip_NotPrivate>Main bottleneck: Privacy — keep only 1 humanlike bed in this room.</HospitalRoomBottleneckTip_NotPrivate>
+    <HospitalRoomBottleneckTip_Cleanliness>Main bottleneck: Cleanliness — clean blood/filth or use sterile tiles.</HospitalRoomBottleneckTip_Cleanliness>
+    <HospitalRoomBottleneckTip_Space>Main bottleneck: Space — expand the room floor area.</HospitalRoomBottleneckTip_Space>
+    <HospitalRoomBottleneckTip_Beauty>Main bottleneck: Beauty — add sculptures, better flooring, or plant pots.</HospitalRoomBottleneckTip_Beauty>
+    <HospitalRoomBottleneckTip_Wealth>Main bottleneck: Wealth — upgrade furniture, flooring, or add valuable decor.</HospitalRoomBottleneckTip_Wealth>
+
+    <HospitalRoomCheckEnclosed>Enclosed</HospitalRoomCheckEnclosed>
+    <HospitalRoomCheckPrivate>Private (1 bed)</HospitalRoomCheckPrivate>
+    <HospitalRoomCheckImpressiveness>Impressiveness {0}/{1}</HospitalRoomCheckImpressiveness>
+    <HospitalRoomCheckCleanliness>Cleanliness {0}/{1}</HospitalRoomCheckCleanliness>
+    <HospitalRoomCheckImpressivenessSimple>Impressiveness {0} • Cleanliness {1}</HospitalRoomCheckImpressivenessSimple>
+
+    <HospitalTabRooms>Rooms &amp; Wards</HospitalTabRooms>
+    <HospitalRoomsHeader>Hospital Rooms &amp; Quality Inspector</HospitalRoomsHeader>
+    <HospitalRoomsSubtitle>Overview of all enclosed rooms with hospital beds, their real quality tier, and any bottleneck alerts.</HospitalRoomsSubtitle>
+    <HospitalRoomsOverlayOnBtn>Room Quality Overlay: ON</HospitalRoomsOverlayOnBtn>
+    <HospitalRoomsOverlayOffBtn>Room Quality Overlay: OFF</HospitalRoomsOverlayOffBtn>
+    <HospitalRoomsEmpty>No enclosed rooms with active hospital beds found on this map.</HospitalRoomsEmpty>
+    <HospitalRoomsFocusBtn>Focus</HospitalRoomsFocusBtn>
+    <HospitalRoomSurgeryTag>Surgery</HospitalRoomSurgeryTag>
+    <HospitalRoomsBedsUnit>bed(s)</HospitalRoomsBedsUnit>
+    <HospitalRoomsMetricsLine>Imp: {0}  •  Clean: {1}  •  Beauty: {2}  •  Space: {3}</HospitalRoomsMetricsLine>
 </LanguageData>

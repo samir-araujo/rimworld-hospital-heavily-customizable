@@ -35,6 +35,7 @@ namespace Hospital
         public bool AcceptSurgery;
         public bool AcceptDanger;
         public bool CharityMode;
+        public HospitalCharityProgram CharityProgram;
         public HospitalCharter Charter = HospitalCharter.Standard;
         public Pawn CurrentAssassinationTarget;
         public int AssassinationAlertExpiryTick;
@@ -46,6 +47,7 @@ namespace Hospital
         public HospitalSpecializations Specializations;
         public HospitalAcademy Academy;
         public HospitalContracts Contracts;
+        public HospitalRoomOverlay RoomOverlay;
         
         public HospitalMapComponent(Map map) : base(map)
         {
@@ -55,6 +57,8 @@ namespace Hospital
             Specializations = new HospitalSpecializations();
             Academy = new HospitalAcademy();
             Contracts = new HospitalContracts();
+            CharityProgram = new HospitalCharityProgram();
+            RoomOverlay = new HospitalRoomOverlay(map);
         }
         
         public override void ExposeData()
@@ -93,6 +97,16 @@ namespace Hospital
             Scribe_Values.Look(ref AcceptSurgery, "acceptSurgery", true);
             Scribe_Values.Look(ref AcceptDanger, "AcceptDanger", false);
             Scribe_Values.Look(ref CharityMode, "charityMode", false);
+            Scribe_Deep.Look(ref CharityProgram, "charityProgram");
+            if (CharityProgram == null)
+            {
+                CharityProgram = new HospitalCharityProgram();
+                if (CharityMode)
+                {
+                    CharityProgram.Enabled = true;
+                    CharityProgram.QuotaMode = CharityQuotaMode.Unlimited;
+                }
+            }
             Scribe_Values.Look(ref Charter, "charter", HospitalCharter.Standard);
             Scribe_References.Look(ref CurrentAssassinationTarget, "currentAssassinationTarget");
             Scribe_Values.Look(ref AssassinationAlertExpiryTick, "assassinationAlertExpiryTick", 0);
@@ -136,10 +150,26 @@ namespace Hospital
                 AlliedGarrisonUtility.TickGarrisonMaintenance(map, this);
                 Contracts?.TickContracts(map, this);
             }
-            if (ticks % 500 == 0 && AlliedDefenseUtility.IsEnabled && ticks <= AlliedDefenseActiveUntilTick)
+            if (ticks % 500 == 0)
             {
-                AlliedDefenseUtility.AdmitWoundedAlliedDefenders(map, this);
+                if (AlliedDefenseUtility.IsEnabled && ticks <= AlliedDefenseActiveUntilTick)
+                {
+                    AlliedDefenseUtility.AdmitWoundedAlliedDefenders(map, this);
+                }
+                HospitalVisualOverlay.TickAmbientPatientBubbles(map, this);
             }
+        }
+
+        public override void MapComponentUpdate()
+        {
+            base.MapComponentUpdate();
+            RoomOverlay?.UpdateDraw();
+        }
+
+        public override void MapComponentOnGUI()
+        {
+            base.MapComponentOnGUI();
+            HospitalVisualOverlay.DrawOnGUI(map, this, RoomOverlay);
         }
 
         // Safety net for patients that left without passing one of our hooks (kidnapped, carried
@@ -435,11 +465,20 @@ namespace Hospital
             MainTabWindowUtility.NotifyAllPawnTables_PawnsChanged();
         }
         
+        public bool IsCharityCareFor(PatientData patientData)
+        {
+            if (!HospitalMod.Settings.EnableReputationSystem) return false;
+            if (patientData != null && patientData.IsVip) return false;
+            if (patientData != null && patientData.IsCharityPatient) return true;
+            if (CharityProgram != null && CharityProgram.IsUnlimitedActive) return true;
+            return CharityMode;
+        }
+
         public void PatientLeaves(Pawn pawn)
         {
             if (Patients.TryGetValue(pawn, out var patientData) && !patientData.Dismissed)
             {
-                bool charityCare = HospitalMod.Settings.EnableReputationSystem && CharityMode;
+                bool charityCare = IsCharityCareFor(patientData);
                 float silver = charityCare ? 0f : PatientUtility.CalculateSilverToReceive(pawn, patientData, this);
                 pawn.GetPatientRating(out float rating, this);
 
@@ -477,6 +516,7 @@ namespace Hospital
                 }
 
                 Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare, Specializations);
+                HospitalVisualOverlay.TryEmitBubble(pawn, charityCare ? HospitalBubbleType.Charity : HospitalBubbleType.Silver, bypassCooldown: true);
                 Contracts?.RecordOutcome(pawn.Faction, cured: true);
                 PatientUtility.GivePatientGifts(pawn, this, charityCare);
                 PatientUtility.GiveSpecializationDischargeBonuses(pawn, patientData, this, rating);
@@ -715,6 +755,14 @@ namespace Hospital
             {
                 data.LastBedClass = comp.BedClass;
                 data.LastRoomTier = RoomTierUtility.EvaluateBedRoom(bed).Tier;
+                if (data.IsCharityPatient && CharityProgram != null && CharityProgram.CharityFoodPolicy != null)
+                {
+                    if (pawn.foodRestriction != null)
+                    {
+                        pawn.foodRestriction.CurrentFoodPolicy = CharityProgram.CharityFoodPolicy;
+                    }
+                    return;
+                }
             }
 
             FoodPolicy policy = GetFoodPolicyForClass(comp.BedClass);

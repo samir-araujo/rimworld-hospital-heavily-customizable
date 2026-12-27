@@ -1,0 +1,65 @@
+using UnityEngine;
+using Verse;
+
+namespace Hospital.Utilities
+{
+    [StaticConstructorOnStartup]
+    public static class HospitalTextures
+    {
+        public static readonly Texture2D ToggleVisuals = ContentFinder<Texture2D>.Get("UI/Hospital/ToggleVisuals", false);
+        public static readonly Texture2D ToggleRoomOverlay = ContentFinder<Texture2D>.Get("UI/Hospital/ToggleRoomOverlay", false);
+        public static readonly Texture2D AlertRoomWarning = ContentFinder<Texture2D>.Get("UI/Hospital/Alert_RoomWarning", false);
+
+        // Patient Badges
+        public static readonly Texture2D PatientWounds = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Wounds", false);
+        public static readonly Texture2D PatientDisease = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Disease", false);
+        public static readonly Texture2D PatientSurgery = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Surgery", false);
+        public static readonly Texture2D PatientRehab = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Rehab", false);
+        public static readonly Texture2D PatientVip = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Vip", false);
+        public static readonly Texture2D PatientCharity = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/Patient_Charity", false);
+        public static readonly Texture2D StageRing = ContentFinder<Texture2D>.Get("UI/Hospital/Badges/StageRing", false);
+
+        // Staff Role Badges
+        public static readonly Texture2D StaffDoctor = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Doctor", false);
+        public static readonly Texture2D StaffNurse = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Nurse", false);
+        public static readonly Texture2D StaffReceptionist = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Receptionist", false);
+        public static readonly Texture2D StaffJanitor = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Janitor", false);
+        public static readonly Texture2D StaffSecurity = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Security", false);
+        public static readonly Texture2D StaffInspector = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Inspector", false);
+
+        // Emotion / Satisfaction Bubbles
+        public static readonly Texture2D BubbleHappy = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Happy", false);
+        public static readonly Texture2D BubbleWaiting = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Waiting", false);
+        public static readonly Texture2D BubbleBeauty = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Beauty", false);
+        public static readonly Texture2D BubbleDirty = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Dirty", false);
+        public static readonly Texture2D BubbleSilver = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Silver", false);
+        public static readonly Texture2D BubbleCharity = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Charity", false);
+
+        public static Texture2D GetPatientBadge(PatientData data)
+        {
+            if (data == null) return PatientWounds;
+            if (data.IsVip) return PatientVip;
+            switch (data.Type)
+            {
+                case PatientType.Disease: return PatientDisease;
+                case PatientType.Surgery: return PatientSurgery;
+                case PatientType.Rehab: return PatientRehab;
+                default: return PatientWounds;
+            }
+        }
+
+        public static Texture2D GetBubbleTexture(HospitalBubbleType type)
+        {
+            switch (type)
+            {
+                case HospitalBubbleType.Happy: return BubbleHappy;
+                case HospitalBubbleType.Waiting: return BubbleWaiting;
+                case HospitalBubbleType.Beauty: return BubbleBeauty;
+                case HospitalBubbleType.Dirty: return BubbleDirty;
+                case HospitalBubbleType.Silver: return BubbleSilver;
+                case HospitalBubbleType.Charity: return BubbleCharity;
+                default: return BubbleHappy;
+            }
+        }
+    }
+}

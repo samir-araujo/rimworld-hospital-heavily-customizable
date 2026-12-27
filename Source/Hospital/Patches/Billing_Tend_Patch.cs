@@ -71,6 +71,7 @@ public class Billing_Tend_Patch
                 }
 
                 hospitalMapComponent.Academy?.NotifyMedicalProcedureCompleted(doctor, patient, hospitalMapComponent, isSurgery: false);
+                HospitalVisualOverlay.TryEmitBubble(patient, HospitalBubbleType.Happy);
                 PatientUtility.ApplyChaosDoctorFatigue(doctor, 0.06f, hospitalMapComponent);
             }
         }

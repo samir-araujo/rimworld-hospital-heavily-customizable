@@ -1,3 +1,4 @@
+using System.Text;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -11,6 +12,17 @@ namespace Hospital.Utilities
         LuxuryVip = 2
     }
 
+    public enum RoomQualityBottleneck
+    {
+        None = 0,
+        Outdoors = 1,
+        NotPrivate = 2,
+        Cleanliness = 3,
+        Space = 4,
+        Beauty = 5,
+        Wealth = 6
+    }
+
     public struct RoomEvaluation
     {
         public bool HasRoom;
@@ -18,13 +30,34 @@ namespace Hospital.Utilities
         public int BedCount;
         public float Impressiveness;
         public float Cleanliness;
+        public float Space;
+        public float Beauty;
+        public float Wealth;
         public float Comfort;
         public HospitalRoomTier Tier;
+
+        public bool RequiresPrivate;
+        public float RequiredImpressiveness;
+        public float RequiredCleanliness;
+        public bool MeetsTarget;
+        public RoomQualityBottleneck Bottleneck;
     }
 
     public static class RoomTierUtility
     {
+        public const float ComfortableImpressiveness = 40f;
+        public const float ComfortableCleanliness = -0.5f;
+        public const float LuxuryVipImpressiveness = 65f;
+        public const float LuxuryVipCleanliness = -0.2f;
+
         public static RoomEvaluation EvaluateBedRoom(Building_Bed bed)
+        {
+            CompHospitalBed comp = bed?.TryGetComp<CompHospitalBed>();
+            HospitalBedClass targetClass = comp != null ? comp.BedClass : HospitalBedClass.StandardWard;
+            return EvaluateBedRoom(bed, targetClass);
+        }
+
+        public static RoomEvaluation EvaluateBedRoom(Building_Bed bed, HospitalBedClass targetClass)
         {
             RoomEvaluation eval = new RoomEvaluation
             {
@@ -33,8 +66,20 @@ namespace Hospital.Utilities
                 BedCount = 0,
                 Impressiveness = 0f,
                 Cleanliness = 0f,
+                Space = 0f,
+                Beauty = 0f,
+                Wealth = 0f,
                 Comfort = 0f,
-                Tier = HospitalRoomTier.Basic
+                Tier = HospitalRoomTier.Basic,
+                RequiresPrivate = targetClass == HospitalBedClass.PrivateRoom || targetClass == HospitalBedClass.VipSuite,
+                RequiredImpressiveness = targetClass == HospitalBedClass.VipSuite
+                    ? LuxuryVipImpressiveness
+                    : (targetClass == HospitalBedClass.PrivateRoom ? ComfortableImpressiveness : 0f),
+                RequiredCleanliness = targetClass == HospitalBedClass.VipSuite
+                    ? LuxuryVipCleanliness
+                    : (targetClass == HospitalBedClass.PrivateRoom ? ComfortableCleanliness : -999f),
+                MeetsTarget = targetClass == HospitalBedClass.StandardWard,
+                Bottleneck = RoomQualityBottleneck.None
             };
 
             if (bed == null || !bed.Spawned || bed.Map == null)
@@ -46,6 +91,8 @@ namespace Hospital.Utilities
             Room room = bed.GetRoom();
             if (room == null || room.PsychologicallyOutdoors)
             {
+                eval.MeetsTarget = targetClass == HospitalBedClass.StandardWard;
+                eval.Bottleneck = RoomQualityBottleneck.Outdoors;
                 return eval;
             }
 
@@ -63,12 +110,15 @@ namespace Hospital.Utilities
             eval.IsPrivate = humanBeds <= 1;
             eval.Impressiveness = room.GetStat(RoomStatDefOf.Impressiveness);
             eval.Cleanliness = room.GetStat(RoomStatDefOf.Cleanliness);
+            eval.Space = room.GetStat(RoomStatDefOf.Space);
+            eval.Beauty = room.GetStat(RoomStatDefOf.Beauty);
+            eval.Wealth = room.GetStat(RoomStatDefOf.Wealth);
 
-            if (eval.IsPrivate && eval.Impressiveness >= 65f && eval.Cleanliness >= -0.2f)
+            if (eval.IsPrivate && eval.Impressiveness >= LuxuryVipImpressiveness && eval.Cleanliness >= LuxuryVipCleanliness)
             {
                 eval.Tier = HospitalRoomTier.LuxuryVip;
             }
-            else if (eval.Impressiveness >= 40f && eval.Cleanliness >= -0.5f)
+            else if (eval.Impressiveness >= ComfortableImpressiveness && eval.Cleanliness >= ComfortableCleanliness)
             {
                 eval.Tier = HospitalRoomTier.Comfortable;
             }
@@ -77,7 +127,117 @@ namespace Hospital.Utilities
                 eval.Tier = HospitalRoomTier.Basic;
             }
 
+            bool privacyOk = !eval.RequiresPrivate || eval.IsPrivate;
+            bool cleanOk = eval.Cleanliness >= eval.RequiredCleanliness;
+            bool impOk = eval.Impressiveness >= eval.RequiredImpressiveness;
+            eval.MeetsTarget = privacyOk && cleanOk && impOk;
+
+            if (!eval.MeetsTarget)
+            {
+                eval.Bottleneck = DiagnoseBottleneck(eval, privacyOk, cleanOk);
+            }
+            else if (eval.Tier != HospitalRoomTier.LuxuryVip)
+            {
+                // Even if meeting StandardWard, identify the next upgrade bottleneck for tips
+                eval.Bottleneck = DiagnoseUpgradeBottleneck(eval);
+            }
+
             return eval;
+        }
+
+        private static RoomQualityBottleneck DiagnoseBottleneck(RoomEvaluation eval, bool privacyOk, bool cleanOk)
+        {
+            if (!eval.HasRoom) return RoomQualityBottleneck.Outdoors;
+            if (!privacyOk) return RoomQualityBottleneck.NotPrivate;
+            if (!cleanOk) return RoomQualityBottleneck.Cleanliness;
+            return DiagnoseImpressivenessBottleneck(eval);
+        }
+
+        private static RoomQualityBottleneck DiagnoseUpgradeBottleneck(RoomEvaluation eval)
+        {
+            if (!eval.HasRoom) return RoomQualityBottleneck.Outdoors;
+            if (eval.Cleanliness < LuxuryVipCleanliness) return RoomQualityBottleneck.Cleanliness;
+            if (eval.Impressiveness < LuxuryVipImpressiveness) return DiagnoseImpressivenessBottleneck(eval);
+            if (!eval.IsPrivate) return RoomQualityBottleneck.NotPrivate;
+            return RoomQualityBottleneck.None;
+        }
+
+        /// <summary>
+        /// Compares normalized sub-stats (Space, Beauty, Wealth, Cleanliness) to identify the weakest contributor
+        /// dragging down room Impressiveness.
+        /// </summary>
+        private static RoomQualityBottleneck DiagnoseImpressivenessBottleneck(RoomEvaluation eval)
+        {
+            // Normalize each stat against comfortable/luxury target baselines
+            float spaceScore = eval.Space / 35f;          // ~35 = decent private suite space
+            float beautyScore = (eval.Beauty + 2f) / 4f;  // ~2.0 = pleasing beauty
+            float wealthScore = eval.Wealth / 2000f;      // ~2000 = good suite wealth
+            float cleanScore = (eval.Cleanliness + 1f) / 1.2f;
+
+            float min = spaceScore;
+            RoomQualityBottleneck weakest = RoomQualityBottleneck.Space;
+
+            if (beautyScore < min)
+            {
+                min = beautyScore;
+                weakest = RoomQualityBottleneck.Beauty;
+            }
+            if (wealthScore < min)
+            {
+                min = wealthScore;
+                weakest = RoomQualityBottleneck.Wealth;
+            }
+            if (cleanScore < min && eval.Cleanliness < 0f)
+            {
+                weakest = RoomQualityBottleneck.Cleanliness;
+            }
+            return weakest;
+        }
+
+        public static string GetBottleneckLabel(RoomQualityBottleneck bottleneck)
+        {
+            return $"HospitalRoomBottleneck_{bottleneck}".Translate();
+        }
+
+        public static string GetBottleneckTip(RoomQualityBottleneck bottleneck)
+        {
+            return $"HospitalRoomBottleneckTip_{bottleneck}".Translate();
+        }
+
+        public static string BuildChecklistSummary(RoomEvaluation eval, HospitalBedClass targetClass)
+        {
+            StringBuilder sb = new StringBuilder();
+            bool hasTarget = targetClass == HospitalBedClass.PrivateRoom || targetClass == HospitalBedClass.VipSuite;
+
+            string enclosedMark = eval.HasRoom ? "✓" : "✗";
+            sb.Append(enclosedMark).Append(" ").Append("HospitalRoomCheckEnclosed".Translate());
+
+            if (hasTarget)
+            {
+                string privMark = eval.IsPrivate ? "✓" : "✗";
+                string impMark = eval.Impressiveness >= eval.RequiredImpressiveness ? "✓" : "✗";
+                string cleanMark = eval.Cleanliness >= eval.RequiredCleanliness ? "✓" : "✗";
+
+                sb.Append("  ").Append(privMark).Append(" ").Append("HospitalRoomCheckPrivate".Translate());
+                sb.AppendLine();
+                sb.Append(impMark).Append(" ")
+                  .Append("HospitalRoomCheckImpressiveness".Translate(eval.Impressiveness.ToString("0"), eval.RequiredImpressiveness.ToString("0")));
+                sb.Append("  ").Append(cleanMark).Append(" ")
+                  .Append("HospitalRoomCheckCleanliness".Translate(eval.Cleanliness.ToString("0.0"), eval.RequiredCleanliness.ToString("0.0")));
+
+                if (!eval.MeetsTarget && eval.Bottleneck != RoomQualityBottleneck.None)
+                {
+                    sb.AppendLine();
+                    sb.Append(GetBottleneckTip(eval.Bottleneck));
+                }
+            }
+            else if (eval.HasRoom)
+            {
+                sb.Append("  |  ")
+                  .Append("HospitalRoomCheckImpressivenessSimple".Translate(eval.Impressiveness.ToString("0"), eval.Cleanliness.ToString("0.0")));
+            }
+
+            return sb.ToString();
         }
 
         public static float GetRoomSilverMultiplier(PatientData data)

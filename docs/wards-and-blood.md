@@ -20,10 +20,16 @@
   <ModuleTag id="wards" />
 </div>
 
-The mod automatically inspects every hospital bed's room privacy and quality and displays it in the bed inspect panel:
+The mod automatically inspects every hospital bed's room privacy and quality and displays a live **`✓` / `✗` checklist** plus **automatic bottleneck diagnosis** (*Space, Beauty, Wealth, Cleanliness, or Privacy*) in the bed inspect panel:
 - **Basic** — shared ward or simple room
-- **Comfortable** — clean private room with decent impressiveness
-- **Luxury VIP** — private, impressive, well-appointed suite
+- **Comfortable** — clean room with `40+` Impressiveness
+- **Luxury VIP** — private room (`1` bed) with `65+` Impressiveness and clean floor (`≥ -0.2`)
+
+### Visual Room Quality Inspector & Panoramic Visuals
+- **Room Quality Overlay (bottom-right map toggle):** Colors all hospital rooms at a glance (**Blue** = Basic, **Green** = Comfortable, **Gold** = VIP-ready, **Red/Orange** = Alert for Private/VIP beds below standard) and shows a live bottleneck checklist card on mouse hover.
+- **Discreet Bed Alert (`!`):** Highlights Private or VIP beds that dropped below standard due to dirt, extra beds, or low beauty.
+- **`Rooms & Wards` Tab:** Open the Hospital main tab to view every room's real quality tier, metrics, and alerts with a one-click **Focus** camera button.
+- **Panoramic Badges & Emotion Bubbles (`Enable Panoramic Visual Layer`):** Displays compact case-type + stage badges on patients, role badges on staff/garrison, and animated satisfaction bubbles (with configurable `0s–30s` cooldown and a 1-click bottom-right map toggle).
 
 ### Bed Classes & Food Policies
 

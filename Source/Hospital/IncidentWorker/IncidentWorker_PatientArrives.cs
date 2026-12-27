@@ -242,11 +242,16 @@ namespace Hospital
             PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs.mood.curLevelInt, type);
             if (HospitalMod.Settings.EnableRoomTiersAndWards && hospital.HasBedMatching(requiredClass: HospitalBedClass.VipSuite))
             {
-                float vipChance = 0.20f + (hospital.Reputation != null ? ((int)hospital.Reputation.Tier * 0.05f) : 0f);
+                float vipTierBonus = hospital.Reputation != null ? Mathf.Min(0.45f, (int)hospital.Reputation.Tier * 0.03f) : 0f;
+                float vipChance = 0.20f + vipTierBonus;
                 if (Rand.Chance(vipChance))
                 {
                     data.IsVip = true;
                 }
+            }
+            if (hospital.CharityProgram != null && hospital.CharityProgram.CanAcceptAsCharity(hospital, type, data.IsVip))
+            {
+                data.IsCharityPatient = true;
             }
             IntVec3 loc = IncidentHelper.ResolveArrivalLandingCell(map, hospital);
 
@@ -274,6 +279,10 @@ namespace Hospital
             {
                 CurrentFoodPolicy = hospital.PatientFoodPolicy
             };
+            if (data.IsCharityPatient && hospital.CharityProgram != null)
+            {
+                hospital.CharityProgram.ApplyCharityPolicies(pawn);
+            }
             return data;
         }
         

@@ -55,6 +55,20 @@ public class Settings : ModSettings
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
+    // Configurable Alignment Price Thresholds (cheap vs. expensive)
+    public int AlignmentCheapBillMax = 120;
+    public int AlignmentExpensiveBillMin = 500;
+    public int AlignmentHighConsultationFeeMin = 200;
+    public int AlignmentHighBedCostMin = 100;
+
+    // Panoramic Visual Layer (Badges, Emotion Bubbles & Room Quality Alerts)
+    public bool EnablePanoramicVisuals = false;
+    public bool ShowPatientBadges = true;
+    public bool ShowStaffBadges = true;
+    public bool ShowEmotionBubbles = true;
+    public float EmotionBubbleCooldownSeconds = 8f;
+    public bool ShowRoomQualityAlerts = true;
+
     // Difficulty tuning - all defaults reproduce the original hardcoded behaviour.
     public float GoodwillGainMultiplier = 1f;
     public int DeathGoodwillPenalty = 10;
@@ -109,6 +123,18 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref SpecializationRespecCooldownDays, "specializationRespecCooldownDays", 15);
         Scribe_Values.Look(ref ReputationXpMultiplier, "reputationXpMultiplier", 1f);
 
+        Scribe_Values.Look(ref AlignmentCheapBillMax, "alignmentCheapBillMax", 120);
+        Scribe_Values.Look(ref AlignmentExpensiveBillMin, "alignmentExpensiveBillMin", 500);
+        Scribe_Values.Look(ref AlignmentHighConsultationFeeMin, "alignmentHighConsultationFeeMin", 200);
+        Scribe_Values.Look(ref AlignmentHighBedCostMin, "alignmentHighBedCostMin", 100);
+
+        Scribe_Values.Look(ref EnablePanoramicVisuals, "enablePanoramicVisuals", false);
+        Scribe_Values.Look(ref ShowPatientBadges, "showPatientBadges", true);
+        Scribe_Values.Look(ref ShowStaffBadges, "showStaffBadges", true);
+        Scribe_Values.Look(ref ShowEmotionBubbles, "showEmotionBubbles", true);
+        Scribe_Values.Look(ref EmotionBubbleCooldownSeconds, "emotionBubbleCooldownSeconds", 8f);
+        Scribe_Values.Look(ref ShowRoomQualityAlerts, "showRoomQualityAlerts", true);
+
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
         Scribe_Values.Look(ref DeathGoodwillPenalty, "deathGoodwillPenalty", 10);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
@@ -119,10 +145,12 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1495f
+        float contentHeight = 1530f
             + (ChaosModeEnabled ? 200f : 0f)
             + (EnableReputationSystem ? 110f : 0f)
+            + (EnableReputationSystem && EnableAlignmentSystem ? 185f : 0f)
             + (EnableReputationSystem && EnableSpecializations ? 45f : 0f)
+            + (EnablePanoramicVisuals ? 170f : 0f)
             + (EnableBloodTransfusions ? 45f : 0f)
             + (EnableNicheEvents ? 45f : 0f)
             + (EnableAlliedDefense ? 45f : 0f);
@@ -173,6 +201,49 @@ public class Settings : ModSettings
                 "EnableAlignmentSystem".Translate(),
                 ref EnableAlignmentSystem,
                 "EnableAlignmentSystemTooltip".Translate());
+
+            if (EnableAlignmentSystem)
+            {
+                float cheapMax = AlignmentCheapBillMax;
+                listingStandard.SliderLabeled(
+                    "AlignmentCheapBillMax".Translate(),
+                    ref cheapMax,
+                    cheapMax.ToString("0"),
+                    0f,
+                    2000f,
+                    "AlignmentCheapBillMaxTooltip".Translate());
+                AlignmentCheapBillMax = Mathf.Clamp(Mathf.RoundToInt(cheapMax / 10f) * 10, 0, 2000);
+
+                float expMin = AlignmentExpensiveBillMin;
+                listingStandard.SliderLabeled(
+                    "AlignmentExpensiveBillMin".Translate(),
+                    ref expMin,
+                    expMin.ToString("0"),
+                    50f,
+                    10000f,
+                    "AlignmentExpensiveBillMinTooltip".Translate());
+                AlignmentExpensiveBillMin = Mathf.Clamp(Mathf.RoundToInt(expMin / 10f) * 10, 50, 10000);
+
+                float highConsult = AlignmentHighConsultationFeeMin;
+                listingStandard.SliderLabeled(
+                    "AlignmentHighConsultationFeeMin".Translate(),
+                    ref highConsult,
+                    highConsult.ToString("0"),
+                    20f,
+                    5000f,
+                    "AlignmentHighConsultationFeeMinTooltip".Translate());
+                AlignmentHighConsultationFeeMin = Mathf.Clamp(Mathf.RoundToInt(highConsult / 10f) * 10, 20, 5000);
+
+                float highBed = AlignmentHighBedCostMin;
+                listingStandard.SliderLabeled(
+                    "AlignmentHighBedCostMin".Translate(),
+                    ref highBed,
+                    highBed.ToString("0"),
+                    20f,
+                    5000f,
+                    "AlignmentHighBedCostMinTooltip".Translate());
+                AlignmentHighBedCostMin = Mathf.Clamp(Mathf.RoundToInt(highBed / 10f) * 10, 20, 5000);
+            }
 
             listingStandard.CheckboxLabeled(
                 "EnableSpecializations".Translate(),
@@ -277,6 +348,43 @@ public class Settings : ModSettings
             "EnableFactionContracts".Translate(),
             ref EnableFactionContracts,
             "EnableFactionContractsTooltip".Translate());
+
+        listingStandard.CheckboxLabeled(
+            "EnablePanoramicVisuals".Translate(),
+            ref EnablePanoramicVisuals,
+            "EnablePanoramicVisualsTooltip".Translate());
+
+        if (EnablePanoramicVisuals)
+        {
+            listingStandard.CheckboxLabeled(
+                "ShowPatientBadges".Translate(),
+                ref ShowPatientBadges,
+                "ShowPatientBadgesTooltip".Translate());
+
+            listingStandard.CheckboxLabeled(
+                "ShowStaffBadges".Translate(),
+                ref ShowStaffBadges,
+                "ShowStaffBadgesTooltip".Translate());
+
+            listingStandard.CheckboxLabeled(
+                "ShowEmotionBubbles".Translate(),
+                ref ShowEmotionBubbles,
+                "ShowEmotionBubblesTooltip".Translate());
+
+            listingStandard.SliderLabeled(
+                "EmotionBubbleCooldownSeconds".Translate(),
+                ref EmotionBubbleCooldownSeconds,
+                "HospitalSecondsValue".Translate(EmotionBubbleCooldownSeconds.ToString("0")),
+                0f,
+                30f,
+                "EmotionBubbleCooldownSecondsTooltip".Translate());
+            EmotionBubbleCooldownSeconds = Mathf.Round(EmotionBubbleCooldownSeconds);
+
+            listingStandard.CheckboxLabeled(
+                "ShowRoomQualityAlerts".Translate(),
+                ref ShowRoomQualityAlerts,
+                "ShowRoomQualityAlertsTooltip".Translate());
+        }
 
         listingStandard.GapLine();
         listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
@@ -554,6 +662,18 @@ public class Settings : ModSettings
         SpecializationRespecCooldownDays = 15;
         ReputationXpMultiplier = 1f;
 
+        AlignmentCheapBillMax = 120;
+        AlignmentExpensiveBillMin = 500;
+        AlignmentHighConsultationFeeMin = 200;
+        AlignmentHighBedCostMin = 100;
+
+        EnablePanoramicVisuals = false;
+        ShowPatientBadges = true;
+        ShowStaffBadges = true;
+        ShowEmotionBubbles = true;
+        EmotionBubbleCooldownSeconds = 8f;
+        ShowRoomQualityAlerts = true;
+
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         SurgeryFailGoodwillPenalty = 1;
@@ -640,6 +760,7 @@ public class Settings : ModSettings
         EnableAlliedDefense = true;
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
+        EnablePanoramicVisuals = true;
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -665,6 +786,7 @@ public class Settings : ModSettings
         EnableAlliedDefense = true;
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
+        EnablePanoramicVisuals = true;
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -693,6 +815,7 @@ public class Settings : ModSettings
         EnableAlliedDefense = true;
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
+        EnablePanoramicVisuals = true;
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -717,6 +840,7 @@ public class Settings : ModSettings
         EnableAlliedDefense = true;
         EnableMedicalAcademy = true;
         EnableFactionContracts = true;
+        EnablePanoramicVisuals = true;
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

@@ -41,6 +41,7 @@ public class PatientData : IExposable
     public int MissingSurgeryIngredientsSinceTick = -1;
     public bool FromMassCasualty;
     public bool IsVip;
+    public bool IsCharityPatient;
     public int RehabStayEndTick;
     public HospitalBedClass LastBedClass = HospitalBedClass.StandardWard;
     public HospitalRoomTier LastRoomTier = HospitalRoomTier.Basic;
@@ -61,6 +62,7 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref MissingSurgeryIngredientsSinceTick, "MissingSurgeryIngredientsSinceTick", -1);
         Scribe_Values.Look(ref FromMassCasualty, "FromMassCasualty", false);
         Scribe_Values.Look(ref IsVip, "IsVip", false);
+        Scribe_Values.Look(ref IsCharityPatient, "IsCharityPatient", false);
         Scribe_Values.Look(ref RehabStayEndTick, "RehabStayEndTick", 0);
         Scribe_Values.Look(ref LastBedClass, "LastBedClass", HospitalBedClass.StandardWard);
         Scribe_Values.Look(ref LastRoomTier, "LastRoomTier", HospitalRoomTier.Basic);

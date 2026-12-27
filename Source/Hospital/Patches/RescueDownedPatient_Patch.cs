@@ -94,7 +94,7 @@ namespace Hospital.Patches
                 if (patient.IsForbidden(pawn)) return;
                 if (!pawn.CanReserveAndReach(patient, PathEndMode.OnCell, Danger.Some, 1, -1, null, forced)) return;
 
-                Building_Bed bed = RestUtility.FindBedFor(patient, pawn, checkSocialProperness: false, guestStatus: patient.GuestStatus);
+                Building_Bed bed = FindHospitalBedForRescue(patient, pawn, forced);
                 if (bed != null && pawn.CanReserve(bed, 1, -1, null, forced))
                 {
                     __result = true;
@@ -114,13 +114,37 @@ namespace Hospital.Patches
                 if (patient.Faction == pawn.Faction) return;
                 if (!patient.IsPatient(out _)) return;
 
-                Building_Bed bed = RestUtility.FindBedFor(patient, pawn, checkSocialProperness: false, guestStatus: patient.GuestStatus);
+                Building_Bed bed = FindHospitalBedForRescue(patient, pawn, forced);
                 if (bed == null) return;
 
                 Job job = JobMaker.MakeJob(JobDefOf.Rescue, patient, bed);
                 job.count = 1;
                 __result = job;
             }
+        }
+
+        private static Building_Bed FindHospitalBedForRescue(Pawn patient, Pawn rescuer, bool forced)
+        {
+            Building_Bed bed = RestUtility.FindBedFor(patient, rescuer, checkSocialProperness: false, guestStatus: patient.GuestStatus);
+            if (bed != null && rescuer.CanReserve(bed, 1, -1, null, forced))
+            {
+                return bed;
+            }
+
+            if (patient?.Map == null) return null;
+            foreach (Building_Bed candidate in patient.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                if (candidate == null || !candidate.Spawned || !candidate.Medical || candidate.ForPrisoners || candidate.IsBurning()) continue;
+                if (!candidate.def.building.bed_humanlike || candidate.IsForbidden(rescuer)) continue;
+                CompHospitalBed comp = candidate.TryGetComp<CompHospitalBed>();
+                if (comp == null || !comp.Hospital) continue;
+                if (!candidate.AnyUnoccupiedSleepingSlot) continue;
+                if (rescuer.CanReserveAndReach(candidate, PathEndMode.OnCell, Danger.Some, 1, -1, null, forced))
+                {
+                    return candidate;
+                }
+            }
+            return null;
         }
     }
 }

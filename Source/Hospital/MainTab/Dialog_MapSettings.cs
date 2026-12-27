@@ -24,11 +24,12 @@ namespace Hospital.MainTab
             absorbInputAroundWindow = true;
         }
 
-        public override Vector2 InitialSize => new Vector2(450f,
-            600f
-            + (HospitalMod.Settings.EnableReputationSystem ? 35f : 0f)
+        public override Vector2 InitialSize => new Vector2(490f,
+            615f
+            + (HospitalMod.Settings.EnableReputationSystem ? 44f : 0f)
+            + (HospitalMod.Settings.EnableReputationSystem && HospitalMod.Settings.EnableAlignmentSystem ? 66f : 0f)
             + (HospitalMod.Settings.EnableRoomTiersAndWards ? 58f : 0f)
-            + (HospitalMod.Settings.EnableHospitalCharters ? 34f : 0f));
+            + (HospitalMod.Settings.EnableHospitalCharters ? 36f : 0f));
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -52,10 +53,21 @@ namespace Hospital.MainTab
             listingStandard.CheckboxLabeled("AcceptDanger".Translate(), ref hospital.AcceptDanger, "AcceptDangerTooltip".Translate());
             if (HospitalMod.Settings.EnableReputationSystem)
             {
-                listingStandard.CheckboxLabeled("CharityMode".Translate(), ref hospital.CharityMode, "CharityModeTooltip".Translate());
+                Rect charityRow = listingStandard.GetRect(28f);
+                string summary = hospital.CharityProgram != null
+                    ? hospital.CharityProgram.GetCompactSummary(hospital)
+                    : (hospital.CharityMode ? "HospitalCharityUnlimitedShort".Translate().ToString() : "HospitalCharityOff".Translate().ToString());
+                Rect lblRect = new Rect(charityRow.x, charityRow.y + 3f, 225f, 24f);
+                Widgets.Label(lblRect, "HospitalCharityProgramLabel".Translate() + (HospitalMod.Settings.EnableAlignmentSystem ? $"  <color=#59C7F2>{"HospitalTagAltruistic".Translate()}</color>" : ""));
+                TooltipHandler.TipRegion(charityRow, "CharityModeTooltip".Translate());
+                if (Widgets.ButtonText(new Rect(charityRow.x + 230f, charityRow.y, charityRow.width - 230f, 26f),
+                        "HospitalCharityConfigureBtn".Translate(summary)))
+                {
+                    Find.WindowStack.Add(new Dialog_CharityProgram(hospital));
+                }
             }
             listingStandard.End();
-            int y = HospitalMod.Settings.EnableReputationSystem ? 148 : 120;
+            int y = HospitalMod.Settings.EnableReputationSystem ? 156 : 120;
             TimetableUtility.DoHeader(new Rect(0, y, inRect.width, 50));
             y += 60;
             TimetableUtility.DoCell(new Rect(0, y, inRect.width, 20), hospital.openingHours, map);
@@ -93,14 +105,15 @@ namespace Hospital.MainTab
                 GenUI.ResetLabelAlign();
                 Rect charterBtnRect = new Rect(charterLabelRect.width, rect.y, inRect.width - charterLabelRect.width, 26f);
                 TooltipHandler.TipRegion(charterBtnRect, HospitalCharterUtility.GetDescription(hospital.Charter));
-                if (Widgets.ButtonText(charterBtnRect, HospitalCharterUtility.GetLabel(hospital.Charter)))
+                string charterTag = GetCharterAlignmentTag(hospital.Charter);
+                if (Widgets.ButtonText(charterBtnRect, HospitalCharterUtility.GetLabel(hospital.Charter) + charterTag))
                 {
                     List<FloatMenuOption> charterOpts = new List<FloatMenuOption>(4);
                     foreach (HospitalCharter c in Enum.GetValues(typeof(HospitalCharter)))
                     {
                         HospitalCharter localCharter = c;
                         charterOpts.Add(new FloatMenuOption(
-                            HospitalCharterUtility.GetLabel(localCharter),
+                            HospitalCharterUtility.GetLabel(localCharter) + GetCharterAlignmentTag(localCharter),
                             delegate
                             {
                                 hospital.Charter = localCharter;
@@ -110,6 +123,12 @@ namespace Hospital.MainTab
                     Find.WindowStack.Add(new FloatMenu(charterOpts));
                 }
                 rect.y += 32f;
+            }
+
+            if (HospitalMod.Settings.EnableReputationSystem && HospitalMod.Settings.EnableAlignmentSystem)
+            {
+                DrawAlignmentTendencyBar(new Rect(0f, rect.y, inRect.width, 58f), hospital);
+                rect.y += 64f;
             }
 
             // Blacklist pickers - keep the settings window compact by opening a dedicated dialog per category.
@@ -194,6 +213,75 @@ namespace Hospital.MainTab
         {
             return DefDatabase<FactionDef>.AllDefs
                 .Where(f => f.humanlikeFaction && !f.isPlayer && !f.hidden && !f.defName.ToUpper().Contains("VREA"));
+        }
+
+        private static string GetCharterAlignmentTag(HospitalCharter charter)
+        {
+            if (!HospitalMod.Settings.EnableAlignmentSystem) return string.Empty;
+            switch (charter)
+            {
+                case HospitalCharter.NeutralSanctuary:
+                    return $" {"HospitalTagAltruistic".Translate()}";
+                case HospitalCharter.WarHospital:
+                    return $" {"HospitalTagClandestine".Translate()}";
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private static void DrawAlignmentTendencyBar(Rect rect, HospitalMapComponent hospital)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(6f);
+
+            HospitalReputation.EstimatePolicyTendency(hospital, out float alt, out float corp, out float clan);
+            float total = alt + corp + clan;
+
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 18f), "HospitalAlignmentTendencyHeader".Translate());
+            Text.Font = GameFont.Small;
+
+            Rect barRect = new Rect(inner.x, inner.y + 20f, inner.width, 18f);
+            Widgets.DrawBoxSolid(barRect, new Color(0.16f, 0.17f, 0.20f, 0.9f));
+
+            if (total <= 0.01f)
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = new Color(0.75f, 0.78f, 0.82f);
+                Widgets.Label(barRect, "HospitalAlignmentTendencyNeutral".Translate());
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.Font = GameFont.Small;
+                return;
+            }
+
+            float wAlt = barRect.width * (alt / total);
+            float wCorp = barRect.width * (corp / total);
+            float wClan = barRect.width - wAlt - wCorp;
+
+            float x = barRect.x;
+            if (wAlt > 1f)
+            {
+                Widgets.DrawBoxSolid(new Rect(x, barRect.y, wAlt, barRect.height), new Color(0.35f, 0.78f, 0.95f, 0.85f));
+                x += wAlt;
+            }
+            if (wCorp > 1f)
+            {
+                Widgets.DrawBoxSolid(new Rect(x, barRect.y, wCorp, barRect.height), new Color(0.95f, 0.78f, 0.30f, 0.85f));
+                x += wCorp;
+            }
+            if (wClan > 1f)
+            {
+                Widgets.DrawBoxSolid(new Rect(x, barRect.y, wClan, barRect.height), new Color(0.85f, 0.38f, 0.55f, 0.85f));
+            }
+
+            string summary = $"{"HospitalTagAltruistic".Translate()} {(alt / total):0%}  |  {"HospitalTagCorporate".Translate()} {(corp / total):0%}  |  {"HospitalTagClandestine".Translate()} {(clan / total):0%}";
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Widgets.Label(barRect, summary);
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.Font = GameFont.Small;
         }
 
         public override void PostClose()
