@@ -24,4 +24,16 @@
       </li>
     </stages>
   </ThoughtDef>
+  <ThoughtDef>
+    <defName>Hospital_SaunaRelaxed</defName>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>relaxed in clinical sauna</label>
+        <description>The warm steam in the hospital sauna melted my tension away.</description>
+        <baseMoodEffect>8</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
 </Defs>

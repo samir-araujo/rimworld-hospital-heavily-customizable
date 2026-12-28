@@ -45,7 +45,10 @@ namespace Hospital.MainTab
             || HospitalMod.Settings.EnableRoomTiersAndWards
             || HospitalMod.Settings.EnableMedicalAcademy
             || HospitalMod.Settings.EnableFactionContracts
-            || HospitalMod.Settings.EnableStaffSchedule;
+            || HospitalMod.Settings.EnableStaffSchedule
+            || HospitalMod.Settings.EnableMedicalGazette
+            || HospitalMod.Settings.EnableHealthInsurance
+            || HospitalMod.Settings.EnableAlignmentExclusives;
 
         public override float ExtraTopSpace => HasAnyExtraTabs ? 38f : 0f;
 
@@ -93,7 +96,7 @@ namespace Hospital.MainTab
             {
                 SwitchTab(HospitalTab.Patients);
             }
-            if (currentTab == HospitalTab.AcademyContracts && !HospitalAcademy.IsEnabled && !HospitalContracts.IsEnabled)
+            if (currentTab == HospitalTab.AcademyContracts && !HospitalAcademy.IsEnabled && !HospitalContracts.IsEnabled && !HospitalInsuranceManager.IsEnabled)
             {
                 SwitchTab(HospitalTab.Patients);
             }
@@ -174,7 +177,7 @@ namespace Hospital.MainTab
                 }
             }
 
-            if (HospitalAcademy.IsEnabled || HospitalContracts.IsEnabled)
+            if (HospitalAcademy.IsEnabled || HospitalContracts.IsEnabled || HospitalInsuranceManager.IsEnabled)
             {
                 string acadLabel = "HospitalTabAcademyContracts".Translate();
                 float acadW = Mathf.Max(140f, Text.CalcSize(acadLabel).x + 22f);
@@ -203,6 +206,30 @@ namespace Hospital.MainTab
                 Rect staffTabRect = new Rect(cursorX, barRect.y, staffW, 28f);
                 DrawTabButton(staffTabRect, staffLabel, currentTab == HospitalTab.Staff, () => SwitchTab(HospitalTab.Staff));
                 cursorX = staffTabRect.xMax + 6f;
+            }
+
+            if (HospitalGazette.IsEnabled && hospital?.Gazette != null)
+            {
+                string gazLabel = "HospitalTabGazetteBtn".Translate();
+                float gazW = Mathf.Max(90f, Text.CalcSize(gazLabel).x + 18f);
+                Rect gazBtn = new Rect(cursorX, barRect.y, gazW, 28f);
+                if (Widgets.ButtonText(gazBtn, gazLabel))
+                {
+                    Find.WindowStack.Add(new Dialog_HospitalGazette(hospital));
+                }
+                cursorX = gazBtn.xMax + 6f;
+            }
+
+            if (HospitalAlignmentExclusives.IsEnabled && hospital?.AlignmentExclusives != null)
+            {
+                string polLabel = "HospitalTabAlignmentPoliciesBtn".Translate();
+                float polW = Mathf.Max(95f, Text.CalcSize(polLabel).x + 18f);
+                Rect polBtn = new Rect(cursorX, barRect.y, polW, 28f);
+                if (Widgets.ButtonText(polBtn, polLabel))
+                {
+                    OpenAlignmentPoliciesMenu(hospital);
+                }
+                cursorX = polBtn.xMax + 6f;
             }
 
             float rightStart = cursorX + 8f;
@@ -477,24 +504,60 @@ namespace Hospital.MainTab
 
             y += 42f;
             float maxScore = Mathf.Max(50f, rep.AltruismScore, rep.CorporateScore, rep.ClandestineScore);
-            DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Altruistic".Translate(), rep.AltruismScore, maxScore, AltruisticColor);
+            DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Altruistic".Translate(), rep.AltruismScore, maxScore, AltruisticColor, rep.GetAlignmentLevel(HospitalAlignment.Altruistic));
             y += 26f;
-            DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Corporate".Translate(), rep.CorporateScore, maxScore, CorporateColor);
+            DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Corporate".Translate(), rep.CorporateScore, maxScore, CorporateColor, rep.GetAlignmentLevel(HospitalAlignment.Corporate));
             y += 26f;
-            DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Clandestine".Translate(), rep.ClandestineScore, maxScore, ClandestineColor);
+            DrawAxisBar(new Rect(inner.x, y, inner.width, 22f), "HospitalAlignment_Clandestine".Translate(), rep.ClandestineScore, maxScore, ClandestineColor, rep.GetAlignmentLevel(HospitalAlignment.Clandestine));
         }
 
-        private static void DrawAxisBar(Rect rect, string label, float score, float maxScore, Color color)
+        private static void DrawAxisBar(Rect rect, string label, float score, float maxScore, Color color, int level)
         {
-            float labelWidth = 120f;
+            float labelWidth = 100f;
+            float badgeWidth = 96f;
             Widgets.Label(new Rect(rect.x, rect.y, labelWidth, rect.height), label);
-            Rect barRect = new Rect(rect.x + labelWidth + 6f, rect.y + 2f, rect.width - labelWidth - 6f, rect.height - 4f);
+
+            Rect barRect = new Rect(rect.x + labelWidth + 6f, rect.y + 2f, rect.width - labelWidth - badgeWidth - 14f, rect.height - 4f);
             Widgets.DrawBoxSolid(barRect, new Color(0.15f, 0.15f, 0.15f, 0.85f));
             float pct = Mathf.Clamp01(score / maxScore);
             Widgets.DrawBoxSolid(new Rect(barRect.x, barRect.y, barRect.width * pct, barRect.height), color * 0.85f);
             Text.Anchor = TextAnchor.MiddleCenter;
             Widgets.Label(barRect, $"{score:0}");
+
+            Rect badgeRect = new Rect(barRect.xMax + 6f, rect.y + 1f, badgeWidth, rect.height - 2f);
+            string badgeText;
+            Color badgeBg;
+            Color badgeFg;
+            if (level == 2)
+            {
+                badgeText = "HospitalAlignmentLevel2Badge".Translate();
+                badgeBg = color * 0.35f;
+                badgeBg.a = 0.95f;
+                badgeFg = Color.white;
+            }
+            else if (level == 1)
+            {
+                badgeText = "HospitalAlignmentLevel1Badge".Translate();
+                badgeBg = color * 0.22f;
+                badgeBg.a = 0.90f;
+                badgeFg = new Color(0.92f, 0.94f, 0.96f);
+            }
+            else
+            {
+                badgeText = "HospitalAlignmentLevel0Badge".Translate();
+                badgeBg = new Color(0.16f, 0.17f, 0.19f, 0.75f);
+                badgeFg = MutedStarColor;
+            }
+
+            Widgets.DrawBoxSolid(badgeRect, badgeBg);
+            Text.Font = GameFont.Tiny;
+            GUI.color = badgeFg;
+            Widgets.Label(badgeRect, badgeText);
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
+
+            TooltipHandler.TipRegion(badgeRect, "HospitalAlignmentLevelTooltip".Translate());
         }
 
         private static void DrawPillarsCard(Rect rect, HospitalReputation rep, HospitalMapComponent hospital)
@@ -754,7 +817,11 @@ namespace Hospital.MainTab
             Widgets.Label(new Rect(hInner.x, hInner.y - 2f, toggleBtn.x - hInner.x - 10f, 26f), "HospitalRoomsHeader".Translate());
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(0.82f, 0.86f, 0.92f);
-            Widgets.Label(new Rect(hInner.x, hInner.y + 22f, toggleBtn.x - hInner.x - 10f, 18f), "HospitalRoomsSubtitle".Translate());
+            int emergencyBeds = hospital.EmergencyBedCount();
+            string subText = emergencyBeds > 0
+                ? $"{"HospitalRoomsSubtitle".Translate()}  |  {"HospitalRoomsEmergencyReserveCount".Translate(emergencyBeds)}"
+                : "HospitalRoomsSubtitle".Translate().ToString();
+            Widgets.Label(new Rect(hInner.x, hInner.y + 22f, toggleBtn.x - hInner.x - 10f, 18f), subText);
 
             // Phase 2: Hospital Beauty & VIP Attractiveness summary line
             VipAttractivenessBreakdown vip = HospitalBeautyUtility.ComputeVipAttractiveness(hospital.map, hospital);
@@ -783,7 +850,9 @@ namespace Hospital.MainTab
             Rect listInner = listOuter.ContractedBy(10f);
 
             IReadOnlyList<HospitalRoomSnapshot> rooms = hospital.RoomOverlay.Rooms;
-            if (rooms == null || rooms.Count == 0)
+            List<ModularRoomSummary> modularRooms = HospitalAlignmentExclusives.ScanModularRooms(hospital.map);
+            int totalEntries = (rooms?.Count ?? 0) + modularRooms.Count;
+            if (totalEntries == 0)
             {
                 GUI.color = MutedStarColor;
                 Widgets.Label(listInner, "HospitalRoomsEmpty".Translate());
@@ -792,10 +861,11 @@ namespace Hospital.MainTab
             }
 
             float rowH = 58f;
-            Rect viewRect = new Rect(0f, 0f, listInner.width - 16f, rooms.Count * (rowH + 6f));
+            Rect viewRect = new Rect(0f, 0f, listInner.width - 16f, totalEntries * (rowH + 6f));
             Widgets.BeginScrollView(listInner, ref roomsScrollPos, viewRect);
 
-            for (int i = 0; i < rooms.Count; i++)
+            int bedRoomsCount = rooms?.Count ?? 0;
+            for (int i = 0; i < bedRoomsCount; i++)
             {
                 HospitalRoomSnapshot snap = rooms[i];
                 Rect row = new Rect(0f, i * (rowH + 6f), viewRect.width, rowH);
@@ -836,6 +906,43 @@ namespace Hospital.MainTab
                 }
                 GUI.color = new Color(0.84f, 0.88f, 0.92f);
                 Widgets.Label(new Rect(inner.x, inner.y + 22f, infoW, 22f), metrics);
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
+            }
+
+            for (int m = 0; m < modularRooms.Count; m++)
+            {
+                ModularRoomSummary mr = modularRooms[m];
+                int rowIdx = bedRoomsCount + m;
+                Rect row = new Rect(0f, rowIdx * (rowH + 6f), viewRect.width, rowH);
+                Widgets.DrawBoxSolid(row, rowIdx % 2 == 0 ? new Color(0.14f, 0.16f, 0.19f, 0.85f) : new Color(0.17f, 0.19f, 0.22f, 0.85f));
+                Color accent = mr.Type == ModularHospitalRoomType.TherapeuticGarden ? AltruisticColor : GoldColor;
+                Widgets.DrawBoxSolid(new Rect(row.x, row.y, 5f, row.height), accent);
+
+                Rect inner = row.ContractedBy(8f);
+                inner.xMin += 4f;
+                float focusW = 105f;
+                Rect focusBtn = new Rect(inner.xMax - focusW, inner.y + 6f, focusW, 30f);
+                if (Widgets.ButtonText(focusBtn, "HospitalRoomsFocusBtn".Translate()) && mr.Room != null)
+                {
+                    foreach (IntVec3 cell in mr.Room.Cells)
+                    {
+                        if (cell.IsValid)
+                        {
+                            CameraJumper.TryJump(new TargetInfo(cell, hospital.map));
+                            break;
+                        }
+                    }
+                }
+
+                float infoW = focusBtn.x - inner.x - 10f;
+                GUI.color = accent;
+                Widgets.Label(new Rect(inner.x, inner.y, infoW, 22f),
+                    $"★  {HospitalAlignmentExclusives.GetModularRoomLabel(mr.Type)}  —  {"HospitalModularRoomQuality".Translate(Mathf.RoundToInt(mr.QualityScore))}");
+                GUI.color = new Color(0.84f, 0.88f, 0.92f);
+                Text.Font = GameFont.Tiny;
+                Widgets.Label(new Rect(inner.x, inner.y + 22f, infoW, 22f),
+                    "HospitalModularRoomElementsLine".Translate(mr.KeyElementsCount));
                 GUI.color = Color.white;
                 Text.Font = GameFont.Small;
             }
@@ -985,9 +1092,51 @@ namespace Hospital.MainTab
                 contracts.TryRequestEmergencySupplyDrop(hospital.map, hospital);
             }
 
-            // Active contracts list
+            // Active contracts & Tiered Insurance list
             y += 40f;
-            Rect listRect = new Rect(inner.x, y, inner.width, inner.yMax - y);
+            if (HospitalInsuranceManager.IsEnabled && hospital.Insurance != null)
+            {
+                Rect insHeaderRow = new Rect(inner.x, y, inner.width, 28f);
+                GUI.color = GoldColor;
+                Widgets.Label(new Rect(insHeaderRow.x, insHeaderRow.y + 3f, insHeaderRow.width - 175f, 24f),
+                    "HospitalInsurance_SectionTitle".Translate(hospital.Insurance.ActivePlans.Count, HospitalInsuranceManager.MaxActivePlans));
+                GUI.color = Color.white;
+                bool canEnroll = hospital.Insurance.ActivePlans.Count < HospitalInsuranceManager.MaxActivePlans;
+                if (Widgets.ButtonText(new Rect(insHeaderRow.xMax - 170f, insHeaderRow.y, 170f, 26f), "HospitalInsurance_EnrollBtn".Translate(), active: canEnroll) && canEnroll)
+                {
+                    OpenEnrollInsuranceMenu(hospital);
+                }
+                y += 32f;
+
+                for (int pIdx = 0; pIdx < hospital.Insurance.ActivePlans.Count; pIdx++)
+                {
+                    FactionInsurancePlan plan = hospital.Insurance.ActivePlans[pIdx];
+                    Rect pCard = new Rect(inner.x, y, inner.width, 46f);
+                    Widgets.DrawBoxSolid(pCard, new Color(0.15f, 0.19f, 0.24f, 0.92f));
+                    Texture2D badge = HospitalTextures.GetInsuranceBadge(plan.Tier);
+                    if (badge != null) GUI.DrawTexture(new Rect(pCard.x + 6f, pCard.y + 7f, 32f, 32f), badge);
+                    string pTitle = $"{plan.Faction?.Name ?? "?"} — {HospitalInsuranceManager.GetTierLabel(plan.Tier)} ({HospitalInsuranceManager.GetQuadrumFee(plan.Tier)} Ag/Q)";
+                    Widgets.Label(new Rect(pCard.x + 44f, pCard.y + 4f, pCard.width - 130f, 20f), pTitle);
+                    Text.Font = GameFont.Tiny;
+                    GUI.color = new Color(0.82f, 0.86f, 0.92f);
+                    Widgets.Label(new Rect(pCard.x + 44f, pCard.y + 24f, pCard.width - 130f, 18f),
+                        "HospitalInsurance_PlanStatsLine".Translate(
+                            HospitalInsuranceManager.GetCommonDiscount(plan.Tier).ToString("0%"),
+                            plan.DaysUntilRenewal.ToString("0.0"),
+                            plan.AverageRating.ToString("0%")));
+                    GUI.color = Color.white;
+                    Text.Font = GameFont.Small;
+                    if (Widgets.ButtonText(new Rect(pCard.xMax - 78f, pCard.y + 9f, 72f, 26f), "Cancel".Translate()))
+                    {
+                        hospital.Insurance.CancelPlan(plan.Faction);
+                        break;
+                    }
+                    y += 50f;
+                }
+                y += 6f;
+            }
+
+            Rect listRect = new Rect(inner.x, y, inner.width, Mathf.Max(60f, inner.yMax - y));
             if (contracts.ActiveContracts.Count == 0)
             {
                 GUI.color = MutedStarColor;
@@ -1047,6 +1196,64 @@ namespace Hospital.MainTab
                 Messages.Message("HospitalContractNoEligibleFactions".Translate(), MessageTypeDefOf.RejectInput, false);
                 return;
             }
+            Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        private static void OpenEnrollInsuranceMenu(HospitalMapComponent hospital)
+        {
+            List<FloatMenuOption> opts = new List<FloatMenuOption>();
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (f.IsPlayer || f.defeated || f.Hidden || f.HostileTo(Faction.OfPlayer) || !f.def.humanlikeFaction) continue;
+                if (hospital.Insurance.GetPlanFor(f) != null) continue;
+
+                Faction localFaction = f;
+                foreach (InsuranceTier tier in new[] { InsuranceTier.Basic, InsuranceTier.Intermediate, InsuranceTier.Executive, InsuranceTier.Premium })
+                {
+                    InsuranceTier localTier = tier;
+                    opts.Add(new FloatMenuOption(
+                        $"{localFaction.Name} — {HospitalInsuranceManager.GetTierLabel(localTier)} ({HospitalInsuranceManager.GetQuadrumFee(localTier)} Ag/Q, {HospitalInsuranceManager.GetCommonDiscount(localTier):0%})",
+                        () => hospital.Insurance.TryEnrollFaction(localFaction, localTier, hospital.map, hospital)));
+                }
+            }
+            if (opts.Count == 0)
+            {
+                Messages.Message("HospitalContractNoEligibleFactions".Translate(), MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            Find.WindowStack.Add(new FloatMenu(opts));
+        }
+
+        private static void OpenAlignmentPoliciesMenu(HospitalMapComponent hospital)
+        {
+            HospitalAlignmentExclusives ex = hospital.AlignmentExclusives;
+            HospitalReputation rep = hospital.Reputation;
+            List<FloatMenuOption> opts = new List<FloatMenuOption>();
+
+            int altLvl = rep?.GetAlignmentLevel(HospitalAlignment.Altruistic) ?? 0;
+            int corpLvl = rep?.GetAlignmentLevel(HospitalAlignment.Corporate) ?? 0;
+            int clanLvl = rep?.GetAlignmentLevel(HospitalAlignment.Clandestine) ?? 0;
+
+            string altPrefix = ex.AltruisticShelterPolicy ? "[ON] " : "[OFF] ";
+            opts.Add(new FloatMenuOption(
+                altPrefix + "HospitalPolicy_AltruisticShelter".Translate().ToString() + (altLvl < 1 ? " (" + "HospitalPolicy_RequiresAltruistic".Translate().ToString() + ")" : ""),
+                altLvl >= 1 ? () => { ex.AltruisticShelterPolicy = !ex.AltruisticShelterPolicy; } : (System.Action)null));
+
+            string corpPrefix = ex.CorporateConciergePolicy ? "[ON] " : "[OFF] ";
+            opts.Add(new FloatMenuOption(
+                corpPrefix + "HospitalPolicy_CorporateConcierge".Translate().ToString() + (corpLvl < 1 ? " (" + "HospitalPolicy_RequiresCorporate".Translate().ToString() + ")" : ""),
+                corpLvl >= 1 ? () => { ex.CorporateConciergePolicy = !ex.CorporateConciergePolicy; } : (System.Action)null));
+
+            string prolongPrefix = ex.ClandestineProlongStayPolicy ? "[ON] " : "[OFF] ";
+            opts.Add(new FloatMenuOption(
+                prolongPrefix + "HospitalPolicy_ClandestineProlong".Translate().ToString() + (clanLvl < 1 ? " (" + "HospitalPolicy_RequiresClandestine".Translate().ToString() + ")" : ""),
+                clanLvl >= 1 ? () => { ex.ClandestineProlongStayPolicy = !ex.ClandestineProlongStayPolicy; } : (System.Action)null));
+
+            string relapsePrefix = ex.ClandestineRelapseProtocolPolicy ? "[ON] " : "[OFF] ";
+            opts.Add(new FloatMenuOption(
+                relapsePrefix + "HospitalPolicy_ClandestineRelapse".Translate().ToString() + (clanLvl < 1 ? " (" + "HospitalPolicy_RequiresClandestine".Translate().ToString() + ")" : ""),
+                clanLvl >= 1 ? () => { ex.ClandestineRelapseProtocolPolicy = !ex.ClandestineRelapseProtocolPolicy; } : (System.Action)null));
+
             Find.WindowStack.Add(new FloatMenu(opts));
         }
 

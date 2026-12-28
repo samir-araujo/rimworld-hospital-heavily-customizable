@@ -55,6 +55,13 @@ namespace Hospital
         public float CachedHospitalBeauty;
         public float CachedCorridorBeauty;
         public Faction vteBankFaction;
+
+        // Phase 4: Physical Inspector, Restricted Doors, Gazette, Tiered Insurance & Alignment Exclusives
+        public HashSet<int> RestrictedDoorIds = new HashSet<int>();
+        public HospitalInspectionSession ActiveInspection;
+        public HospitalGazette Gazette;
+        public HospitalInsuranceManager Insurance;
+        public HospitalAlignmentExclusives AlignmentExclusives;
         
         public HospitalMapComponent(Map map) : base(map)
         {
@@ -68,6 +75,10 @@ namespace Hospital
             CharityProgram = new HospitalCharityProgram();
             RoomOverlay = new HospitalRoomOverlay(map);
             StaffSchedule = new HospitalStaffSchedule();
+            ActiveInspection = new HospitalInspectionSession();
+            Gazette = new HospitalGazette();
+            Insurance = new HospitalInsuranceManager();
+            AlignmentExclusives = new HospitalAlignmentExclusives();
         }
         
         public override void ExposeData()
@@ -140,6 +151,16 @@ namespace Hospital
             Scribe_Deep.Look(ref StaffSchedule, "staffSchedule");
             StaffSchedule ??= new HospitalStaffSchedule();
             Scribe_References.Look(ref vteBankFaction, "vteBankFaction");
+            Scribe_Collections.Look(ref RestrictedDoorIds, "restrictedDoorIds", LookMode.Value);
+            RestrictedDoorIds ??= new HashSet<int>();
+            Scribe_Deep.Look(ref ActiveInspection, "activeInspection");
+            ActiveInspection ??= new HospitalInspectionSession();
+            Scribe_Deep.Look(ref Gazette, "gazette");
+            Gazette ??= new HospitalGazette();
+            Scribe_Deep.Look(ref Insurance, "insurance");
+            Insurance ??= new HospitalInsuranceManager();
+            Scribe_Deep.Look(ref AlignmentExclusives, "alignmentExclusives");
+            AlignmentExclusives ??= new HospitalAlignmentExclusives();
         }
 
         public void SetVteBankFaction(Faction faction)
@@ -179,6 +200,8 @@ namespace Hospital
                 TickSurgeryWaitTimeouts(onLoad: false);
                 AlliedGarrisonUtility.TickGarrisonMaintenance(map, this);
                 Contracts?.TickContracts(map, this);
+                Gazette?.TickGazette(map, this);
+                Insurance?.TickInsurance(map, this);
                 StaffSchedule?.CleanupInvalidPawns(map);
                 HospitalBeautyUtility.SampleHospitalBeauty(map, this, out CachedHospitalBeauty, out CachedCorridorBeauty);
             }
@@ -194,6 +217,8 @@ namespace Hospital
                 HospitalVisualOverlay.TickAmbientPatientBubbles(map, this);
                 CompanionUtility.TickCompanions(map, this);
                 PsychiatricContainmentUtility.TickContainment(map, this);
+                HospitalInspectorUtility.TickInspection(map, this);
+                AlignmentExclusives?.TickExclusives(map, this);
             }
         }
 
@@ -628,6 +653,24 @@ namespace Hospital
             {
                 bool charityCare = IsCharityCareFor(patientData);
                 float silver = charityCare ? 0f : PatientUtility.CalculateSilverToReceive(pawn, patientData, this);
+                if (!charityCare && silver > 0f && Insurance != null && HospitalInsuranceManager.IsEnabled && pawn.Faction != null)
+                {
+                    float commonPortion = Mathf.Max(0f, silver - patientData.SurgeryBill);
+                    float surgeryPortion = Mathf.Min(silver, Mathf.Max(0f, patientData.SurgeryBill));
+                    silver = Insurance.ApplyBillDiscount(pawn.Faction, commonPortion, surgeryPortion, out _);
+                }
+                if (!charityCare && AlignmentExclusives != null && HospitalAlignmentExclusives.IsEnabled)
+                {
+                    if (patientData.IsVip && AlignmentExclusives.CorporateConciergePolicy)
+                    {
+                        silver *= 1.15f;
+                    }
+                    if (AlignmentExclusives.ClandestineProlongStayPolicy)
+                    {
+                        silver *= 1.12f;
+                        if (Reputation != null) Reputation.ClandestineScore += 1.5f;
+                    }
+                }
                 pawn.GetPatientRating(out float rating, this);
 
                 int remainingSilver = Mathf.RoundToInt(silver);
@@ -703,6 +746,8 @@ namespace Hospital
                 Reputation?.RecordPatientCured(pawn, patientData, rating, silver, charityCare, Specializations);
                 HospitalVisualOverlay.TryEmitBubble(pawn, charityCare ? HospitalBubbleType.Charity : HospitalBubbleType.Silver, bypassCooldown: true);
                 Contracts?.RecordOutcome(pawn.Faction, cured: true);
+                Insurance?.RecordInsuredOutcome(pawn.Faction, cured: true, rating);
+                Gazette?.RecordPatientOutcome(pawn, cured: true, hadSurgery: patientData.SurgeriesCompleted > 0 || patientData.SurgeryBill > 0f);
                 PatientUtility.GivePatientGifts(pawn, this, charityCare);
                 PatientUtility.GiveSpecializationDischargeBonuses(pawn, patientData, this, rating);
                 CompanionUtility.NotifyPatientDismissed(this, pawn);
@@ -736,6 +781,8 @@ namespace Hospital
                 }
                 Reputation?.RecordPatientDied(pawn, Specializations);
                 Contracts?.RecordOutcome(pawn.Faction, cured: false);
+                Insurance?.RecordInsuredOutcome(pawn.Faction, cured: false, 0f);
+                Gazette?.RecordPatientOutcome(pawn, cured: false, hadSurgery: patientData.SurgeriesCompleted > 0 || patientData.SurgeryBill > 0f);
                 Academy?.NotifyProcedureFailedOrDied(map);
                 CompanionUtility.NotifyPatientDied(map, this, pawn, patientData);
                 RemoveFromPatientList(pawn);
@@ -1134,7 +1181,7 @@ namespace Hospital
                     continue;
                 }
                 CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
-                if (comp == null || !comp.Hospital)
+                if (comp == null || !comp.Hospital || comp.EmergencyOnly)
                 {
                     continue;
                 }
@@ -1155,6 +1202,28 @@ namespace Hospital
                 }
 
                 count++;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// Counts beds marked as Emergency-Only overflow reserve (excluded from regular capacity).
+        /// </summary>
+        public int EmergencyBedCount()
+        {
+            int count = 0;
+            foreach (Building_Bed bed in map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
+            {
+                if (!bed.Medical || bed.ForPrisoners || !bed.def.building.bed_humanlike || bed.IsBurning() || !bed.Spawned || bed.Map != map)
+                {
+                    continue;
+                }
+                if (bed.IsForbidden(Faction.OfPlayer)) continue;
+                CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
+                if (comp != null && comp.Hospital && comp.EmergencyOnly)
+                {
+                    count++;
+                }
             }
             return count;
         }

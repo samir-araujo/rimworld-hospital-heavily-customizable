@@ -99,4 +99,80 @@
       <li>ExoticMisc</li>
     </tradeTags>
   </ThingDef>
+
+  <!-- Phase 4: Alignment-Exclusive Pharmacy Items -->
+  <ThingDef ParentName="MedicineBase">
+    <defName>Hospital_HumanitarianKit</defName>
+    <label>humanitarian field kit</label>
+    <description>An Altruistic relief pack stocked with sterile dressings and broad-spectrum tonics. Provides reliable field medicine potency and grants goodwill when gifted or traded.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Hospital/HumanitarianKit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.9</drawSize>
+    </graphicData>
+    <stackLimit>20</stackLimit>
+    <statBases>
+      <MaxHitPoints>75</MaxHitPoints>
+      <MarketValue>68</MarketValue>
+      <Mass>0.45</Mass>
+      <Flammability>0.5</Flammability>
+      <MedicalPotency>1.25</MedicalPotency>
+      <MedicalQualityMax>1.15</MedicalQualityMax>
+      <DeteriorationRate>1.0</DeteriorationRate>
+    </statBases>
+    <techLevel>Industrial</techLevel>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>Hospital_VipSpaElixir</defName>
+    <label>VIP spa elixir</label>
+    <description>A luxury revitalizing botanical elixir formulated by Corporate hospitals. Highly prized by wealthy traders and VIP wellness guests.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Hospital/VipSpaElixir</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <stackLimit>25</stackLimit>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>145</MarketValue>
+      <Mass>0.25</Mass>
+      <Flammability>0.4</Flammability>
+      <DeteriorationRate>0.8</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Medicine</li>
+    </thingCategories>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
+
+  <ThingDef ParentName="ResourceBase">
+    <defName>Hospital_ExperimentalSerum</defName>
+    <label>experimental neural serum</label>
+    <description>An unapproved neuro-chemical compound synthesized in Clandestine hospitals. Commands a steep black-market price and accelerates covert conditioning protocols.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Hospital/ExperimentalSerum</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <stackLimit>25</stackLimit>
+    <statBases>
+      <MaxHitPoints>50</MaxHitPoints>
+      <MarketValue>185</MarketValue>
+      <Mass>0.20</Mass>
+      <Flammability>0.4</Flammability>
+      <DeteriorationRate>1.2</DeteriorationRate>
+    </statBases>
+    <thingCategories>
+      <li>Medicine</li>
+    </thingCategories>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+  </ThingDef>
 </Defs>

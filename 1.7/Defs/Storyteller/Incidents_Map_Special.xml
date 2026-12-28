@@ -48,6 +48,14 @@
     <arriveSound>LetterArrive</arriveSound>
   </LetterDef>
   <LetterDef>
+    <defName>Hospital_GazetteLetter</defName>
+    <letterClass>Hospital.ChoiceLetter_GazetteIssue</letterClass>
+    <color>(232, 218, 184)</color>
+    <flashColor>(248, 238, 206)</flashColor>
+    <flashInterval>45</flashInterval>
+    <arriveSound>LetterArrive_Good</arriveSound>
+  </LetterDef>
+  <LetterDef>
     <defName>Hospital_RescueJoinOffer</defName>
     <letterClass>Hospital.ChoiceLetter_RescueJoinOffer</letterClass>
     <color>(150, 210, 170)</color>

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Hospital.Utilities;
 using RimWorld;
@@ -12,7 +13,7 @@ public class Settings : ModSettings
     public bool PreventIncapacitatedArrivals = true;
     public bool PreventPatientsFromJoining = true;
 
-    // Patient arrival tuning - defaults reproduce the original hardcoded behaviour.
+    // Patient arrival tuning
     public float PatientArrivalFrequencyMultiplier = 1f;
     public float AveragePatientsPerArrival = 1f;
     public bool ScaleFrequencyWithFreeBeds = true;
@@ -49,7 +50,7 @@ public class Settings : ModSettings
     public float ChaosGoodwillLossPenalty = 0.5f;
     public float ChaosDoctorFatiguePercent = 0.5f;
 
-    // Modular Overhaul Systems (opt-in so classic Simple Mode remains untouched by default)
+    // Modular Overhaul Systems
     public bool EnableReputationSystem = false;
     public bool EnableAlignmentSystem = false;
     public bool EnableSpecializations = false;
@@ -66,13 +67,13 @@ public class Settings : ModSettings
     public int SpecializationRespecCooldownDays = 15;
     public float ReputationXpMultiplier = 1f;
 
-    // Configurable Alignment Price Thresholds (cheap vs. expensive)
+    // Configurable Alignment Price Thresholds
     public int AlignmentCheapBillMax = 120;
     public int AlignmentExpensiveBillMin = 500;
     public int AlignmentHighConsultationFeeMin = 200;
     public int AlignmentHighBedCostMin = 100;
 
-    // Panoramic Visual Layer (Badges, Emotion Bubbles & Room Quality Alerts)
+    // Panoramic Visual Layer
     public bool EnablePanoramicVisuals = false;
     public bool ShowPatientBadges = true;
     public bool ShowStaffBadges = true;
@@ -104,14 +105,54 @@ public class Settings : ModSettings
     public bool EnableHospitalPharmacy = false;
     public bool AutoAdministerImmunitySerum = true;
 
-    // Difficulty tuning - all defaults reproduce the original hardcoded behaviour.
+    // Phase 4: Physical Inspector, Medical Gazette, Tiered Insurance & Alignment Exclusives
+    public bool EnablePhysicalInspector = false;
+    public bool EnableMedicalGazette = false;
+    public int GazetteIntervalDays = 15;
+    public bool EnableHealthInsurance = false;
+    public int InsuranceBasicFee = 300;
+    public int InsuranceIntermediateFee = 650;
+    public int InsuranceExecutiveFee = 1200;
+    public int InsurancePremiumFee = 2000;
+    public float InsuranceBasicCommonDiscount = 0.25f;
+    public float InsuranceIntermediateCommonDiscount = 0.40f;
+    public float InsuranceExecutiveCommonDiscount = 0.60f;
+    public float InsurancePremiumCommonDiscount = 0.80f;
+    public float InsuranceBasicSurgeryDiscount = 0f;
+    public float InsuranceIntermediateSurgeryDiscount = 0.15f;
+    public float InsuranceExecutiveSurgeryDiscount = 0.35f;
+    public float InsurancePremiumSurgeryDiscount = 0.60f;
+    public float InsuranceSurgerySuppliesCopay = 0.80f;
+    public bool EnableAlignmentExclusives = false;
+
+    // Difficulty tuning
     public float GoodwillGainMultiplier = 1f;
     public int DeathGoodwillPenalty = 10;
     public int SurgeryFailGoodwillPenalty = 1;
     public float DiseaseSeverityMultiplier = 1f;
     public float WoundSeverityMultiplier = 1f;
 
+    private enum SettingsCategory
+    {
+        PresetsGeneral = 0,
+        ArrivalsDifficulty = 1,
+        EconomyBank = 2,
+        ReputationAlignment = 3,
+        ClinicalOperations = 4,
+        CompanionsRehabPharmacy = 5,
+        InspectorGazetteInsurance = 6,
+        EventsChaosVisuals = 7
+    }
+
+    private SettingsCategory selectedCategory = SettingsCategory.PresetsGeneral;
     private Vector2 scrollPosition = Vector2.zero;
+    private float lastContentHeight = 600f;
+
+    private static readonly Color CardBgActive = new Color(0.16f, 0.20f, 0.23f, 0.92f);
+    private static readonly Color CardBgInactive = new Color(0.13f, 0.14f, 0.16f, 0.82f);
+    private static readonly Color AccentActive = new Color(0.35f, 0.78f, 0.48f, 1f);
+    private static readonly Color AccentInactive = new Color(0.42f, 0.44f, 0.48f, 0.8f);
+    private static readonly Color SidebarSelectedBg = new Color(0.22f, 0.34f, 0.44f, 0.95f);
 
     public override void ExposeData()
     {
@@ -201,6 +242,26 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref EnableHospitalPharmacy, "enableHospitalPharmacy", false);
         Scribe_Values.Look(ref AutoAdministerImmunitySerum, "autoAdministerImmunitySerum", true);
 
+        // Phase 4
+        Scribe_Values.Look(ref EnablePhysicalInspector, "enablePhysicalInspector", false);
+        Scribe_Values.Look(ref EnableMedicalGazette, "enableMedicalGazette", false);
+        Scribe_Values.Look(ref GazetteIntervalDays, "gazetteIntervalDays", 15);
+        Scribe_Values.Look(ref EnableHealthInsurance, "enableHealthInsurance", false);
+        Scribe_Values.Look(ref InsuranceBasicFee, "insuranceBasicFee", 300);
+        Scribe_Values.Look(ref InsuranceIntermediateFee, "insuranceIntermediateFee", 650);
+        Scribe_Values.Look(ref InsuranceExecutiveFee, "insuranceExecutiveFee", 1200);
+        Scribe_Values.Look(ref InsurancePremiumFee, "insurancePremiumFee", 2000);
+        Scribe_Values.Look(ref InsuranceBasicCommonDiscount, "insuranceBasicCommonDiscount", 0.25f);
+        Scribe_Values.Look(ref InsuranceIntermediateCommonDiscount, "insuranceIntermediateCommonDiscount", 0.40f);
+        Scribe_Values.Look(ref InsuranceExecutiveCommonDiscount, "insuranceExecutiveCommonDiscount", 0.60f);
+        Scribe_Values.Look(ref InsurancePremiumCommonDiscount, "insurancePremiumCommonDiscount", 0.80f);
+        Scribe_Values.Look(ref InsuranceBasicSurgeryDiscount, "insuranceBasicSurgeryDiscount", 0f);
+        Scribe_Values.Look(ref InsuranceIntermediateSurgeryDiscount, "insuranceIntermediateSurgeryDiscount", 0.15f);
+        Scribe_Values.Look(ref InsuranceExecutiveSurgeryDiscount, "insuranceExecutiveSurgeryDiscount", 0.35f);
+        Scribe_Values.Look(ref InsurancePremiumSurgeryDiscount, "insurancePremiumSurgeryDiscount", 0.60f);
+        Scribe_Values.Look(ref InsuranceSurgerySuppliesCopay, "insuranceSurgerySuppliesCopay", 0.80f);
+        Scribe_Values.Look(ref EnableAlignmentExclusives, "enableAlignmentExclusives", false);
+
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
         Scribe_Values.Look(ref DeathGoodwillPenalty, "deathGoodwillPenalty", 10);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
@@ -211,35 +272,190 @@ public class Settings : ModSettings
 
     public void DoWindowContents(Rect inRect)
     {
-        float contentHeight = 1600f
-            + (ChaosModeEnabled ? 215f : 0f)
-            + (EnableReputationSystem ? 115f : 0f)
-            + (EnableReputationSystem && EnableAlignmentSystem ? 200f : 0f)
-            + (EnableReputationSystem && EnableSpecializations ? 50f : 0f)
-            + (EnablePanoramicVisuals ? 175f : 0f)
-            + (EnableClinicalStagingAndReception ? 265f : 0f)
-            + 120f
-            + (EnableCompanions ? 190f : 0f)
-            + (EnablePsychiatricContainment ? 150f : 0f)
-            + (EnableHospitalPharmacy ? 45f : 0f)
-            + 70f
-            + (EnableBloodTransfusions ? 50f : 0f)
-            + (EnableNicheEvents ? 50f : 0f)
-            + (EnableAlliedDefense ? 50f : 0f)
-            + (VteBankUtility.IsAvailable ? (EnableVteBankIntegration ? 265f : 70f) : 0f);
-        Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, contentHeight);
-        Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
+        float sidebarW = 248f;
+        Rect sidebarRect = new Rect(inRect.x, inRect.y, sidebarW, inRect.height);
+        Rect contentOuter = new Rect(sidebarRect.xMax + 12f, inRect.y, inRect.width - sidebarW - 12f, inRect.height);
 
-        Listing_Standard listingStandard = new Listing_Standard();
-        listingStandard.Begin(viewRect);
+        DrawSidebar(sidebarRect);
 
-        // --- Quick Presets ---
+        Widgets.DrawMenuSection(contentOuter);
+        Rect contentInner = contentOuter.ContractedBy(10f);
+        Rect viewRect = new Rect(0f, 0f, contentInner.width - 18f, Mathf.Max(contentInner.height, lastContentHeight + 24f));
+
+        Widgets.BeginScrollView(contentInner, ref scrollPosition, viewRect);
+        Listing_Standard ls = new Listing_Standard();
+        ls.Begin(viewRect);
+
+        switch (selectedCategory)
+        {
+            case SettingsCategory.PresetsGeneral:
+                DrawCategory_PresetsGeneral(ls);
+                break;
+            case SettingsCategory.ArrivalsDifficulty:
+                DrawCategory_ArrivalsDifficulty(ls);
+                break;
+            case SettingsCategory.EconomyBank:
+                DrawCategory_EconomyBank(ls);
+                break;
+            case SettingsCategory.ReputationAlignment:
+                DrawCategory_ReputationAlignment(ls);
+                break;
+            case SettingsCategory.ClinicalOperations:
+                DrawCategory_ClinicalOperations(ls);
+                break;
+            case SettingsCategory.CompanionsRehabPharmacy:
+                DrawCategory_CompanionsRehabPharmacy(ls);
+                break;
+            case SettingsCategory.InspectorGazetteInsurance:
+                DrawCategory_InspectorGazetteInsurance(ls);
+                break;
+            case SettingsCategory.EventsChaosVisuals:
+                DrawCategory_EventsChaosVisuals(ls);
+                break;
+        }
+
+        lastContentHeight = ls.CurHeight;
+        ls.End();
+        Widgets.EndScrollView();
+    }
+
+    private void DrawSidebar(Rect rect)
+    {
+        Widgets.DrawMenuSection(rect);
+        Rect inner = rect.ContractedBy(6f);
+
+        var items = new (SettingsCategory cat, string key, int activeCount, int totalCount)[]
+        {
+            (SettingsCategory.PresetsGeneral, "HospitalSettingsCat_PresetsGeneral", -1, -1),
+            (SettingsCategory.ArrivalsDifficulty, "HospitalSettingsCat_ArrivalsDifficulty", -1, -1),
+            (SettingsCategory.EconomyBank, "HospitalSettingsCat_EconomyBank", EnableVteBankIntegration ? 1 : 0, VteBankUtility.IsAvailable ? 1 : 0),
+            (SettingsCategory.ReputationAlignment, "HospitalSettingsCat_ReputationAlignment",
+                (EnableReputationSystem ? 1 : 0) + (EnableAlignmentSystem ? 1 : 0) + (EnableSpecializations ? 1 : 0) + (EnableAlignmentExclusives ? 1 : 0), 4),
+            (SettingsCategory.ClinicalOperations, "HospitalSettingsCat_ClinicalOperations",
+                (EnableRoomTiersAndWards ? 1 : 0) + (EnableStaffSchedule ? 1 : 0) + (EnableClinicalStagingAndReception ? 1 : 0) + (EnableBloodTransfusions ? 1 : 0) + (EnableWheelchairs ? 1 : 0), 5),
+            (SettingsCategory.CompanionsRehabPharmacy, "HospitalSettingsCat_CompanionsRehabPharmacy",
+                (EnableCompanions ? 1 : 0) + (EnablePsychiatricContainment ? 1 : 0) + (EnableHospitalPharmacy ? 1 : 0), 3),
+            (SettingsCategory.InspectorGazetteInsurance, "HospitalSettingsCat_InspectorGazetteInsurance",
+                (EnablePhysicalInspector ? 1 : 0) + (EnableMedicalGazette ? 1 : 0) + (EnableHealthInsurance ? 1 : 0), 3),
+            (SettingsCategory.EventsChaosVisuals, "HospitalSettingsCat_EventsChaosVisuals",
+                (EnableNicheEvents ? 1 : 0) + (EnableHospitalCharters ? 1 : 0) + (EnableAlliedDefense ? 1 : 0) + (EnableMedicalAcademy ? 1 : 0) + (EnableFactionContracts ? 1 : 0) + (ChaosModeEnabled ? 1 : 0) + (EnablePanoramicVisuals ? 1 : 0), 7)
+        };
+
+        float y = inner.y;
+        for (int i = 0; i < items.Length; i++)
+        {
+            Rect row = new Rect(inner.x, y, inner.width, 44f);
+            bool selected = selectedCategory == items[i].cat;
+            if (selected)
+            {
+                Widgets.DrawBoxSolid(row, SidebarSelectedBg);
+                Widgets.DrawBoxSolid(new Rect(row.x, row.y, 4f, row.height), AccentActive);
+            }
+            else if (Mouse.IsOver(row))
+            {
+                Widgets.DrawLightHighlight(row);
+            }
+
+            if (Widgets.ButtonInvisible(row))
+            {
+                selectedCategory = items[i].cat;
+                scrollPosition = Vector2.zero;
+            }
+
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = selected ? Color.white : new Color(0.86f, 0.88f, 0.90f);
+            float badgeW = items[i].totalCount > 0 ? 38f : 0f;
+            Widgets.Label(new Rect(row.x + 10f, row.y, row.width - 14f - badgeW, row.height), items[i].key.Translate());
+
+            if (items[i].totalCount > 0)
+            {
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleRight;
+                GUI.color = items[i].activeCount > 0 ? AccentActive : Color.gray;
+                Widgets.Label(new Rect(row.xMax - 42f, row.y, 36f, row.height), $"{items[i].activeCount}/{items[i].totalCount}");
+            }
+
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = Color.white;
+            y += 48f;
+        }
+
+        // Reset button anchored at bottom of sidebar
+        Rect resetBtn = new Rect(inner.x, inner.yMax - 32f, inner.width, 30f);
+        if (Widgets.ButtonText(resetBtn, "ResetToDefaults".Translate()))
+        {
+            ResetToDefaults();
+            Messages.Message("HospitalPresetApplied".Translate("ResetToDefaults".Translate()), MessageTypeDefOf.NeutralEvent, false);
+        }
+    }
+
+    private static void DrawSectionHeader(Listing_Standard ls, string titleKey)
+    {
         Text.Font = GameFont.Medium;
-        listingStandard.Label("HospitalPresetsTitle".Translate());
+        ls.Label(titleKey.Translate());
         Text.Font = GameFont.Small;
+        ls.GapLine(6f);
+    }
 
-        listingStandard.Label("HospitalPresetsSimpleHeader".Translate());
-        DrawPresetRow(listingStandard, new (string labelKey, string tooltipKey, System.Action apply)[]
+    /// <summary>
+    /// Draws a cleanly delimited module card with a colored left accent bar, bold toggle header,
+    /// and clearly indented child options when the module is active.
+    /// </summary>
+    private static void DrawModuleCard(Listing_Standard ls, string labelKey, string tooltipKey, ref bool enabled, Action<Listing_Standard> drawChildren = null)
+    {
+        Rect headerRect = ls.GetRect(32f);
+        Widgets.DrawBoxSolid(headerRect, enabled ? CardBgActive : CardBgInactive);
+        Widgets.DrawBoxSolid(new Rect(headerRect.x, headerRect.y, 4f, headerRect.height), enabled ? AccentActive : AccentInactive);
+
+        Rect cbRect = new Rect(headerRect.x + 10f, headerRect.y + 4f, headerRect.width - 18f, 24f);
+        Widgets.CheckboxLabeled(cbRect, labelKey.Translate(), ref enabled);
+        if (!string.IsNullOrEmpty(tooltipKey))
+        {
+            TooltipHandler.TipRegion(headerRect, tooltipKey.Translate());
+        }
+
+        if (enabled && drawChildren != null)
+        {
+            ls.Gap(10f);
+            float childStartY = ls.CurHeight;
+            ls.Indent(26f);
+            ls.ColumnWidth -= 26f;
+            drawChildren(ls);
+            ls.ColumnWidth += 26f;
+            ls.Outdent(26f);
+            float childEndY = ls.CurHeight;
+            Widgets.DrawBoxSolid(new Rect(10f, childStartY - 4f, 3f, Mathf.Max(6f, childEndY - childStartY + 4f)), AccentActive);
+            ls.Gap(6f);
+        }
+
+        ls.Gap(10f);
+    }
+
+    private static void DrawSubGroupBox(Listing_Standard ls, string headerText, Action<Listing_Standard> drawBody)
+    {
+        Rect hdr = ls.GetRect(28f);
+        Widgets.DrawBoxSolid(hdr, CardBgActive);
+        Widgets.DrawBoxSolid(new Rect(hdr.x, hdr.y, 3f, hdr.height), new Color(0.45f, 0.72f, 0.92f));
+        Text.Font = GameFont.Small;
+        Text.Anchor = TextAnchor.MiddleLeft;
+        Widgets.Label(new Rect(hdr.x + 10f, hdr.y, hdr.width - 14f, hdr.height), headerText);
+        Text.Anchor = TextAnchor.UpperLeft;
+        ls.Gap(8f);
+        ls.Indent(20f);
+        ls.ColumnWidth -= 20f;
+        drawBody(ls);
+        ls.ColumnWidth += 20f;
+        ls.Outdent(20f);
+        ls.Gap(12f);
+    }
+
+    private void DrawCategory_PresetsGeneral(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalPresetsTitle");
+
+        ls.Label("HospitalPresetsSimpleHeader".Translate());
+        DrawPresetRow(ls, new (string, string, Action)[]
         {
             ("Preset_VanillaClassic", "Preset_VanillaClassicTooltip", ApplyPreset_VanillaClassic),
             ("Preset_SteadyProfitable", "Preset_SteadyProfitableTooltip", ApplyPreset_SteadyProfitable),
@@ -247,9 +463,9 @@ public class Settings : ModSettings
             ("Preset_BusyER", "Preset_BusyERTooltip", ApplyPreset_BusyER)
         });
 
-        listingStandard.Gap(4f);
-        listingStandard.Label("HospitalPresetsOverhaulHeader".Translate());
-        DrawPresetRow(listingStandard, new (string labelKey, string tooltipKey, System.Action apply)[]
+        ls.Gap(6f);
+        ls.Label("HospitalPresetsOverhaulHeader".Translate());
+        DrawPresetRow(ls, new (string, string, Action)[]
         {
             ("Preset_CozyHaven", "Preset_CozyHavenTooltip", ApplyPreset_CozyHaven),
             ("Preset_WarHospital", "Preset_WarHospitalTooltip", ApplyPreset_WarHospital),
@@ -257,683 +473,223 @@ public class Settings : ModSettings
             ("Preset_TotalChaos", "Preset_TotalChaosTooltip", ApplyPreset_TotalChaos)
         });
 
-        // --- Overhaul Modules ---
-        listingStandard.GapLine();
-        Text.Font = GameFont.Medium;
-        listingStandard.Label("OverhaulModulesSettings".Translate());
-        Text.Font = GameFont.Small;
-
-        listingStandard.CheckboxLabeled(
-            "EnableReputationSystem".Translate(),
-            ref EnableReputationSystem,
-            "EnableReputationSystemTooltip".Translate());
-
-        if (EnableReputationSystem)
+        ls.Gap(14f);
+        DrawSubGroupBox(ls, "HospitalSettingsGeneralMiscHeader".Translate(), body =>
         {
-            listingStandard.CheckboxLabeled(
-                "EnableAlignmentSystem".Translate(),
-                ref EnableAlignmentSystem,
-                "EnableAlignmentSystemTooltip".Translate());
+            body.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
+            body.CheckboxLabeled("PreventIncapacitatedArrivals".Translate(), ref PreventIncapacitatedArrivals, "PreventIncapacitatedArrivalsTooltip".Translate());
+            body.CheckboxLabeled("PreventPatientsFromJoining".Translate(), ref PreventPatientsFromJoining, "PreventPatientsFromJoiningTooltip".Translate());
+            body.CheckboxLabeled("EnableDebugLogging".Translate(), ref EnableDebugLogging, "EnableDebugLoggingTooltip".Translate());
+        });
+    }
 
-            if (EnableAlignmentSystem)
-            {
-                listingStandard.SliderLabeled(
-                    "AlignmentCheapBillMax".Translate(),
-                    ref AlignmentCheapBillMax,
-                    null,
-                    0f,
-                    2000f,
-                    "AlignmentCheapBillMaxTooltip".Translate(),
-                    step: 10f);
+    private void DrawCategory_ArrivalsDifficulty(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_ArrivalsDifficulty");
 
-                listingStandard.SliderLabeled(
-                    "AlignmentExpensiveBillMin".Translate(),
-                    ref AlignmentExpensiveBillMin,
-                    null,
-                    50f,
-                    10000f,
-                    "AlignmentExpensiveBillMinTooltip".Translate(),
-                    step: 10f);
-
-                listingStandard.SliderLabeled(
-                    "AlignmentHighConsultationFeeMin".Translate(),
-                    ref AlignmentHighConsultationFeeMin,
-                    null,
-                    20f,
-                    5000f,
-                    "AlignmentHighConsultationFeeMinTooltip".Translate(),
-                    step: 10f);
-
-                listingStandard.SliderLabeled(
-                    "AlignmentHighBedCostMin".Translate(),
-                    ref AlignmentHighBedCostMin,
-                    null,
-                    20f,
-                    5000f,
-                    "AlignmentHighBedCostMinTooltip".Translate(),
-                    step: 10f);
-            }
-
-            listingStandard.CheckboxLabeled(
-                "EnableSpecializations".Translate(),
-                ref EnableSpecializations,
-                "EnableSpecializationsTooltip".Translate());
-
-            if (EnableSpecializations)
-            {
-                listingStandard.SliderLabeled(
-                    "SpecializationRespecCooldownDays".Translate(),
-                    ref SpecializationRespecCooldownDays,
-                    null,
-                    0f,
-                    60f,
-                    "SpecializationRespecCooldownDaysTooltip".Translate(),
-                    step: 1f,
-                    unit: "d");
-            }
-
-            listingStandard.SliderLabeled(
-                "ReputationXpMultiplier".Translate(),
-                ref ReputationXpMultiplier,
-                null,
-                0.25f,
-                5f,
-                "ReputationXpMultiplierTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-        }
-
-        listingStandard.CheckboxLabeled(
-            "EnableRoomTiersAndWards".Translate(),
-            ref EnableRoomTiersAndWards,
-            "EnableRoomTiersAndWardsTooltip".Translate());
-
-        listingStandard.CheckboxLabeled(
-            "EnableBloodTransfusions".Translate(),
-            ref EnableBloodTransfusions,
-            "EnableBloodTransfusionsTooltip".Translate());
-
-        if (EnableBloodTransfusions)
+        DrawSubGroupBox(ls, "PatientArrivalSection".Translate(), body =>
         {
-            listingStandard.SliderLabeled(
-                "AutoTransfusionBloodLossThreshold".Translate(),
-                ref AutoTransfusionBloodLossThreshold,
-                null,
-                0.15f,
-                0.80f,
-                "AutoTransfusionBloodLossThresholdTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-        }
+            body.SliderLabeled("PatientArrivalFrequency".Translate(), ref PatientArrivalFrequencyMultiplier, "0.0x", 0.1f, 10f, "PatientArrivalFrequencyTooltip".Translate(), 0.1f, unit: "x");
+            body.SliderLabeled("AveragePatientsPerArrival".Translate(), ref AveragePatientsPerArrival, "0.0", 1f, 8f, "AveragePatientsPerArrivalTooltip".Translate(), 0.5f);
+            body.CheckboxLabeled("ScaleFrequencyWithFreeBeds".Translate(), ref ScaleFrequencyWithFreeBeds, "ScaleFrequencyWithFreeBedsTooltip".Translate());
+            body.CheckboxLabeled("AllowHiddenNeutralFactions".Translate(), ref AllowHiddenNeutralFactions, "AllowHiddenNeutralFactionsTooltip".Translate());
+            body.SliderLabeled("MassCasualtyIntervalDays".Translate(), ref MassCasualtyIntervalDays, "0", 1f, 30f, "MassCasualtyIntervalDaysTooltip".Translate(), 1f);
+            body.CheckboxLabeled("OnlyAcceptExecutableSurgeries".Translate(), ref OnlyAcceptExecutableSurgeries, "OnlyAcceptExecutableSurgeriesTooltip".Translate());
+            body.SliderLabeled("SurgeryMissingIngredientsMaxWaitHours".Translate(), ref SurgeryMissingIngredientsMaxWaitHours, "0", 0f, 168f, "SurgeryMissingIngredientsMaxWaitHoursTooltip".Translate(), 6f);
+        });
 
-        listingStandard.CheckboxLabeled(
-            "EnableNicheEvents".Translate(),
-            ref EnableNicheEvents,
-            "EnableNicheEventsTooltip".Translate());
-
-        if (EnableNicheEvents)
+        DrawSubGroupBox(ls, "DifficultySection".Translate(), body =>
         {
-            listingStandard.SliderLabeled(
-                "NicheEventIntervalDays".Translate(),
-                ref NicheEventIntervalDays,
-                null,
-                1f,
-                15f,
-                "NicheEventIntervalDaysTooltip".Translate(),
-                step: 1f,
-                unit: "d");
-        }
+            body.SliderLabeled("GoodwillGainMultiplier".Translate(), ref GoodwillGainMultiplier, "0%", 0f, 5f, "GoodwillGainMultiplierTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("DeathGoodwillPenalty".Translate(), ref DeathGoodwillPenalty, "0", 0f, 50f, "DeathGoodwillPenaltyTooltip".Translate(), 1f);
+            body.SliderLabeled("SurgeryFailGoodwillPenalty".Translate(), ref SurgeryFailGoodwillPenalty, "0", 0f, 30f, "SurgeryFailGoodwillPenaltyTooltip".Translate(), 1f);
+            body.SliderLabeled("DiseaseSeverityMultiplier".Translate(), ref DiseaseSeverityMultiplier, "0%", 0.25f, 3f, "DiseaseSeverityMultiplierTooltip".Translate(), 0.05f, isPercent: true);
+            body.SliderLabeled("WoundSeverityMultiplier".Translate(), ref WoundSeverityMultiplier, "0%", 0.25f, 3f, "WoundSeverityMultiplierTooltip".Translate(), 0.05f, isPercent: true);
+        });
+    }
 
-        listingStandard.CheckboxLabeled(
-            "EnableHospitalCharters".Translate(),
-            ref EnableHospitalCharters,
-            "EnableHospitalChartersTooltip".Translate());
+    private void DrawCategory_EconomyBank(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_EconomyBank");
 
-        listingStandard.CheckboxLabeled(
-            "EnableAlliedDefense".Translate(),
-            ref EnableAlliedDefense,
-            "EnableAlliedDefenseTooltip".Translate());
-
-        if (EnableAlliedDefense)
+        DrawSubGroupBox(ls, "EconomySection".Translate(), body =>
         {
-            listingStandard.SliderLabeled(
-                "AlliedReinforcementCooldownDays".Translate(),
-                ref AlliedReinforcementCooldownDays,
-                null,
-                1f,
-                15f,
-                "AlliedReinforcementCooldownDaysTooltip".Translate(),
-                step: 1f,
-                unit: "d");
-        }
-
-        listingStandard.CheckboxLabeled(
-            "EnableMedicalAcademy".Translate(),
-            ref EnableMedicalAcademy,
-            "EnableMedicalAcademyTooltip".Translate());
-
-        listingStandard.CheckboxLabeled(
-            "EnableFactionContracts".Translate(),
-            ref EnableFactionContracts,
-            "EnableFactionContractsTooltip".Translate());
-
-        listingStandard.CheckboxLabeled(
-            "EnablePanoramicVisuals".Translate(),
-            ref EnablePanoramicVisuals,
-            "EnablePanoramicVisualsTooltip".Translate());
-
-        if (EnablePanoramicVisuals)
-        {
-            listingStandard.CheckboxLabeled(
-                "ShowPatientBadges".Translate(),
-                ref ShowPatientBadges,
-                "ShowPatientBadgesTooltip".Translate());
-
-            listingStandard.CheckboxLabeled(
-                "ShowStaffBadges".Translate(),
-                ref ShowStaffBadges,
-                "ShowStaffBadgesTooltip".Translate());
-
-            listingStandard.CheckboxLabeled(
-                "ShowEmotionBubbles".Translate(),
-                ref ShowEmotionBubbles,
-                "ShowEmotionBubblesTooltip".Translate());
-
-            listingStandard.SliderLabeled(
-                "EmotionBubbleCooldownSeconds".Translate(),
-                ref EmotionBubbleCooldownSeconds,
-                null,
-                0f,
-                30f,
-                "EmotionBubbleCooldownSecondsTooltip".Translate(),
-                step: 1f,
-                unit: "s");
-
-            listingStandard.CheckboxLabeled(
-                "ShowRoomQualityAlerts".Translate(),
-                ref ShowRoomQualityAlerts,
-                "ShowRoomQualityAlertsTooltip".Translate());
-        }
-
-        listingStandard.CheckboxLabeled(
-            "EnableStaffSchedule".Translate(),
-            ref EnableStaffSchedule,
-            "EnableStaffScheduleTooltip".Translate());
-
-        listingStandard.CheckboxLabeled(
-            "EnableClinicalStagingAndReception".Translate(),
-            ref EnableClinicalStagingAndReception,
-            "EnableClinicalStagingAndReceptionTooltip".Translate());
-
-        if (EnableClinicalStagingAndReception)
-        {
-            listingStandard.SliderLabeled(
-                "ReceptionCheckInDurationSeconds".Translate(),
-                ref ReceptionCheckInDurationSeconds,
-                null,
-                1f,
-                20f,
-                "ReceptionCheckInDurationSecondsTooltip".Translate(),
-                step: 1f,
-                unit: "s");
-
-            listingStandard.CheckboxLabeled(
-                "EmergenciesBypassReception".Translate(),
-                ref EmergenciesBypassReception,
-                "EmergenciesBypassReceptionTooltip".Translate());
-
-            listingStandard.CheckboxLabeled(
-                "EnableWaitingRoomContagion".Translate(),
-                ref EnableWaitingRoomContagion,
-                "EnableWaitingRoomContagionTooltip".Translate());
-
-            if (EnableWaitingRoomContagion)
-            {
-                listingStandard.SliderLabeled(
-                    "WaitingRoomContagionChance".Translate(),
-                    ref WaitingRoomContagionChance,
-                    null,
-                    0f,
-                    0.50f,
-                    "WaitingRoomContagionChanceTooltip".Translate(),
-                    step: 0.05f,
-                    isPercent: true);
-            }
-
-            listingStandard.CheckboxLabeled(
-                "EnableWaitingRoomVomit".Translate(),
-                ref EnableWaitingRoomVomit,
-                "EnableWaitingRoomVomitTooltip".Translate());
-
-            if (EnableWaitingRoomVomit)
-            {
-                listingStandard.SliderLabeled(
-                    "WaitingRoomVomitBaseChance".Translate(),
-                    ref WaitingRoomVomitBaseChance,
-                    null,
-                    0f,
-                    0.30f,
-                    "WaitingRoomVomitBaseChanceTooltip".Translate(),
-                    step: 0.02f,
-                    isPercent: true);
-            }
-        }
-
-        listingStandard.CheckboxLabeled(
-            "EnableWheelchairs".Translate(),
-            ref EnableWheelchairs,
-            "EnableWheelchairsTooltip".Translate());
-
-        listingStandard.CheckboxLabeled(
-            "EnableCompanions".Translate(),
-            ref EnableCompanions,
-            "EnableCompanionsTooltip".Translate());
-
-        if (EnableCompanions)
-        {
-            listingStandard.SliderLabeled(
-                "CompanionArrivalChance".Translate(),
-                ref CompanionArrivalChance,
-                null,
-                0.05f,
-                1.0f,
-                "CompanionArrivalChanceTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-
-            listingStandard.SliderLabeled(
-                "VisitingHoursStart".Translate(),
-                ref VisitingHoursStart,
-                null,
-                0f,
-                23f,
-                "VisitingHoursStartTooltip".Translate(),
-                step: 1f,
-                unit: "h");
-
-            listingStandard.SliderLabeled(
-                "VisitingHoursEnd".Translate(),
-                ref VisitingHoursEnd,
-                null,
-                1f,
-                24f,
-                "VisitingHoursEndTooltip".Translate(),
-                step: 1f,
-                unit: "h");
-
-            listingStandard.CheckboxLabeled(
-                "EnableCompanionGriefOutburst".Translate(),
-                ref EnableCompanionGriefOutburst,
-                "EnableCompanionGriefOutburstTooltip".Translate());
-        }
-
-        listingStandard.CheckboxLabeled(
-            "EnablePsychiatricContainment".Translate(),
-            ref EnablePsychiatricContainment,
-            "EnablePsychiatricContainmentTooltip".Translate());
-
-        if (EnablePsychiatricContainment)
-        {
-            listingStandard.SliderLabeled(
-                "CalmingShotDurationHours".Translate(),
-                ref CalmingShotDurationHours,
-                null,
-                4f,
-                36f,
-                "CalmingShotDurationHoursTooltip".Translate(),
-                step: 2f,
-                unit: "h");
-
-            listingStandard.SliderLabeled(
-                "RestraintWearRateMultiplier".Translate(),
-                ref RestraintWearRateMultiplier,
-                null,
-                0.25f,
-                3.0f,
-                "RestraintWearRateMultiplierTooltip".Translate(),
-                step: 0.25f,
-                isPercent: true);
-
-            listingStandard.CheckboxLabeled(
-                "AllowRestrainColonists".Translate(),
-                ref AllowRestrainColonists,
-                "AllowRestrainColonistsTooltip".Translate());
-        }
-
-        listingStandard.CheckboxLabeled(
-            "EnableHospitalPharmacy".Translate(),
-            ref EnableHospitalPharmacy,
-            "EnableHospitalPharmacyTooltip".Translate());
-
-        if (EnableHospitalPharmacy)
-        {
-            listingStandard.CheckboxLabeled(
-                "AutoAdministerImmunitySerum".Translate(),
-                ref AutoAdministerImmunitySerum,
-                "AutoAdministerImmunitySerumTooltip".Translate());
-        }
-
-        listingStandard.GapLine();
-        listingStandard.CheckboxLabeled("ShowMessageAtArrival".Translate(), ref ShowMessageAtArrival, "ShowMessageAtArrivalTooltip".Translate());
-        listingStandard.CheckboxLabeled("PreventIncapacitatedArrivals".Translate(), ref PreventIncapacitatedArrivals, "PreventIncapacitatedArrivalsTooltip".Translate());
-        listingStandard.CheckboxLabeled("PreventPatientsFromJoining".Translate(), ref PreventPatientsFromJoining, "PreventPatientsFromJoiningTooltip".Translate());
-        listingStandard.CheckboxLabeled("EnableDebugLogging".Translate(), ref EnableDebugLogging, "EnableDebugLoggingTooltip".Translate());
-
-        // --- Patient Arrivals ---
-        listingStandard.GapLine();
-        Text.Font = GameFont.Medium;
-        listingStandard.Label("PatientArrivalSettings".Translate());
-        Text.Font = GameFont.Small;
-
-        listingStandard.SliderLabeled(
-            "PatientArrivalFrequencyMultiplier".Translate(),
-            ref PatientArrivalFrequencyMultiplier,
-            null,
-            0.1f,
-            20f,
-            "PatientArrivalFrequencyMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "AveragePatientsPerArrival".Translate(),
-            ref AveragePatientsPerArrival,
-            null,
-            1f,
-            10f,
-            "AveragePatientsPerArrivalTooltip".Translate(),
-            step: 0.5f);
-
-        listingStandard.CheckboxLabeled(
-            "ScaleFrequencyWithFreeBeds".Translate(),
-            ref ScaleFrequencyWithFreeBeds,
-            "ScaleFrequencyWithFreeBedsTooltip".Translate());
-
-        listingStandard.CheckboxLabeled(
-            "AllowHiddenNeutralFactions".Translate(),
-            ref AllowHiddenNeutralFactions,
-            "AllowHiddenNeutralFactionsTooltip".Translate());
-
-        listingStandard.SliderLabeled(
-            "MassCasualtyIntervalDays".Translate(),
-            ref MassCasualtyIntervalDays,
-            null,
-            1f,
-            30f,
-            "MassCasualtyIntervalDaysTooltip".Translate(),
-            step: 1f,
-            unit: "d");
-
-        listingStandard.CheckboxLabeled(
-            "OnlyAcceptExecutableSurgeries".Translate(),
-            ref OnlyAcceptExecutableSurgeries,
-            "OnlyAcceptExecutableSurgeriesTooltip".Translate());
-
-        listingStandard.SliderLabeled(
-            "SurgeryMissingIngredientsMaxWaitHours".Translate(),
-            ref SurgeryMissingIngredientsMaxWaitHours,
-            null,
-            0f,
-            240f,
-            "SurgeryMissingIngredientsMaxWaitHoursTooltip".Translate(),
-            step: 6f,
-            unit: "h");
-
-        // --- Economy & Billing ---
-        listingStandard.GapLine();
-        Text.Font = GameFont.Medium;
-        listingStandard.Label("EconomySettings".Translate());
-        Text.Font = GameFont.Small;
-
-        listingStandard.SliderLabeled(
-            "SilverMultiplier".Translate(),
-            ref SilverMultiplier,
-            null,
-            0f,
-            50f,
-            "SilverMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "SurgerySilverMultiplier".Translate(),
-            ref SurgerySilverMultiplier,
-            null,
-            0f,
-            50f,
-            "SurgerySilverMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "StandardCareSilverMultiplier".Translate(),
-            ref StandardCareSilverMultiplier,
-            null,
-            0f,
-            50f,
-            "StandardCareSilverMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "SupplyMarkupPercent".Translate(),
-            ref SupplyMarkupPercent,
-            null,
-            0f,
-            10f,
-            "SupplyMarkupPercentTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "BaseConsultationFee".Translate(),
-            ref BaseConsultationFee,
-            null,
-            0f,
-            10000f,
-            "BaseConsultationFeeTooltip".Translate(),
-            step: 10f);
-
-        listingStandard.SliderLabeled(
-            "BedCostPerDay".Translate(),
-            ref BedCostPerDay,
-            null,
-            0f,
-            10000f,
-            "BedCostPerDayTooltip".Translate(),
-            step: 10f);
-
-        listingStandard.SliderLabeled(
-            "PatientGiftChance".Translate(),
-            ref PatientGiftChance,
-            null,
-            0f,
-            5f,
-            "PatientGiftChanceTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
+            body.SliderLabeled("SilverMultiplier".Translate(), ref SilverMultiplier, "0%", 0f, 5f, "SilverMultiplierTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("StandardCareSilverMultiplier".Translate(), ref StandardCareSilverMultiplier, "0%", 0f, 10f, "StandardCareSilverMultiplierTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("SurgerySilverMultiplier".Translate(), ref SurgerySilverMultiplier, "0%", 0f, 10f, "SurgerySilverMultiplierTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("SupplyMarkupPercent".Translate(), ref SupplyMarkupPercent, "0%", 0f, 3f, "SupplyMarkupPercentTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("BaseConsultationFee".Translate(), ref BaseConsultationFee, "0", 0f, 1000f, "BaseConsultationFeeTooltip".Translate(), 25f);
+            body.SliderLabeled("BedCostPerDay".Translate(), ref BedCostPerDay, "0", 0f, 500f, "BedCostPerDayTooltip".Translate(), 10f);
+            body.SliderLabeled("PatientGiftChance".Translate(), ref PatientGiftChance, "0%", 0f, 1f, "PatientGiftChanceTooltip".Translate(), 0.05f, isPercent: true);
+        });
 
         if (VteBankUtility.IsAvailable)
         {
-            listingStandard.GapLine();
-            Text.Font = GameFont.Medium;
-            listingStandard.Label("VteBankSettings".Translate());
-            Text.Font = GameFont.Small;
-
-            listingStandard.CheckboxLabeled(
-                "EnableVteBankIntegration".Translate(),
-                ref EnableVteBankIntegration,
-                "EnableVteBankIntegrationTooltip".Translate());
-
-            if (EnableVteBankIntegration)
+            DrawModuleCard(ls, "EnableVteBankIntegration", "EnableVteBankIntegrationTooltip", ref EnableVteBankIntegration, body =>
             {
-                listingStandard.CheckboxLabeled(
-                    "VteDepositPatientPayments".Translate(),
-                    ref VteDepositPatientPayments,
-                    "VteDepositPatientPaymentsTooltip".Translate());
-
-                listingStandard.CheckboxLabeled(
-                    "VteDepositContractPayouts".Translate(),
-                    ref VteDepositContractPayouts,
-                    "VteDepositContractPayoutsTooltip".Translate());
-
-                listingStandard.CheckboxLabeled(
-                    "VteDepositInspectionGrants".Translate(),
-                    ref VteDepositInspectionGrants,
-                    "VteDepositInspectionGrantsTooltip".Translate());
-
-                listingStandard.CheckboxLabeled(
-                    "VteDepositAcademyTuition".Translate(),
-                    ref VteDepositAcademyTuition,
-                    "VteDepositAcademyTuitionTooltip".Translate());
-
-                listingStandard.CheckboxLabeled(
-                    "VtePayAcademyWorkshops".Translate(),
-                    ref VtePayAcademyWorkshops,
-                    "VtePayAcademyWorkshopsTooltip".Translate());
-
-                listingStandard.CheckboxLabeled(
-                    "VteApplyBankFees".Translate(),
-                    ref VteApplyBankFees,
-                    "VteApplyBankFeesTooltip".Translate());
-
-                listingStandard.CheckboxLabeled(
-                    "VteRequireTradingTerminal".Translate(),
-                    ref VteRequireTradingTerminal,
-                    "VteRequireTradingTerminalTooltip".Translate());
-            }
+                body.CheckboxLabeled("VteDepositPatientPayments".Translate(), ref VteDepositPatientPayments);
+                body.CheckboxLabeled("VteDepositContractPayouts".Translate(), ref VteDepositContractPayouts);
+                body.CheckboxLabeled("VteDepositInspectionGrants".Translate(), ref VteDepositInspectionGrants);
+                body.CheckboxLabeled("VteDepositAcademyTuition".Translate(), ref VteDepositAcademyTuition);
+                body.CheckboxLabeled("VtePayAcademyWorkshops".Translate(), ref VtePayAcademyWorkshops);
+                body.CheckboxLabeled("VteApplyBankFees".Translate(), ref VteApplyBankFees);
+                body.CheckboxLabeled("VteRequireTradingTerminal".Translate(), ref VteRequireTradingTerminal);
+            });
         }
-
-        // --- Chaos Mode ---
-        listingStandard.GapLine();
-        Text.Font = GameFont.Medium;
-        listingStandard.Label("ChaosModeSettings".Translate());
-        Text.Font = GameFont.Small;
-
-        listingStandard.CheckboxLabeled(
-            "ChaosModeEnabled".Translate(),
-            ref ChaosModeEnabled,
-            "ChaosModeEnabledTooltip".Translate());
-
-        if (ChaosModeEnabled)
-        {
-            listingStandard.SliderLabeled(
-                "ChaosOverbookingPercent".Translate(),
-                ref ChaosOverbookingPercent,
-                null,
-                0f,
-                10f,
-                "ChaosOverbookingPercentTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-
-            listingStandard.SliderLabeled(
-                "ChaosPaymentBonus".Translate(),
-                ref ChaosPaymentBonus,
-                null,
-                0f,
-                5f,
-                "ChaosPaymentBonusTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-
-            listingStandard.SliderLabeled(
-                "ChaosGoodwillGainBonus".Translate(),
-                ref ChaosGoodwillGainBonus,
-                null,
-                0f,
-                5f,
-                "ChaosGoodwillGainBonusTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-
-            listingStandard.SliderLabeled(
-                "ChaosGoodwillLossPenalty".Translate(),
-                ref ChaosGoodwillLossPenalty,
-                null,
-                0f,
-                5f,
-                "ChaosGoodwillLossPenaltyTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-
-            listingStandard.SliderLabeled(
-                "ChaosDoctorFatiguePercent".Translate(),
-                ref ChaosDoctorFatiguePercent,
-                null,
-                0f,
-                5f,
-                "ChaosDoctorFatiguePercentTooltip".Translate(),
-                step: 0.05f,
-                isPercent: true);
-        }
-
-        // --- Difficulty ---
-        listingStandard.GapLine();
-        Text.Font = GameFont.Medium;
-        listingStandard.Label("DifficultySettings".Translate());
-        Text.Font = GameFont.Small;
-
-        listingStandard.SliderLabeled(
-            "GoodwillGainMultiplier".Translate(),
-            ref GoodwillGainMultiplier,
-            null,
-            0f,
-            3f,
-            "GoodwillGainMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "DeathGoodwillPenalty".Translate(),
-            ref DeathGoodwillPenalty,
-            null,
-            0f,
-            50f,
-            "DeathGoodwillPenaltyTooltip".Translate(),
-            step: 1f);
-
-        listingStandard.SliderLabeled(
-            "SurgeryFailGoodwillPenalty".Translate(),
-            ref SurgeryFailGoodwillPenalty,
-            null,
-            0f,
-            50f,
-            "SurgeryFailGoodwillPenaltyTooltip".Translate(),
-            step: 1f);
-
-        listingStandard.SliderLabeled(
-            "DiseaseSeverityMultiplier".Translate(),
-            ref DiseaseSeverityMultiplier,
-            null,
-            0.25f,
-            2f,
-            "DiseaseSeverityMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.SliderLabeled(
-            "WoundSeverityMultiplier".Translate(),
-            ref WoundSeverityMultiplier,
-            null,
-            0.25f,
-            2f,
-            "WoundSeverityMultiplierTooltip".Translate(),
-            step: 0.05f,
-            isPercent: true);
-
-        listingStandard.Gap();
-        if (listingStandard.ButtonText("ResetToDefaults".Translate(), widthPct: 0.35f))
-        {
-            ResetToDefaults();
-        }
-
-        listingStandard.End();
-        Widgets.EndScrollView();
     }
 
-    private void ResetToDefaults()
+    private void DrawCategory_ReputationAlignment(Listing_Standard ls)
     {
+        DrawSectionHeader(ls, "HospitalSettingsCat_ReputationAlignment");
+
+        DrawModuleCard(ls, "EnableReputationSystem", "EnableReputationSystemTooltip", ref EnableReputationSystem, body =>
+        {
+            body.SliderLabeled("ReputationXpMultiplier".Translate(), ref ReputationXpMultiplier, "0%", 0.25f, 3f, "ReputationXpMultiplierTooltip".Translate(), 0.05f, isPercent: true);
+        });
+
+        DrawModuleCard(ls, "EnableAlignmentSystem", "EnableAlignmentSystemTooltip", ref EnableAlignmentSystem, body =>
+        {
+            body.SliderLabeled("AlignmentCheapBillMax".Translate(), ref AlignmentCheapBillMax, "0", 20f, 400f, "AlignmentCheapBillMaxTooltip".Translate(), 10f);
+            body.SliderLabeled("AlignmentExpensiveBillMin".Translate(), ref AlignmentExpensiveBillMin, "0", 200f, 2000f, "AlignmentExpensiveBillMinTooltip".Translate(), 25f);
+            body.SliderLabeled("AlignmentHighConsultationFeeMin".Translate(), ref AlignmentHighConsultationFeeMin, "0", 50f, 800f, "AlignmentHighConsultationFeeMinTooltip".Translate(), 25f);
+            body.SliderLabeled("AlignmentHighBedCostMin".Translate(), ref AlignmentHighBedCostMin, "0", 20f, 400f, "AlignmentHighBedCostMinTooltip".Translate(), 10f);
+        });
+
+        DrawModuleCard(ls, "EnableSpecializations", "EnableSpecializationsTooltip", ref EnableSpecializations, body =>
+        {
+            body.SliderLabeled("SpecializationRespecCooldownDays".Translate(), ref SpecializationRespecCooldownDays, "0", 1f, 60f, "SpecializationRespecCooldownDaysTooltip".Translate(), 1f);
+        });
+
+        DrawModuleCard(ls, "EnableAlignmentExclusives", "EnableAlignmentExclusivesTooltip", ref EnableAlignmentExclusives);
+    }
+
+    private void DrawCategory_ClinicalOperations(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_ClinicalOperations");
+
+        DrawModuleCard(ls, "EnableRoomTiersAndWards", "EnableRoomTiersAndWardsTooltip", ref EnableRoomTiersAndWards);
+        DrawModuleCard(ls, "EnableStaffSchedule", "EnableStaffScheduleTooltip", ref EnableStaffSchedule);
+
+        DrawModuleCard(ls, "EnableClinicalStagingAndReception", "EnableClinicalStagingAndReceptionTooltip", ref EnableClinicalStagingAndReception, body =>
+        {
+            body.SliderLabeled("ReceptionCheckInDurationSeconds".Translate(), ref ReceptionCheckInDurationSeconds, "0.0s", 1f, 20f, "ReceptionCheckInDurationSecondsTooltip".Translate(), 0.5f, unit: "s");
+            body.CheckboxLabeled("EmergenciesBypassReception".Translate(), ref EmergenciesBypassReception, "EmergenciesBypassReceptionTooltip".Translate());
+            body.CheckboxLabeled("EnableWaitingRoomContagion".Translate(), ref EnableWaitingRoomContagion, "EnableWaitingRoomContagionTooltip".Translate());
+            if (EnableWaitingRoomContagion)
+            {
+                body.SliderLabeled("WaitingRoomContagionChance".Translate(), ref WaitingRoomContagionChance, "0%", 0f, 0.60f, "WaitingRoomContagionChanceTooltip".Translate(), 0.01f, isPercent: true);
+            }
+            body.CheckboxLabeled("EnableWaitingRoomVomit".Translate(), ref EnableWaitingRoomVomit, "EnableWaitingRoomVomitTooltip".Translate());
+            if (EnableWaitingRoomVomit)
+            {
+                body.SliderLabeled("WaitingRoomVomitBaseChance".Translate(), ref WaitingRoomVomitBaseChance, "0%", 0f, 0.35f, "WaitingRoomVomitBaseChanceTooltip".Translate(), 0.01f, isPercent: true);
+            }
+        });
+
+        DrawModuleCard(ls, "EnableBloodTransfusions", "EnableBloodTransfusionsTooltip", ref EnableBloodTransfusions, body =>
+        {
+            body.SliderLabeled("AutoTransfusionBloodLossThreshold".Translate(), ref AutoTransfusionBloodLossThreshold, "0%", 0.10f, 0.80f, "AutoTransfusionBloodLossThresholdTooltip".Translate(), 0.05f, isPercent: true);
+        });
+
+        DrawModuleCard(ls, "EnableWheelchairs", "EnableWheelchairsTooltip", ref EnableWheelchairs);
+    }
+
+    private void DrawCategory_CompanionsRehabPharmacy(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_CompanionsRehabPharmacy");
+
+        DrawModuleCard(ls, "EnableCompanions", "EnableCompanionsTooltip", ref EnableCompanions, body =>
+        {
+            body.SliderLabeled("CompanionArrivalChance".Translate(), ref CompanionArrivalChance, "0%", 0f, 1f, "CompanionArrivalChanceTooltip".Translate(), 0.05f, isPercent: true);
+            body.SliderLabeled("VisitingHoursStart".Translate(), ref VisitingHoursStart, "0", 0f, 23f, "VisitingHoursStartTooltip".Translate(), 1f);
+            body.SliderLabeled("VisitingHoursEnd".Translate(), ref VisitingHoursEnd, "0", 0f, 23f, "VisitingHoursEndTooltip".Translate(), 1f);
+            body.CheckboxLabeled("EnableCompanionGriefOutburst".Translate(), ref EnableCompanionGriefOutburst, "EnableCompanionGriefOutburstTooltip".Translate());
+        });
+
+        DrawModuleCard(ls, "EnablePsychiatricContainment", "EnablePsychiatricContainmentTooltip", ref EnablePsychiatricContainment, body =>
+        {
+            body.SliderLabeled("CalmingShotDurationHours".Translate(), ref CalmingShotDurationHours, "0.0h", 2f, 48f, "CalmingShotDurationHoursTooltip".Translate(), 1f, unit: "h");
+            body.SliderLabeled("RestraintWearRateMultiplier".Translate(), ref RestraintWearRateMultiplier, "0%", 0.25f, 3f, "RestraintWearRateMultiplierTooltip".Translate(), 0.05f, isPercent: true);
+            body.CheckboxLabeled("AllowRestrainColonists".Translate(), ref AllowRestrainColonists, "AllowRestrainColonistsTooltip".Translate());
+        });
+
+        DrawModuleCard(ls, "EnableHospitalPharmacy", "EnableHospitalPharmacyTooltip", ref EnableHospitalPharmacy, body =>
+        {
+            body.CheckboxLabeled("AutoAdministerImmunitySerum".Translate(), ref AutoAdministerImmunitySerum, "AutoAdministerImmunitySerumTooltip".Translate());
+        });
+    }
+
+    private void DrawCategory_InspectorGazetteInsurance(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_InspectorGazetteInsurance");
+
+        DrawModuleCard(ls, "EnablePhysicalInspector", "EnablePhysicalInspectorTooltip", ref EnablePhysicalInspector);
+
+        DrawModuleCard(ls, "EnableMedicalGazette", "EnableMedicalGazetteTooltip", ref EnableMedicalGazette, body =>
+        {
+            body.SliderLabeled("GazetteIntervalDays".Translate(), ref GazetteIntervalDays, "0", 5f, 30f, "GazetteIntervalDaysTooltip".Translate(), 1f);
+        });
+
+        DrawModuleCard(ls, "EnableHealthInsurance", "EnableHealthInsuranceTooltip", ref EnableHealthInsurance, body =>
+        {
+            body.SliderLabeled("InsuranceBasicFee".Translate(), ref InsuranceBasicFee, "0", 50f, 1500f, null, 25f);
+            body.SliderLabeled("InsuranceIntermediateFee".Translate(), ref InsuranceIntermediateFee, "0", 100f, 2500f, null, 25f);
+            body.SliderLabeled("InsuranceExecutiveFee".Translate(), ref InsuranceExecutiveFee, "0", 200f, 4000f, null, 50f);
+            body.SliderLabeled("InsurancePremiumFee".Translate(), ref InsurancePremiumFee, "0", 400f, 6000f, null, 50f);
+            body.Gap(4f);
+            body.SliderLabeled("InsuranceBasicCommonDiscount".Translate(), ref InsuranceBasicCommonDiscount, "0%", 0f, 0.90f, null, 0.05f, isPercent: true);
+            body.SliderLabeled("InsuranceIntermediateCommonDiscount".Translate(), ref InsuranceIntermediateCommonDiscount, "0%", 0f, 0.90f, null, 0.05f, isPercent: true);
+            body.SliderLabeled("InsuranceExecutiveCommonDiscount".Translate(), ref InsuranceExecutiveCommonDiscount, "0%", 0f, 0.90f, null, 0.05f, isPercent: true);
+            body.SliderLabeled("InsurancePremiumCommonDiscount".Translate(), ref InsurancePremiumCommonDiscount, "0%", 0f, 0.95f, null, 0.05f, isPercent: true);
+            body.Gap(4f);
+            body.SliderLabeled("InsuranceSurgerySuppliesCopay".Translate(), ref InsuranceSurgerySuppliesCopay, "0%", 0.20f, 1.0f, "InsuranceSurgerySuppliesCopayTooltip".Translate(), 0.05f, isPercent: true);
+        });
+    }
+
+    private void DrawCategory_EventsChaosVisuals(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_EventsChaosVisuals");
+
+        DrawModuleCard(ls, "EnableNicheEvents", "EnableNicheEventsTooltip", ref EnableNicheEvents, body =>
+        {
+            body.SliderLabeled("NicheEventIntervalDays".Translate(), ref NicheEventIntervalDays, "0", 1f, 20f, "NicheEventIntervalDaysTooltip".Translate(), 1f);
+        });
+
+        DrawModuleCard(ls, "EnableHospitalCharters", "EnableHospitalChartersTooltip", ref EnableHospitalCharters);
+
+        DrawModuleCard(ls, "EnableAlliedDefense", "EnableAlliedDefenseTooltip", ref EnableAlliedDefense, body =>
+        {
+            body.SliderLabeled("AlliedReinforcementCooldownDays".Translate(), ref AlliedReinforcementCooldownDays, "0", 1f, 15f, "AlliedReinforcementCooldownDaysTooltip".Translate(), 1f);
+        });
+
+        DrawModuleCard(ls, "EnableMedicalAcademy", "EnableMedicalAcademyTooltip", ref EnableMedicalAcademy);
+        DrawModuleCard(ls, "EnableFactionContracts", "EnableFactionContractsTooltip", ref EnableFactionContracts);
+
+        DrawModuleCard(ls, "ChaosModeEnabled", "ChaosModeEnabledTooltip", ref ChaosModeEnabled, body =>
+        {
+            body.SliderLabeled("ChaosOverbookingPercent".Translate(), ref ChaosOverbookingPercent, "0%", 0f, 2f, "ChaosOverbookingPercentTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("ChaosPaymentBonus".Translate(), ref ChaosPaymentBonus, "0%", 0f, 2f, "ChaosPaymentBonusTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("ChaosGoodwillGainBonus".Translate(), ref ChaosGoodwillGainBonus, "0%", 0f, 2f, "ChaosGoodwillGainBonusTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("ChaosGoodwillLossPenalty".Translate(), ref ChaosGoodwillLossPenalty, "0%", 0f, 2f, "ChaosGoodwillLossPenaltyTooltip".Translate(), 0.1f, isPercent: true);
+            body.SliderLabeled("ChaosDoctorFatiguePercent".Translate(), ref ChaosDoctorFatiguePercent, "0%", 0f, 1.5f, "ChaosDoctorFatiguePercentTooltip".Translate(), 0.1f, isPercent: true);
+        });
+
+        DrawModuleCard(ls, "EnablePanoramicVisuals", "EnablePanoramicVisualsTooltip", ref EnablePanoramicVisuals, body =>
+        {
+            body.CheckboxLabeled("ShowPatientBadges".Translate(), ref ShowPatientBadges, "ShowPatientBadgesTooltip".Translate());
+            body.CheckboxLabeled("ShowStaffBadges".Translate(), ref ShowStaffBadges, "ShowStaffBadgesTooltip".Translate());
+            body.CheckboxLabeled("ShowEmotionBubbles".Translate(), ref ShowEmotionBubbles, "ShowEmotionBubblesTooltip".Translate());
+            if (ShowEmotionBubbles)
+            {
+                body.SliderLabeled("EmotionBubbleCooldownSeconds".Translate(), ref EmotionBubbleCooldownSeconds, "0s", 0f, 30f, "EmotionBubbleCooldownSecondsTooltip".Translate(), 1f, unit: "s");
+            }
+            body.CheckboxLabeled("ShowRoomQualityAlerts".Translate(), ref ShowRoomQualityAlerts, "ShowRoomQualityAlertsTooltip".Translate());
+        });
+    }
+
+    public void ResetToDefaults()
+    {
+        ShowMessageAtArrival = false;
         PreventIncapacitatedArrivals = true;
         PreventPatientsFromJoining = true;
         PatientArrivalFrequencyMultiplier = 1f;
@@ -1019,6 +775,25 @@ public class Settings : ModSettings
         EnableHospitalPharmacy = false;
         AutoAdministerImmunitySerum = true;
 
+        EnablePhysicalInspector = false;
+        EnableMedicalGazette = false;
+        GazetteIntervalDays = 15;
+        EnableHealthInsurance = false;
+        InsuranceBasicFee = 300;
+        InsuranceIntermediateFee = 650;
+        InsuranceExecutiveFee = 1200;
+        InsurancePremiumFee = 2000;
+        InsuranceBasicCommonDiscount = 0.25f;
+        InsuranceIntermediateCommonDiscount = 0.40f;
+        InsuranceExecutiveCommonDiscount = 0.60f;
+        InsurancePremiumCommonDiscount = 0.80f;
+        InsuranceBasicSurgeryDiscount = 0f;
+        InsuranceIntermediateSurgeryDiscount = 0.15f;
+        InsuranceExecutiveSurgeryDiscount = 0.35f;
+        InsurancePremiumSurgeryDiscount = 0.60f;
+        InsuranceSurgerySuppliesCopay = 0.80f;
+        EnableAlignmentExclusives = false;
+
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         SurgeryFailGoodwillPenalty = 1;
@@ -1026,30 +801,58 @@ public class Settings : ModSettings
         WoundSeverityMultiplier = 1f;
     }
 
-    private static void DrawPresetRow(Listing_Standard listing, (string labelKey, string tooltipKey, System.Action apply)[] buttons)
+    private void EnableAllOverhaulModules()
     {
-        Rect row = listing.GetRect(30f);
-        float gap = 6f;
-        float btnWidth = (row.width - gap * (buttons.Length - 1)) / buttons.Length;
-        for (int i = 0; i < buttons.Length; i++)
+        EnableReputationSystem = true;
+        EnableAlignmentSystem = true;
+        EnableSpecializations = true;
+        EnableRoomTiersAndWards = true;
+        EnableBloodTransfusions = true;
+        EnableNicheEvents = true;
+        EnableHospitalCharters = true;
+        EnableAlliedDefense = true;
+        EnableMedicalAcademy = true;
+        EnableFactionContracts = true;
+        EnablePanoramicVisuals = true;
+        EnableStaffSchedule = true;
+        EnableClinicalStagingAndReception = true;
+        EnableWheelchairs = true;
+        EnableCompanions = true;
+        EnablePsychiatricContainment = true;
+        EnableHospitalPharmacy = true;
+        EnablePhysicalInspector = true;
+        EnableMedicalGazette = true;
+        EnableHealthInsurance = true;
+        EnableAlignmentExclusives = true;
+    }
+
+    private static void DrawPresetRow(Listing_Standard listing, (string labelKey, string tooltipKey, Action apply)[] buttons)
+    {
+        const int cols = 2;
+        const float gap = 8f;
+        int rows = Mathf.CeilToInt(buttons.Length / (float)cols);
+        for (int r = 0; r < rows; r++)
         {
-            Rect btnRect = new Rect(row.x + i * (btnWidth + gap), row.y, btnWidth, row.height);
-            string label = buttons[i].labelKey.Translate();
-            TooltipHandler.TipRegion(btnRect, buttons[i].tooltipKey.Translate());
-            if (Widgets.ButtonText(btnRect, label))
+            Rect row = listing.GetRect(32f);
+            float btnWidth = (row.width - gap * (cols - 1)) / cols;
+            for (int c = 0; c < cols; c++)
             {
-                buttons[i].apply();
-                Messages.Message("HospitalPresetApplied".Translate(label), MessageTypeDefOf.NeutralEvent, false);
+                int i = r * cols + c;
+                if (i >= buttons.Length) break;
+                Rect btnRect = new Rect(row.x + c * (btnWidth + gap), row.y, btnWidth, row.height);
+                string label = buttons[i].labelKey.Translate();
+                TooltipHandler.TipRegion(btnRect, buttons[i].tooltipKey.Translate());
+                if (Widgets.ButtonText(btnRect, label))
+                {
+                    buttons[i].apply();
+                    Messages.Message("HospitalPresetApplied".Translate(label), MessageTypeDefOf.NeutralEvent, false);
+                }
             }
+            if (r < rows - 1) listing.Gap(4f);
         }
     }
 
-    // --- Simple Mode Presets ---
-
-    private void ApplyPreset_VanillaClassic()
-    {
-        ResetToDefaults();
-    }
+    private void ApplyPreset_VanillaClassic() => ResetToDefaults();
 
     private void ApplyPreset_SteadyProfitable()
     {
@@ -1090,28 +893,10 @@ public class Settings : ModSettings
         BaseConsultationFee = 150;
     }
 
-    // --- Full Overhaul Presets ---
-
     private void ApplyPreset_CozyHaven()
     {
         ResetToDefaults();
-        EnableReputationSystem = true;
-        EnableAlignmentSystem = true;
-        EnableSpecializations = true;
-        EnableRoomTiersAndWards = true;
-        EnableBloodTransfusions = true;
-        EnableNicheEvents = true;
-        EnableHospitalCharters = true;
-        EnableAlliedDefense = true;
-        EnableMedicalAcademy = true;
-        EnableFactionContracts = true;
-        EnablePanoramicVisuals = true;
-        EnableStaffSchedule = true;
-        EnableClinicalStagingAndReception = true;
-        EnableWheelchairs = true;
-        EnableCompanions = true;
-        EnablePsychiatricContainment = true;
-        EnableHospitalPharmacy = true;
+        EnableAllOverhaulModules();
         ReputationXpMultiplier = 1.25f;
         PatientArrivalFrequencyMultiplier = 1.8f;
         AveragePatientsPerArrival = 1.5f;
@@ -1127,23 +912,7 @@ public class Settings : ModSettings
     private void ApplyPreset_WarHospital()
     {
         ResetToDefaults();
-        EnableReputationSystem = true;
-        EnableAlignmentSystem = true;
-        EnableSpecializations = true;
-        EnableRoomTiersAndWards = true;
-        EnableBloodTransfusions = true;
-        EnableNicheEvents = true;
-        EnableHospitalCharters = true;
-        EnableAlliedDefense = true;
-        EnableMedicalAcademy = true;
-        EnableFactionContracts = true;
-        EnablePanoramicVisuals = true;
-        EnableStaffSchedule = true;
-        EnableClinicalStagingAndReception = true;
-        EnableWheelchairs = true;
-        EnableCompanions = true;
-        EnablePsychiatricContainment = true;
-        EnableHospitalPharmacy = true;
+        EnableAllOverhaulModules();
         ReputationXpMultiplier = 1.25f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 3.0f;
@@ -1162,23 +931,7 @@ public class Settings : ModSettings
     private void ApplyPreset_UndergroundClinic()
     {
         ResetToDefaults();
-        EnableReputationSystem = true;
-        EnableAlignmentSystem = true;
-        EnableSpecializations = true;
-        EnableRoomTiersAndWards = true;
-        EnableBloodTransfusions = true;
-        EnableNicheEvents = true;
-        EnableHospitalCharters = true;
-        EnableAlliedDefense = true;
-        EnableMedicalAcademy = true;
-        EnableFactionContracts = true;
-        EnablePanoramicVisuals = true;
-        EnableStaffSchedule = true;
-        EnableClinicalStagingAndReception = true;
-        EnableWheelchairs = true;
-        EnableCompanions = true;
-        EnablePsychiatricContainment = true;
-        EnableHospitalPharmacy = true;
+        EnableAllOverhaulModules();
         AllowHiddenNeutralFactions = true;
         PatientArrivalFrequencyMultiplier = 2.0f;
         AveragePatientsPerArrival = 1.5f;
@@ -1193,23 +946,7 @@ public class Settings : ModSettings
     private void ApplyPreset_TotalChaos()
     {
         ResetToDefaults();
-        EnableReputationSystem = true;
-        EnableAlignmentSystem = true;
-        EnableSpecializations = true;
-        EnableRoomTiersAndWards = true;
-        EnableBloodTransfusions = true;
-        EnableNicheEvents = true;
-        EnableHospitalCharters = true;
-        EnableAlliedDefense = true;
-        EnableMedicalAcademy = true;
-        EnableFactionContracts = true;
-        EnablePanoramicVisuals = true;
-        EnableStaffSchedule = true;
-        EnableClinicalStagingAndReception = true;
-        EnableWheelchairs = true;
-        EnableCompanions = true;
-        EnablePsychiatricContainment = true;
-        EnableHospitalPharmacy = true;
+        EnableAllOverhaulModules();
         ReputationXpMultiplier = 1.5f;
         PreventIncapacitatedArrivals = false;
         PatientArrivalFrequencyMultiplier = 5.0f;

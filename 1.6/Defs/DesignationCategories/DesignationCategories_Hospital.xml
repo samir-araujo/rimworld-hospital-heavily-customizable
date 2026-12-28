@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <DesignationCategoryDef>
+    <defName>Hospital</defName>
+    <label>hospital</label>
+    <description>Hospital facilities, clinical stations, reception, waiting rooms, pharmacy, therapeutic gardens, medical spas, saunas, and specialized wards.</description>
+    <order>450</order>
+    <specialDesignatorClasses>
+      <li>Designator_Cancel</li>
+      <li>Designator_Deconstruct</li>
+    </specialDesignatorClasses>
+  </DesignationCategoryDef>
+</Defs>

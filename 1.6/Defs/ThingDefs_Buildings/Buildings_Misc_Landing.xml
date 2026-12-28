@@ -14,7 +14,7 @@
         </statBases>
         <scatterableOnMapGen>false</scatterableOnMapGen>
         <useHitPoints>False</useHitPoints>
-        <designationCategory>Misc</designationCategory>
+        <designationCategory>Hospital</designationCategory>
         <passability>Standable</passability>
         <canOverlapZones>true</canOverlapZones>
         <uiOrder>2000</uiOrder>
@@ -42,7 +42,7 @@
         </statBases>
         <scatterableOnMapGen>false</scatterableOnMapGen>
         <useHitPoints>False</useHitPoints>
-        <designationCategory>Misc</designationCategory>
+        <designationCategory>Hospital</designationCategory>
         <passability>Standable</passability>
         <canOverlapZones>true</canOverlapZones>
         <uiOrder>2001</uiOrder>

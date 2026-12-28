@@ -16,6 +16,9 @@ namespace Hospital.Utilities
         public bool HasSurgeryBed;
         public RoomEvaluation Evaluation;
         public bool HasWarning;
+        public ModularHospitalRoomType ModularRoomType = ModularHospitalRoomType.None;
+        public float ModularQualityScore;
+        public int ModularElementsCount;
     }
 
     public class HospitalRoomOverlay : ICellBoolGiver
@@ -34,6 +37,9 @@ namespace Hospital.Utilities
         public static readonly Color ColorComfortable = new Color(0.32f, 0.78f, 0.44f, 0.65f);
         public static readonly Color ColorLuxuryVip = new Color(0.95f, 0.78f, 0.22f, 0.72f);
         public static readonly Color ColorWarning = new Color(0.95f, 0.34f, 0.22f, 0.78f);
+        public static readonly Color ColorGarden = new Color(0.24f, 0.82f, 0.68f, 0.68f);
+        public static readonly Color ColorSpa = new Color(0.76f, 0.52f, 0.94f, 0.68f);
+        public static readonly Color ColorSauna = new Color(0.96f, 0.56f, 0.22f, 0.70f);
 
         public Color Color => Color.white;
 
@@ -154,6 +160,23 @@ namespace Hospital.Utilities
                 }
             }
 
+            // Also include Phase 4 Modular Rooms (Therapeutic Garden, Medical Spa, Sauna)
+            List<ModularRoomSummary> modularRooms = HospitalAlignmentExclusives.ScanModularRooms(map);
+            for (int m = 0; m < modularRooms.Count; m++)
+            {
+                ModularRoomSummary mr = modularRooms[m];
+                if (mr.Room == null || roomSnapshots.ContainsKey(mr.Room)) continue;
+                HospitalRoomSnapshot modSnap = new HospitalRoomSnapshot
+                {
+                    Room = mr.Room,
+                    ModularRoomType = mr.Type,
+                    ModularQualityScore = mr.QualityScore,
+                    ModularElementsCount = mr.KeyElementsCount
+                };
+                roomSnapshots[mr.Room] = modSnap;
+                snapshotList.Add(modSnap);
+            }
+
             for (int i = 0; i < snapshotList.Count; i++)
             {
                 HospitalRoomSnapshot snap = snapshotList[i];
@@ -162,8 +185,10 @@ namespace Hospital.Utilities
                 int sumX = 0;
                 int sumZ = 0;
                 int cellCount = 0;
+                IntVec3 firstCell = IntVec3.Invalid;
                 foreach (IntVec3 c in snap.Room.Cells)
                 {
+                    if (!firstCell.IsValid) firstCell = c;
                     cellColors[c] = col;
                     sumX += c.x;
                     sumZ += c.z;
@@ -175,7 +200,7 @@ namespace Hospital.Utilities
                     IntVec3 avg = new IntVec3(sumX / cellCount, 0, sumZ / cellCount);
                     snap.CenterCell = avg.InBounds(map) && avg.GetRoom(map) == snap.Room
                         ? avg
-                        : snap.RepresentativeBed.Position;
+                        : (snap.RepresentativeBed != null ? snap.RepresentativeBed.Position : firstCell);
                 }
             }
 
@@ -185,6 +210,15 @@ namespace Hospital.Utilities
         public static Color GetSnapshotColor(HospitalRoomSnapshot snap)
         {
             if (snap == null) return ColorBasic;
+            if (snap.ModularRoomType != ModularHospitalRoomType.None)
+            {
+                switch (snap.ModularRoomType)
+                {
+                    case ModularHospitalRoomType.TherapeuticGarden: return ColorGarden;
+                    case ModularHospitalRoomType.MedicalSpa: return ColorSpa;
+                    case ModularHospitalRoomType.Sauna: return ColorSauna;
+                }
+            }
             if (snap.HasWarning) return ColorWarning;
             switch (snap.Evaluation.Tier)
             {

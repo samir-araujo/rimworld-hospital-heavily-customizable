@@ -876,4 +876,191 @@
     <HospitalPsychiatricOutburstReason>Agitação psiquiátrica / abstinência severa</HospitalPsychiatricOutburstReason>
     <HospitalPsychiatricOutburstMessage>{0} entrou em surto psiquiátrico! A Segurança pode conter e levar à Cama de Contenção.</HospitalPsychiatricOutburstMessage>
     <HospitalRestraintEscapeMessage>{0} se soltou das amarras desgastadas! A Segurança precisa conter o paciente.</HospitalRestraintEscapeMessage>
+
+    <!-- Fase 4: Redesign Configurações, Leitos de Emergência, Inspetor Físico, Gazeta, Planos de Saúde & Exclusivos -->
+    <HospitalSettingsCat_PresetsGeneral>Presets e Geral</HospitalSettingsCat_PresetsGeneral>
+    <HospitalSettingsCat_ArrivalsDifficulty>Chegadas e Dificuldade</HospitalSettingsCat_ArrivalsDifficulty>
+    <HospitalSettingsCat_EconomyBank>Economia e Banco</HospitalSettingsCat_EconomyBank>
+    <HospitalSettingsCat_ReputationAlignment>Reputação e Alinhamento</HospitalSettingsCat_ReputationAlignment>
+    <HospitalSettingsCat_ClinicalOperations>Operação Clínica</HospitalSettingsCat_ClinicalOperations>
+    <HospitalSettingsCat_CompanionsRehabPharmacy>Acompanhantes, Rehab e Farmácia</HospitalSettingsCat_CompanionsRehabPharmacy>
+    <HospitalSettingsCat_InspectorGazetteInsurance>Inspetor, Gazeta e Planos</HospitalSettingsCat_InspectorGazetteInsurance>
+    <HospitalSettingsCat_EventsChaosVisuals>Eventos, Caos e Visual</HospitalSettingsCat_EventsChaosVisuals>
+    <HospitalSettingsGeneralMiscHeader>Comportamento Geral</HospitalSettingsGeneralMiscHeader>
+    <PatientArrivalSection>Chegada de Pacientes e Cirurgias</PatientArrivalSection>
+    <DifficultySection>Dificuldade e Penalidades</DifficultySection>
+    <EconomySection>Economia e Cobrança</EconomySection>
+    <PatientArrivalFrequency>Frequência de chegada de pacientes</PatientArrivalFrequency>
+    <PatientArrivalFrequencyTooltip>Multiplicador da frequência com que pacientes chegam ao seu hospital.</PatientArrivalFrequencyTooltip>
+
+    <CommandBedSetAsEmergencyLabel>Só Emergência</CommandBedSetAsEmergencyLabel>
+    <CommandBedSetAsEmergencyDesc>Reserva este leito exclusivamente para emergências e transbordo. Não entra na capacidade normal de chegadas (fica vazio no dia a dia) e só é usado quando todas as camas normais estiverem ocupadas ou por colonos feridos.</CommandBedSetAsEmergencyDesc>
+    <HospitalBedEmergencyInspect>Leito Reserva de Emergência (fora da capacidade normal)</HospitalBedEmergencyInspect>
+    <HospitalBedEmergencyTag>Reserva de Emergência</HospitalBedEmergencyTag>
+    <HospitalRoomsEmergencyReserveCount>{0} leito(s) de reserva de emergência</HospitalRoomsEmergencyReserveCount>
+
+    <EnablePhysicalInspector>Ativar Inspetor Sanitário Físico</EnablePhysicalInspector>
+    <EnablePhysicalInspectorTooltip>Inspeções sanitárias enviam um Inspetor físico que caminha pelas salas do hospital com bolhas de reação ao vivo. Suporta Tour Guiado, Suborno, portas de Acesso Restrito e Índice de Suspeita.</EnablePhysicalInspectorTooltip>
+    <HospitalRestrictedDoorLabel>Acesso Restrito</HospitalRestrictedDoorLabel>
+    <HospitalRestrictedDoorDesc>Oculta a sala atrás desta porta das Inspeções Sanitárias de rotina e de acompanhantes passeando. Inspetores desconfiados ainda podem tentar investigá-la.</HospitalRestrictedDoorDesc>
+    <HospitalRestrictedDoorInspect>[Acesso Restrito: oculto da inspeção de rotina]</HospitalRestrictedDoorInspect>
+    <HospitalPhysicalInspectorArrivedTitle>Inspetor Sanitário Chegou</HospitalPhysicalInspectorArrivedTitle>
+    <HospitalPhysicalInspectorArrivedText>{0} da facção {1} chegou para realizar uma inspeção física do seu hospital.\n\nVocê pode clicar com o botão direito no inspetor com um colono para oferecer um Tour Guiado (sobe a nota e reduz suspeita) ou tentar Suborno (prata, puxa para Clandestino, risco de escândalo).</HospitalPhysicalInspectorArrivedText>
+    <HospitalInspectorSuspiciousAlert>O Inspetor Sanitário {0} ficou desconfiado e está indo investigar uma área restrita! Distraia com Tour Guiado ou Suborne antes que ele chegue!</HospitalInspectorSuspiciousAlert>
+    <HospitalInspectorActionGuidedTour>Oferecer Tour Guiado a {0} (-suspeita, +nota)</HospitalInspectorActionGuidedTour>
+    <HospitalInspectorActionBribe>Subornar {0} ({1} prata, +Clandestino)</HospitalInspectorActionBribe>
+    <HospitalInspectorGuidedTourSuccess>{0} conduziu um excelente Tour Guiado para {1}, reduzindo a suspeita e elevando a nota da inspeção!</HospitalInspectorGuidedTourSuccess>
+    <HospitalInspectorBribeNotEnoughSilver>Prata insuficiente no mapa para subornar o inspetor (exige {0} prata).</HospitalInspectorBribeNotEnoughSilver>
+    <HospitalInspectorBribeAccepted>{0} aceitou discretamente {1} de prata e aprovou o hospital com nota máxima.</HospitalInspectorBribeAccepted>
+    <HospitalInspectorBribeRefused>{0} recusou o suborno indignado e vai denunciar um escândalo na Gazeta Médica da Fronteira!</HospitalInspectorBribeRefused>
+    <HospitalInspectorScandalTitle>Escândalo na Inspeção!</HospitalInspectorScandalTitle>
+    <HospitalInspectorScandalText>{0} ({1}) descobriu práticas clandestinas no seu hospital! A boa vontade caiu e a Gazeta Médica da Fronteira publicou um escândalo.</HospitalInspectorScandalText>
+    <HospitalPhysicalInspectorResultText>Inspeção física de {0} concluída!\n\nNota Final: {1}/100\nSalas Inspecionadas: {2}\nLimpeza Média: {3}  |  Beleza Média: {4}\nXP de Reputação: +{5}  |  Subsídio: {6} prata</HospitalPhysicalInspectorResultText>
+    <HospitalInspectorBadgeTip>Inspetor Sanitário: {0}\nSuspeita: {1}%  |  Salas inspecionadas: {2}</HospitalInspectorBadgeTip>
+    <HospitalInspectorInspectString>Inspetor Sanitário — Suspeita: {0}% ({1} salas inspecionadas)</HospitalInspectorInspectString>
+
+    <EnableMedicalGazette>Ativar Gazeta Médica da Fronteira</EnableMedicalGazette>
+    <EnableMedicalGazetteTooltip>Publica um jornal periódico resumindo resultados do hospital, depoimentos de ex-pacientes e efeitos temporários de imprensa (Capa de Excelência ou Escândalo).</EnableMedicalGazetteTooltip>
+    <GazetteIntervalDays>Intervalo de publicação da Gazeta (dias)</GazetteIntervalDays>
+    <GazetteIntervalDaysTooltip>Quantos dias in-game entre novas edições da Gazeta Médica da Fronteira.</GazetteIntervalDaysTooltip>
+    <HospitalTabGazetteBtn>Gazeta</HospitalTabGazetteBtn>
+    <HospitalGazette_Masthead>GAZETA MÉDICA DA FRONTEIRA</HospitalGazette_Masthead>
+    <HospitalGazette_NoIssuesYet>Nenhuma edição publicada ainda. Edições saem periodicamente ou via Dev Mode.</HospitalGazette_NoIssuesYet>
+    <HospitalGazette_IssueNumber>Edição nº {0} ({1} arquivadas)</HospitalGazette_IssueNumber>
+    <HospitalGazette_PeriodNumbers>NÚMEROS DO PERÍODO</HospitalGazette_PeriodNumbers>
+    <HospitalGazette_StatCured>Pacientes Curados: {0}</HospitalGazette_StatCured>
+    <HospitalGazette_StatDied>Óbitos Registrados: {0}</HospitalGazette_StatDied>
+    <HospitalGazette_StatSurgeries>Cirurgias Concluídas: {0}</HospitalGazette_StatSurgeries>
+    <HospitalGazette_StatInspection>Última Inspeção: {0}/100</HospitalGazette_StatInspection>
+    <HospitalGazette_EffectExcellenceActive>EFEITO DE IMPRENSA: Capa de Excelência (+18% Atratividade VIP, {0}d restantes)</HospitalGazette_EffectExcellenceActive>
+    <HospitalGazette_EffectScandalActive>EFEITO DE IMPRENSA: Escândalo Público (-20% Atratividade VIP, +25% Suspeita em Inspeções, {0}d restantes)</HospitalGazette_EffectScandalActive>
+    <HospitalGazette_EffectNone>Nenhum modificador de imprensa ativo no momento.</HospitalGazette_EffectNone>
+    <HospitalGazette_PrButton>Assessoria de Imprensa ({0} Ag)</HospitalGazette_PrButton>
+    <HospitalGazette_PrRequiresCorporate>Assessoria de Imprensa (PR) exige Alinhamento Corporativo (Nível 1+).</HospitalGazette_PrRequiresCorporate>
+    <HospitalGazette_PrNotEnoughSilver>Prata insuficiente para campanha de PR (exige {0} prata).</HospitalGazette_PrNotEnoughSilver>
+    <HospitalGazette_PrSuccess>Assessoria de Imprensa Corporativa publicou uma edição especial elogiosa por {0} prata!</HospitalGazette_PrSuccess>
+    <HospitalGazette_PrevIssue>&lt; Anterior</HospitalGazette_PrevIssue>
+    <HospitalGazette_NextIssue>Próxima &gt;</HospitalGazette_NextIssue>
+    <HospitalGazette_LetterTitle>Gazeta Médica da Fronteira — Edição nº {0}</HospitalGazette_LetterTitle>
+    <HospitalGazette_LetterText>{0}\n{1}\n\nClique no botão Gazeta na aba do Hospital para ler o jornal completo.</HospitalGazette_LetterText>
+    <HospitalGazette_AnonymousPatient>Viajante Grato da Fronteira</HospitalGazette_AnonymousPatient>
+    <HospitalGazette_Headline_Excellence>{0} ACLAMADO COMO REFERÊNCIA MÉDICA!</HospitalGazette_Headline_Excellence>
+    <HospitalGazette_Sub_Excellence>Status: {0} — Curas exemplares e alas impecáveis atraem visitantes ilustres.</HospitalGazette_Sub_Excellence>
+    <HospitalGazette_Body_Excellence>Viajantes de toda a região elogiam o trabalho de {0}. No último período, a equipe deu alta a {1} pacientes e realizou {2} cirurgias mantendo beleza média de {3} nas alas.</HospitalGazette_Body_Excellence>
+    <HospitalGazette_Quote_Excellence>Cheguei quase sem respirar e saí me sentindo da realeza. Melhor clínica da fronteira!</HospitalGazette_Quote_Excellence>
+    <HospitalGazette_Headline_Scandal>ESCÂNDALO ABALA {0}!</HospitalGazette_Headline_Scandal>
+    <HospitalGazette_Sub_Scandal>Rumores de práticas obscuras e resultados preocupantes alarmam facções vizinhas.</HospitalGazette_Sub_Scandal>
+    <HospitalGazette_Body_Scandal>Sérias dúvidas recaem sobre {0} após um período conturbado ({1} curados, {2} óbitos, {3} cirurgias). Autoridades sanitárias aumentaram a vigilância sobre a instituição.</HospitalGazette_Body_Scandal>
+    <HospitalGazette_Quote_Scandal>Eu não entraria naquelas salas trancadas nos fundos nem por toda a prata do planeta.</HospitalGazette_Quote_Scandal>
+    <HospitalGazette_Headline_Neutral>{0} MANTÉM PORTAS ABERTAS NA FRONTEIRA</HospitalGazette_Headline_Neutral>
+    <HospitalGazette_Sub_Neutral>Atendimentos regulares e rotina clínica seguem estáveis na região.</HospitalGazette_Sub_Neutral>
+    <HospitalGazette_Body_Neutral>Correspondentes relatam movimento estável em {0}, com {1} altas médicas, {2} óbitos e {3} cirurgias registradas no último ciclo.</HospitalGazette_Body_Neutral>
+    <HospitalGazette_Quote_Neutral>Lençóis limpos, mãos firmes e remédio justo quando você mais precisa.</HospitalGazette_Quote_Neutral>
+
+    <EnableHealthInsurance>Ativar Planos de Saúde em Níveis</EnableHealthInsurance>
+    <EnableHealthInsuranceTooltip>Facções pagam uma assinatura fixa por Quadrum em troca de descontos por nível e garantias de quarto (Executivo/Premium garantem Quarto Privado mesmo para não-VIPs).</EnableHealthInsuranceTooltip>
+    <InsuranceBasicFee>Plano Básico — taxa por Quadrum (prata)</InsuranceBasicFee>
+    <InsuranceIntermediateFee>Plano Intermediário — taxa por Quadrum (prata)</InsuranceIntermediateFee>
+    <InsuranceExecutiveFee>Plano Executivo — taxa por Quadrum (prata)</InsuranceExecutiveFee>
+    <InsurancePremiumFee>Plano Premium — taxa por Quadrum (prata)</InsurancePremiumFee>
+    <InsuranceBasicCommonDiscount>Plano Básico — desconto em tratamentos comuns</InsuranceBasicCommonDiscount>
+    <InsuranceIntermediateCommonDiscount>Plano Intermediário — desconto em comuns</InsuranceIntermediateCommonDiscount>
+    <InsuranceExecutiveCommonDiscount>Plano Executivo — desconto em comuns</InsuranceExecutiveCommonDiscount>
+    <InsurancePremiumCommonDiscount>Plano Premium — desconto em comuns</InsurancePremiumCommonDiscount>
+    <InsuranceSurgerySuppliesCopay>Coparticipação do paciente em insumos cirúrgicos caros</InsuranceSurgerySuppliesCopay>
+    <InsuranceSurgerySuppliesCopayTooltip>Parcela mínima da conta cirúrgica (próteses/biônicos/órgãos) sempre paga pelo paciente, evitando prejuízo absurdo por sinistro.</InsuranceSurgerySuppliesCopayTooltip>
+    <HospitalInsurance_Basic>Básico</HospitalInsurance_Basic>
+    <HospitalInsurance_Intermediate>Intermediário</HospitalInsurance_Intermediate>
+    <HospitalInsurance_Executive>Executivo</HospitalInsurance_Executive>
+    <HospitalInsurance_Premium>Premium</HospitalInsurance_Premium>
+    <HospitalInsurance_SectionTitle>Planos de Saúde em Níveis ({0}/{1})</HospitalInsurance_SectionTitle>
+    <HospitalInsurance_EnrollBtn>Contratar Plano</HospitalInsurance_EnrollBtn>
+    <HospitalInsurance_PlanStatsLine>Desconto: {0}  |  Renova em: {1}d  |  Nota média: {2}</HospitalInsurance_PlanStatsLine>
+    <HospitalInsurance_Enrolled>{0} contratou o Plano de Saúde {1} ({2} prata/Quadrum).</HospitalInsurance_Enrolled>
+    <HospitalInsurance_Upgraded>{0} ficou tão satisfeita com o atendimento que fez upgrade para o Plano {1}!</HospitalInsurance_Upgraded>
+    <HospitalInsurance_CancelledTitle>Plano de Saúde Cancelado ({0})</HospitalInsurance_CancelledTitle>
+    <HospitalInsurance_CancelledText>{0} cancelou o Plano de Saúde {1} devido à baixa satisfação dos conveniados (nota média {2}).</HospitalInsurance_CancelledText>
+    <HospitalInsurance_RenewedBank>{0} renovou o Plano {1} — {2} depositados no {3}.</HospitalInsurance_RenewedBank>
+    <HospitalInsurance_RenewedDrop>{0} renovou o Plano {1} — {2} prata entregue por cápsula.</HospitalInsurance_RenewedDrop>
+
+    <EnableAlignmentExclusives>Ativar Exclusivos por Alinhamento e Salas Modulares</EnableAlignmentExclusives>
+    <EnableAlignmentExclusivesTooltip>Desbloqueia Jardins Terapêuticos, Spas Médicos e Saunas modulares, Estação de Doações, Terminal de Condicionamento Clandestino, políticas de alinhamento, receitas exclusivas da Farmácia e Nave Orbital de Escravos via Comms Console.</EnableAlignmentExclusivesTooltip>
+    <HospitalTabAlignmentPoliciesBtn>Políticas</HospitalTabAlignmentPoliciesBtn>
+    <HospitalPolicy_AltruisticShelter>Ala de Abrigo Altruísta (+XP e Boa Vontade)</HospitalPolicy_AltruisticShelter>
+    <HospitalPolicy_CorporateConcierge>Concierge VIP Corporativo (+15% conta VIP)</HospitalPolicy_CorporateConcierge>
+    <HospitalPolicy_ClandestineProlong>Prolongamento Artificial de Estadia (+12% conta, +Clandestino)</HospitalPolicy_ClandestineProlong>
+    <HospitalPolicy_ClandestineRelapse>Protocolo de Recaída (retorno recorrente de Rehab)</HospitalPolicy_ClandestineRelapse>
+    <HospitalPolicy_RequiresAltruistic>Requer Altruísta N1+</HospitalPolicy_RequiresAltruistic>
+    <HospitalPolicy_RequiresCorporate>Requer Corporativo N1+</HospitalPolicy_RequiresCorporate>
+    <HospitalPolicy_RequiresClandestine>Requer Clandestino N1+</HospitalPolicy_RequiresClandestine>
+
+    <HospitalModularRoom_Garden>Jardim Terapêutico</HospitalModularRoom_Garden>
+    <HospitalModularRoom_Spa>Spa Médico</HospitalModularRoom_Spa>
+    <HospitalModularRoom_Sauna>Sauna Clínica</HospitalModularRoom_Sauna>
+    <HospitalModularRoomQuality>Qualidade {0}/100</HospitalModularRoomQuality>
+    <HospitalModularRoomElementsLine>Elementos-chave detectados no cômodo: {0}</HospitalModularRoomElementsLine>
+
+    <HospitalConditioningComplete>{0} teve sua vontade completamente quebrada (Condicionado) e está pronto para a Nave Orbital de Escravos!</HospitalConditioningComplete>
+    <HospitalPatientConditionedTag>[Condicionado — Pronto para Nave Orbital]</HospitalPatientConditionedTag>
+    <HospitalPatientConditioningProgress>Progresso de condicionamento: {0}%</HospitalPatientConditioningProgress>
+    <HospitalAltruisticDonationDelivered>Uma entrega de doações humanitárias chegou à sua Estação de Doações!</HospitalAltruisticDonationDelivered>
+    <HospitalSpaWellnessIncomeBank>Receita de bem-estar do Spa Médico &amp; Sauna ({0}) depositada no {1}.</HospitalSpaWellnessIncomeBank>
+    <HospitalSpaWellnessIncomeDrop>Visitantes VIP do Spa Médico &amp; Sauna pagaram {0} prata em taxas de bem-estar!</HospitalSpaWellnessIncomeDrop>
+
+    <HospitalSlaveShipCommsOption>Contatar Nave Orbital de Escravos (Mercado Negro)</HospitalSlaveShipCommsOption>
+    <HospitalSlaveShipCommsOffline>Nave Orbital de Escravos (Comms offline)</HospitalSlaveShipCommsOffline>
+    <HospitalSlaveShipTitle>Nave Orbital de Escravos — Mercado Negro</HospitalSlaveShipTitle>
+    <HospitalSlaveShipDesc>Escolha quais pacientes condicionados enviar discretamente à nave escravista orbital em troca de prata com desconto do mercado negro.</HospitalSlaveShipDesc>
+    <HospitalSlaveShipNoCandidates>Nenhum paciente condicionado disponível. Coloque pacientes contidos em uma sala com o Terminal de Condicionamento Neural.</HospitalSlaveShipNoCandidates>
+    <HospitalSlaveShipConditionedReady>Condicionado (Pronto)</HospitalSlaveShipConditionedReady>
+    <HospitalSlaveShipConditioningPct>Condicionando {0}%</HospitalSlaveShipConditioningPct>
+    <HospitalSlaveShipOfferLine>Oferta do mercado negro: {0} prata  |  Dívida médica em aberto: {1} prata</HospitalSlaveShipOfferLine>
+    <HospitalSlaveShipSellButton>Vender ({0} Ag)</HospitalSlaveShipSellButton>
+    <HospitalSlaveShipNotReadyButton>Condicionando...</HospitalSlaveShipNotReadyButton>
+    <HospitalSlaveShipSoldMessage>{0} foi transferido para a nave orbital do mercado negro por {1} prata.</HospitalSlaveShipSoldMessage>
+
+    <!-- Selos de Nível de Alinhamento -->
+    <HospitalAlignmentLevel2Badge>N2 • Principal</HospitalAlignmentLevel2Badge>
+    <HospitalAlignmentLevel1Badge>N1 • Secundário</HospitalAlignmentLevel1Badge>
+    <HospitalAlignmentLevel0Badge>N0</HospitalAlignmentLevel0Badge>
+    <HospitalAlignmentLevelTooltip>Níveis de Alinhamento:\n• N2 (Foco Principal): Eixo mais alto com 25+ pts. Desbloqueia TODOS os prédios, receitas e políticas exclusivas deste alinhamento.\n• N1 (Traço Secundário): 2º eixo com 18+ pts e 40%+ do Principal. Desbloqueia exclusivos de Nível 1.\n• N0: Abaixo do limite mínimo.</HospitalAlignmentLevelTooltip>
+
+    <!-- 12 Cenários Variados de Emergência em Massa (Mass Casualty) -->
+    <MCE_Scenario_Pandemic_0_Title>Emergência em Massa: Surto em Feira Comercial</MCE_Scenario_Pandemic_0_Title>
+    <MCE_Scenario_Pandemic_0_Text>Um surto repentino atingiu uma feira comercial organizada por {0}. Cápsulas de emergência estão desembarcando {1} pacientes febris no seu hospital — prepare as alas de isolamento e remédios!</MCE_Scenario_Pandemic_0_Text>
+    <MCE_Scenario_Pandemic_1_Title>Emergência em Massa: Poço Contaminado</MCE_Scenario_Pandemic_1_Title>
+    <MCE_Scenario_Pandemic_1_Text>Um assentamento de {0} sofreu contaminação grave na água durante a noite. {1} moradores em estado crítico estão chegando por cápsula para atendimento urgente.</MCE_Scenario_Pandemic_1_Text>
+    <MCE_Scenario_Pandemic_2_Title>Emergência em Massa: Comboio Febril</MCE_Scenario_Pandemic_2_Title>
+    <MCE_Scenario_Pandemic_2_Text>Um comboio de viajantes de {0} foi atingido por uma doença de rápida propagação na estrada. {1} pacientes doentes foram evacuados para o seu hospital.</MCE_Scenario_Pandemic_2_Text>
+
+    <MCE_Scenario_Raid_0_Title>Emergência em Massa: Emboscada a Caravana</MCE_Scenario_Raid_0_Title>
+    <MCE_Scenario_Raid_0_Text>Uma caravana mercante de {0} caiu em uma emboscada pesada de saqueadores. Cápsulas estão chegando com {1} feridos por tiros e estilhaços — prepare os leitos de trauma!</MCE_Scenario_Raid_0_Text>
+    <MCE_Scenario_Raid_1_Title>Emergência em Massa: Confronto na Fronteira</MCE_Scenario_Raid_1_Title>
+    <MCE_Scenario_Raid_1_Text>Um tiroteio intenso explodiu em um posto avançado de {0}. {1} combatentes e civis feridos estão sendo trazidos de emergência com traumas graves.</MCE_Scenario_Raid_1_Text>
+    <MCE_Scenario_Raid_2_Title>Emergência em Massa: Ataque Noturno</MCE_Scenario_Raid_2_Title>
+    <MCE_Scenario_Raid_2_Text>Invasores atacaram um acampamento de {0} antes do amanhecer. Os defensores resistiram, mas {1} sobreviventes com sangramento intenso estão chegando para triagem e transfusões.</MCE_Scenario_Raid_2_Text>
+
+    <MCE_Scenario_Crash_0_Title>Emergência em Massa: Queda de Nave de Transporte</MCE_Scenario_Crash_0_Title>
+    <MCE_Scenario_Crash_0_Text>Uma nave de passageiros operada por {0} perdeu potência e caiu nas proximidades. Cápsulas de resgate estão trazendo {1} sobreviventes com fraturas e contusões graves.</MCE_Scenario_Crash_0_Text>
+    <MCE_Scenario_Crash_1_Title>Emergência em Massa: Desabamento em Mina</MCE_Scenario_Crash_1_Title>
+    <MCE_Scenario_Crash_1_Text>Uma viga de sustentação cedeu dentro de uma mina profunda de {0}. {1} mineradores soterrados e feridos foram resgatados dos escombros e enviados à sua ala de trauma.</MCE_Scenario_Crash_1_Text>
+    <MCE_Scenario_Crash_2_Title>Emergência em Massa: Colapso de Ponte</MCE_Scenario_Crash_2_Title>
+    <MCE_Scenario_Crash_2_Text>Uma ponte antiga desabou durante a travessia de um comboio de suprimentos de {0}. {1} viajantes com traumas contusos e lacerações estão chegando por cápsula de emergência.</MCE_Scenario_Crash_2_Text>
+
+    <MCE_Scenario_Fire_0_Title>Emergência em Massa: Explosão de Quimicombustível</MCE_Scenario_Fire_0_Title>
+    <MCE_Scenario_Fire_0_Text>Uma faísca detonou o depósito de quimicombustível de uma base de {0}! Cápsulas estão trazendo {1} vítimas de queimaduras graves — prepare curativos e remédios imediatamente.</MCE_Scenario_Fire_0_Text>
+    <MCE_Scenario_Fire_1_Title>Emergência em Massa: Incêndio em Acampamento</MCE_Scenario_Fire_1_Title>
+    <MCE_Scenario_Fire_1_Text>Um incêndio florestal rápido engoliu um acampamento madeireiro de {0}. {1} trabalhadores com queimaduras severas estão chegando para atendimento emergencial.</MCE_Scenario_Fire_1_Text>
+    <MCE_Scenario_Fire_2_Title>Emergência em Massa: Explosão em Gerador Industrial</MCE_Scenario_Fire_2_Title>
+    <MCE_Scenario_Fire_2_Text>Um banco de geradores sobrecarregado explodiu dentro de uma oficina de {0}. {1} técnicos gravemente queimados estão chegando para tratamento intensivo.</MCE_Scenario_Fire_2_Text>
+
+    <HospitalSaunaSteamFloat>Tsssss! (+Vapor)</HospitalSaunaSteamFloat>
+    <HospitalSaunaInspectSteam>Nível de vapor da sauna: {0}%</HospitalSaunaInspectSteam>
+    <HospitalSaunaNeedsWater>precisa de água</HospitalSaunaNeedsWater>
+    <HospitalGazette_ReadIssueBtn>Ler Edição da Gazeta</HospitalGazette_ReadIssueBtn>
+    <HospitalInspectorCaughtClandestineAlert>O Inspetor {0} descobriu a sala clandestina e está saindo para denunciar! Suborne-o ({1} prata) antes que ele deixe o mapa para abafar o escândalo!</HospitalInspectorCaughtClandestineAlert>
+    <HospitalClandestineDesignateOption>Enviar {0} para Sala de Condicionamento Clandestino</HospitalClandestineDesignateOption>
+    <HospitalClandestineDesignatedMsg>{0} foi designado para a Sala de Condicionamento Clandestino.</HospitalClandestineDesignatedMsg>
+    <HospitalClandestineCancelDesignateOption>Cancelar Condicionamento Clandestino de {0}</HospitalClandestineCancelDesignateOption>
+    <HospitalSaunaEffectsHint>Efeitos: +8 Humor (Relaxado na Sauna) para VIPs/acompanhantes/em recuperação e aumenta a receita VIP de bem-estar.</HospitalSaunaEffectsHint>
 </LanguageData>

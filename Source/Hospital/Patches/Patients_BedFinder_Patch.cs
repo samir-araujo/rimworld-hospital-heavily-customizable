@@ -30,18 +30,25 @@ public class Patients_BedFinder_Patch
                 HospitalMapComponent mapHospital = sleeper.Map.GetComponent<HospitalMapComponent>();
                 if (mapHospital != null && mapHospital.IsGarrisonGuard(sleeper))
                 {
+                    bool injuredGuard = HealthAIUtility.ShouldSeekMedicalRest(sleeper);
                     Building_Bed garrisonBed = null;
+                    Building_Bed emergencyMedicalBed = null;
                     foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
                     {
                         CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
-                        if (comp == null || !comp.Garrison) continue;
-                        if (RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
+                        if (comp == null) continue;
+                        if (comp.Garrison && RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
                         {
                             garrisonBed = bed;
                             break;
                         }
+                        if (injuredGuard && bed.Medical && comp.Hospital && comp.EmergencyOnly
+                            && RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
+                        {
+                            emergencyMedicalBed ??= bed;
+                        }
                     }
-                    __result = garrisonBed;
+                    __result = injuredGuard ? (emergencyMedicalBed ?? garrisonBed) : garrisonBed;
                     return;
                 }
 
@@ -84,15 +91,20 @@ public class Patients_BedFinder_Patch
 
             bool wantsSurgery = sleeper.health.surgeryBills.Count > 0;
             bool roomTiersEnabled = HospitalMod.Settings.EnableRoomTiersAndWards;
+            bool designatedForConditioning = data != null && data.DesignatedForConditioning;
             bool requiresRestraintBed = data != null
-                && data.NeedsRestraintBed
-                && PsychiatricContainmentUtility.HasAnyRestraintBed(sleeper.Map);
+                && ((data.NeedsRestraintBed && PsychiatricContainmentUtility.HasAnyRestraintBed(sleeper.Map, includeClandestineRooms: false))
+                    || (data.DesignatedForConditioning && PsychiatricContainmentUtility.HasAnyRestraintBed(sleeper.Map, includeClandestineRooms: true)));
             bool isPsychiatricPatient = data != null
-                && (data.Type == PatientType.Rehab || data.NeedsRestraintBed || data.RestraintState != RestraintState.None);
+                && (data.Type == PatientType.Rehab || data.NeedsRestraintBed || data.DesignatedForConditioning || data.RestraintState != RestraintState.None);
+
+            bool allowEmergencyBed = CanUseEmergencyBed(sleeper, data);
 
             if (!roomTiersEnabled)
             {
                 Building_Bed fallbackBed = null;
+                Building_Bed emergencyMatchBed = null;
+                Building_Bed emergencyFallbackBed = null;
                 foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
                 {
                     if (!bed.Medical) continue;
@@ -100,7 +112,17 @@ public class Patients_BedFinder_Patch
                     if (requiresRestraintBed && !(bed is Building_HospitalRestraintBed)) continue;
                     CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
                     if (comp == null || !comp.Hospital) continue;
+                    bool inCondRoom = HospitalInspectorUtility.HasClandestineEvidenceInRoom(bed.GetRoom());
+                    if (inCondRoom && !designatedForConditioning) continue;
                     if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false)) continue;
+
+                    if (comp.EmergencyOnly)
+                    {
+                        if (!allowEmergencyBed) continue;
+                        if (comp.Surgery == wantsSurgery) emergencyMatchBed ??= bed;
+                        else emergencyFallbackBed ??= bed;
+                        continue;
+                    }
 
                     if (isPsychiatricPatient && bed is Building_HospitalRestraintBed)
                     {
@@ -115,12 +137,15 @@ public class Patients_BedFinder_Patch
                     fallbackBed ??= bed;
                 }
 
-                __result = fallbackBed;
+                __result = fallbackBed ?? (allowEmergencyBed ? (emergencyMatchBed ?? emergencyFallbackBed) : null);
                 return;
             }
 
             // Scored bed matching when Room Tiers & Wards are enabled
             bool isVip = data != null && data.IsVip;
+            FactionInsurancePlan insurancePlan = hospital.Insurance?.GetPlanFor(sleeper.Faction);
+            bool insuredPrivateRoom = insurancePlan != null && HospitalInsuranceManager.GuaranteesPrivateRoom(insurancePlan.Tier);
+            bool insuredVipRoom = insurancePlan != null && insurancePlan.Tier == InsuranceTier.Premium;
             bool isCharity = data != null && data.IsCharityPatient;
             bool charityStandardOnly = isCharity && hospital.CharityProgram != null && hospital.CharityProgram.RestrictToStandardWard;
             bool isRehab = data != null && data.Type == PatientType.Rehab;
@@ -132,6 +157,8 @@ public class Patients_BedFinder_Patch
 
             Building_Bed bestBed = null;
             float bestScore = float.MinValue;
+            Building_Bed bestEmergencyBed = null;
+            float bestEmergencyScore = float.MinValue;
 
             foreach (Building_Bed bed in sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>())
             {
@@ -140,9 +167,19 @@ public class Patients_BedFinder_Patch
                 if (requiresRestraintBed && !(bed is Building_HospitalRestraintBed)) continue;
                 CompHospitalBed comp = bed.TryGetComp<CompHospitalBed>();
                 if (comp == null || !comp.Hospital) continue;
+
+                // Never auto-assign normal patients into a Clandestine Conditioning room!
+                // Only patients explicitly designated by the player for conditioning use it.
+                bool inConditioningRoom = HospitalInspectorUtility.HasClandestineEvidenceInRoom(bed.GetRoom());
+                if (inConditioningRoom && !designatedForConditioning) continue;
+
                 if (!RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false)) continue;
 
                 float score = 0f;
+                if (designatedForConditioning)
+                {
+                    score += inConditioningRoom ? 300f : -200f;
+                }
 
                 // Surgery matching
                 if (wantsSurgery)
@@ -174,7 +211,7 @@ public class Patients_BedFinder_Patch
                 }
 
                 // Bed class & room privacy matching
-                if (isVip)
+                if (isVip || insuredVipRoom)
                 {
                     if (comp.BedClass == HospitalBedClass.VipSuite) score += 120f;
                     else if (comp.BedClass == HospitalBedClass.PrivateRoom) score += 50f;
@@ -184,6 +221,12 @@ public class Patients_BedFinder_Patch
                     if (eval.IsPrivate) score += 35f;
                     if (eval.Tier == HospitalRoomTier.LuxuryVip) score += 45f;
                     else if (eval.Tier == HospitalRoomTier.Comfortable) score += 15f;
+                }
+                else if (insuredPrivateRoom)
+                {
+                    if (comp.BedClass == HospitalBedClass.PrivateRoom) score += 95f;
+                    else if (comp.BedClass == HospitalBedClass.StandardWard) score += 10f;
+                    else score -= 60f;
                 }
                 else
                 {
@@ -200,23 +243,42 @@ public class Patients_BedFinder_Patch
                     }
                 }
 
-                if (score > bestScore)
+                if (comp.EmergencyOnly)
+                {
+                    if (!allowEmergencyBed) continue;
+                    if (score > bestEmergencyScore)
+                    {
+                        bestEmergencyScore = score;
+                        bestEmergencyBed = bed;
+                    }
+                }
+                else if (score > bestScore)
                 {
                     bestScore = score;
                     bestBed = bed;
                 }
             }
 
-            if (bestBed != null)
+            Building_Bed chosenBed = bestBed ?? (allowEmergencyBed ? bestEmergencyBed : null);
+            if (chosenBed != null)
             {
-                __result = bestBed;
-                hospital.ApplyBedRoomToPatient(sleeper, bestBed);
+                __result = chosenBed;
+                hospital.ApplyBedRoomToPatient(sleeper, chosenBed);
             }
             else
             {
                 // Never allow hospital patients to claim non-hospital colonist beds when all hospital beds are full
                 __result = null;
             }
+        }
+
+        private static bool CanUseEmergencyBed(Pawn sleeper, PatientData data)
+        {
+            if (HospitalMod.Settings.ChaosModeEnabled) return true;
+            if (sleeper == null) return false;
+            if (sleeper.Downed || (sleeper.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.35f) return true;
+            if (data != null && (data.FromMassCasualty || data.AllowEmergencyBed || data.Stage == PatientStage.CriticalIcu)) return true;
+            return false;
         }
     }
 

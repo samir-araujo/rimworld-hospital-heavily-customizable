@@ -10,4 +10,22 @@
   <Hospital_RestraintBed.description>Cama hospitalar reforçada com grades laterais e cintas de contenção com trava. Projetada para pacientes de desintoxicação, surtos psiquiátricos e contenção segura de colonos em surto mental. Compatível com classes Comum, Privado e VIP.</Hospital_RestraintBed.description>
   <Hospital_PharmacyBench.label>bancada farmacêutica do hospital</Hospital_PharmacyBench.label>
   <Hospital_PharmacyBench.description>Estação estéril de manipulação onde médicos e enfermeiros produzem seringas calmantes, bolsas de sangue enriquecidas, soros de imunidade, kits cirúrgicos e refinam níveis de remédios para uso interno ou venda excedente.</Hospital_PharmacyBench.description>
+  <Hospital_ZenFountain.label>fonte zen terapêutica</Hospital_ZenFountain.label>
+  <Hospital_ZenFountain.description>Fonte de pedra tranquila que define um cômodo como Jardim Terapêutico. Acelera a desintoxicação (Rehab), acalma pacientes e acompanhantes e eleva a beleza do hospital.</Hospital_ZenFountain.description>
+  <Hospital_HealingFlowerPlanter.label>vaso de flores medicinais</Hospital_HealingFlowerPlanter.label>
+  <Hospital_HealingFlowerPlanter.description>Vaso de cerâmica com ervas aromáticas e flores medicinais. Enriquece Jardins Terapêuticos e corredores com beleza e aroma relaxante.</Hospital_HealingFlowerPlanter.description>
+  <Hospital_GardenBench.label>banco de jardim terapêutico</Hospital_GardenBench.label>
+  <Hospital_GardenBench.description>Banco de madeira confortável para Jardins Terapêuticos, Saunas e corredores serenos do hospital. Pacientes e acompanhantes sentam aqui para relaxar.</Hospital_GardenBench.description>
+  <Hospital_DonationStation.label>estação de doações do hospital</Hospital_DonationStation.label>
+  <Hospital_DonationStation.description>Balcão humanitário onde facções aliadas e cidadãos gratos enviam doações periódicas de suprimentos e bolsas de sangue para hospitais Altruístas.</Hospital_DonationStation.description>
+  <Hospital_HotTub.label>banheira de hidromassagem</Hospital_HotTub.label>
+  <Hospital_HotTub.description>Banheira clínica 3x3 de hidroterapia de luxo com acabamento dourado. Define um cômodo como Spa Médico, atraindo receitas VIP de bem-estar e elevando o prestígio.</Hospital_HotTub.description>
+  <Hospital_OfuroBath.label>ofurô terapêutico</Hospital_OfuroBath.label>
+  <Hospital_OfuroBath.description>Banheira funda de cedro para banho quente mineral. Pode definir ou enriquecer um Spa Médico, aliviando estresse e aumentando as taxas de bem-estar VIP.</Hospital_OfuroBath.description>
+  <Hospital_AromaCandles.label>velas aromáticas de spa</Hospital_AromaCandles.label>
+  <Hospital_AromaCandles.description>Pratinho com velas aromáticas terapêuticas. Aumenta beleza, conforto e qualidade em Spas Médicos, Saunas e suítes VIP.</Hospital_AromaCandles.description>
+  <Hospital_SaunaHeater.label>aquecedor de sauna clínica</Hospital_SaunaHeater.label>
+  <Hospital_SaunaHeater.description>Aquecedor de pedras quentes com grade de madeira. Colocá-lo em um cômodo fechado define uma Sauna separada do Spa Médico, gerando bônus de relaxamento e receita VIP.</Hospital_SaunaHeater.description>
+  <Hospital_ConditioningTerminal.label>terminal de condicionamento neural</Hospital_ConditioningTerminal.label>
+  <Hospital_ConditioningTerminal.description>Console clandestino de condicionamento psicológico. Quebra gradualmente a vontade de pacientes contidos no mesmo cômodo (mesmo com lealdade inabalável), preparando-os para a Nave Orbital de Escravos. Mantenha atrás de portas de Acesso Restrito durante inspeções.</Hospital_ConditioningTerminal.description>
 </LanguageData>

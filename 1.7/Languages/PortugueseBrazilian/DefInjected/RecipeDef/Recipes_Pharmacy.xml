@@ -18,4 +18,13 @@
   <Hospital_RefineIndustrialToGlitterworld.label>refinar medicina industrial em mundo brilhante</Hospital_RefineIndustrialToGlitterworld.label>
   <Hospital_RefineIndustrialToGlitterworld.description>Sintetiza medicina de mundo brilhante a partir de medicina industrial, neutroamina e componentes.</Hospital_RefineIndustrialToGlitterworld.description>
   <Hospital_RefineIndustrialToGlitterworld.jobString>Sintetizando medicina de mundo brilhante.</Hospital_RefineIndustrialToGlitterworld.jobString>
+  <Hospital_MakeHumanitarianKit.label>montar kit humanitário de campo (x2)</Hospital_MakeHumanitarianKit.label>
+  <Hospital_MakeHumanitarianKit.description>Monta dois kits humanitários de campo Altruístas a partir de medicina herbal e tecido.</Hospital_MakeHumanitarianKit.description>
+  <Hospital_MakeHumanitarianKit.jobString>Montando kits humanitários.</Hospital_MakeHumanitarianKit.jobString>
+  <Hospital_MakeVipSpaElixir.label>manipular elixir spa VIP</Hospital_MakeVipSpaElixir.label>
+  <Hospital_MakeVipSpaElixir.description>Sintetiza um elixir botânico de luxo para visitantes VIP e venda de alta margem.</Hospital_MakeVipSpaElixir.description>
+  <Hospital_MakeVipSpaElixir.jobString>Manipulando elixir spa VIP.</Hospital_MakeVipSpaElixir.jobString>
+  <Hospital_MakeExperimentalSerum.label>sintetizar soro neural experimental</Hospital_MakeExperimentalSerum.label>
+  <Hospital_MakeExperimentalSerum.description>Sintetiza um soro neural Clandestino não aprovado que acelera condicionamento e vale alto no mercado negro.</Hospital_MakeExperimentalSerum.description>
+  <Hospital_MakeExperimentalSerum.jobString>Sintetizando soro experimental.</Hospital_MakeExperimentalSerum.jobString>
 </LanguageData>

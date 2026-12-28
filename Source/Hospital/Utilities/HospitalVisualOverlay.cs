@@ -144,6 +144,7 @@ namespace Hospital.Utilities
                 {
                     DrawStaffBadges(map, hospital, viewRect);
                 }
+                DrawInspectorBadge(hospital, viewRect);
                 if (HospitalMod.Settings.ShowEmotionBubbles && ActiveBubbles.Count > 0)
                 {
                     DrawEmotionBubbles(map, viewRect);
@@ -151,6 +152,7 @@ namespace Hospital.Utilities
             }
 
             DrawVendingMachineStatusIcons(map, viewRect);
+            DrawRestrictedDoorIcons(map, hospital, viewRect);
 
             if (HospitalMod.Settings.EnableRoomTiersAndWards && roomOverlay != null)
             {
@@ -398,6 +400,54 @@ namespace Hospital.Utilities
 
         private static ThingDef _vendingDef;
 
+        private static void DrawInspectorBadge(HospitalMapComponent hospital, CellRect viewRect)
+        {
+            HospitalInspectionSession session = hospital?.ActiveInspection;
+            if (session == null || !session.IsActive) return;
+            Pawn inspector = session.Inspector;
+            if (inspector == null || !inspector.Spawned || !viewRect.Contains(inspector.Position)) return;
+
+            Texture2D tex = session.IsSuspicious ? HospitalTextures.InspectorSuspicious : HospitalTextures.StaffInspector;
+            if (tex == null) return;
+
+            Vector3 worldPos = inspector.DrawPos + new Vector3(0f, 0f, 0.85f);
+            Vector2 uiPos = Find.Camera.WorldToScreenPoint(worldPos) / Prefs.UIScale;
+            uiPos.y = UI.screenHeight - uiPos.y;
+            float size = session.IsSuspicious ? 28f : 22f;
+            Rect r = new Rect(uiPos.x - size * 0.5f, uiPos.y - size * 0.5f, size, size);
+            Color prev = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTexture(r, tex);
+            GUI.color = prev;
+
+            if (Mouse.IsOver(r))
+            {
+                string tip = "HospitalInspectorBadgeTip".Translate(
+                    inspector.LabelShortCap,
+                    Mathf.RoundToInt(session.Suspicion * 100f),
+                    session.RoomsInspected);
+                TooltipHandler.TipRegion(r, tip);
+            }
+        }
+
+        private static void DrawRestrictedDoorIcons(Map map, HospitalMapComponent hospital, CellRect viewRect)
+        {
+            if (map == null || hospital?.RestrictedDoorIds == null || hospital.RestrictedDoorIds.Count == 0) return;
+            Texture2D tex = HospitalTextures.RestrictedAccess;
+            if (tex == null) return;
+
+            List<Building> buildings = map.listerBuildings.allBuildingsColonist;
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                Building b = buildings[i];
+                if (b == null || !b.Spawned || !(b is Building_Door)) continue;
+                if (!hospital.RestrictedDoorIds.Contains(b.thingIDNumber)) continue;
+                if (!viewRect.Contains(b.Position)) continue;
+
+                DrawWorldIcon(b.DrawPos + new Vector3(0f, 0f, 0.25f), 20f, tex, keepColor: true);
+            }
+        }
+
         private static void DrawVendingMachineStatusIcons(Map map, CellRect viewRect)
         {
             _vendingDef ??= DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_VendingMachine");
@@ -497,18 +547,28 @@ namespace Hospital.Utilities
                 Vector2 uiPos = Find.Camera.WorldToScreenPoint(worldPos) / Prefs.UIScale;
                 uiPos.y = UI.screenHeight - uiPos.y;
 
-                string wardText = snap.HasSurgeryBed
-                    ? "HospitalRoomSurgeryTag".Translate().ToString()
-                    : RoomTierUtility.GetWardTypeLabel(snap.PrimaryWardType);
-                string classText = RoomTierUtility.GetBedClassLabel(snap.HighestBedClass);
-                string tierText = snap.HasWarning
-                    ? $"⚠ {RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier)}"
-                    : RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier);
+                string line1;
+                string line2;
+                if (snap.ModularRoomType != ModularHospitalRoomType.None)
+                {
+                    line1 = HospitalAlignmentExclusives.GetModularRoomLabel(snap.ModularRoomType);
+                    line2 = "HospitalModularRoomQuality".Translate(Mathf.RoundToInt(snap.ModularQualityScore));
+                }
+                else
+                {
+                    string wardText = snap.HasSurgeryBed
+                        ? "HospitalRoomSurgeryTag".Translate().ToString()
+                        : RoomTierUtility.GetWardTypeLabel(snap.PrimaryWardType);
+                    string classText = RoomTierUtility.GetBedClassLabel(snap.HighestBedClass);
+                    line1 = $"{wardText} • {classText}";
+                    line2 = snap.HasWarning
+                        ? $"⚠ {RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier)}"
+                        : RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier);
+                }
 
-                string line1 = $"{wardText} • {classText}";
-                string label = $"{line1}\n{tierText}";
+                string label = $"{line1}\n{line2}";
                 float w1 = Text.CalcSize(line1).x;
-                float w2 = Text.CalcSize(tierText).x;
+                float w2 = Text.CalcSize(line2).x;
                 float boxW = Mathf.Max(w1, w2) + 14f;
                 float boxH = 34f;
                 Rect bgRect = new Rect(uiPos.x - boxW * 0.5f, uiPos.y - boxH * 0.5f, boxW, boxH);
@@ -539,9 +599,19 @@ namespace Hospital.Utilities
 
         private static void DrawHoverChecklistCard(HospitalRoomSnapshot snap)
         {
-            string title = $"{RoomTierUtility.GetBedClassLabel(snap.HighestBedClass)} — {RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier)}";
-            string checklist = RoomTierUtility.BuildChecklistSummary(snap.Evaluation, snap.HighestBedClass);
-            string body = $"{title}\n{checklist}";
+            string body;
+            if (snap.ModularRoomType != ModularHospitalRoomType.None)
+            {
+                string title = $"{HospitalAlignmentExclusives.GetModularRoomLabel(snap.ModularRoomType)} — {"HospitalModularRoomQuality".Translate(Mathf.RoundToInt(snap.ModularQualityScore))}";
+                string details = "HospitalModularRoomElementsLine".Translate(snap.ModularElementsCount);
+                body = $"{title}\n{details}";
+            }
+            else
+            {
+                string title = $"{RoomTierUtility.GetBedClassLabel(snap.HighestBedClass)} — {RoomTierUtility.GetRoomTierLabel(snap.Evaluation.Tier)}";
+                string checklist = RoomTierUtility.BuildChecklistSummary(snap.Evaluation, snap.HighestBedClass);
+                body = $"{title}\n{checklist}";
+            }
 
             Text.Font = GameFont.Tiny;
             float width = 290f;
@@ -589,10 +659,29 @@ namespace Hospital.Utilities
         public static void Postfix(Pawn __instance, ref string __result)
         {
             if (__instance == null || __instance.Dead || !__instance.Spawned) return;
-            if (!__instance.IsPatient(out HospitalMapComponent hospital)) return;
+            if (!__instance.IsPatient(out HospitalMapComponent hospital))
+            {
+                if (HospitalInspectorUtility.IsInspector(__instance, out HospitalMapComponent inspHosp)
+                    && inspHosp.ActiveInspection != null && inspHosp.ActiveInspection.IsActive)
+                {
+                    string inspLine = "HospitalInspectorInspectString".Translate(
+                        Mathf.RoundToInt(inspHosp.ActiveInspection.Suspicion * 100f),
+                        inspHosp.ActiveInspection.RoomsInspected);
+                    __result = string.IsNullOrEmpty(__result) ? inspLine : __result + "\n" + inspLine;
+                }
+                return;
+            }
             if (!hospital.GetPatientData(__instance, out PatientData data) || data == null || data.Dismissed) return;
 
             string line = HospitalVisualOverlay.GetPatientBadgeSummary(__instance, data);
+            if (data.IsConditioned)
+            {
+                line += "\n" + "HospitalPatientConditionedTag".Translate();
+            }
+            else if (data.ConditioningProgress > 0.01f)
+            {
+                line += "\n" + "HospitalPatientConditioningProgress".Translate(Mathf.RoundToInt(data.ConditioningProgress * 100f));
+            }
             if (string.IsNullOrEmpty(line)) return;
 
             if (string.IsNullOrEmpty(__result))

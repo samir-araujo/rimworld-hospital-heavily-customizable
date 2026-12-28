@@ -876,4 +876,191 @@
     <HospitalPsychiatricOutburstReason>Severe detoxification / psychiatric agitation</HospitalPsychiatricOutburstReason>
     <HospitalPsychiatricOutburstMessage>{0} is having a psychiatric outburst! Security can subdue and escort them to a Restraint Bed.</HospitalPsychiatricOutburstMessage>
     <HospitalRestraintEscapeMessage>{0} broke free from worn restraint straps! Security needs to subdue them.</HospitalRestraintEscapeMessage>
+
+    <!-- Phase 4: Settings Redesign, Emergency Beds, Physical Inspector, Gazette, Insurance & Alignment Exclusives -->
+    <HospitalSettingsCat_PresetsGeneral>Presets &amp; General</HospitalSettingsCat_PresetsGeneral>
+    <HospitalSettingsCat_ArrivalsDifficulty>Arrivals &amp; Difficulty</HospitalSettingsCat_ArrivalsDifficulty>
+    <HospitalSettingsCat_EconomyBank>Economy &amp; Bank</HospitalSettingsCat_EconomyBank>
+    <HospitalSettingsCat_ReputationAlignment>Reputation &amp; Alignment</HospitalSettingsCat_ReputationAlignment>
+    <HospitalSettingsCat_ClinicalOperations>Clinical Operations</HospitalSettingsCat_ClinicalOperations>
+    <HospitalSettingsCat_CompanionsRehabPharmacy>Companions, Rehab &amp; Pharmacy</HospitalSettingsCat_CompanionsRehabPharmacy>
+    <HospitalSettingsCat_InspectorGazetteInsurance>Inspector, Gazette &amp; Insurance</HospitalSettingsCat_InspectorGazetteInsurance>
+    <HospitalSettingsCat_EventsChaosVisuals>Events, Chaos &amp; Visuals</HospitalSettingsCat_EventsChaosVisuals>
+    <HospitalSettingsGeneralMiscHeader>General Behavior</HospitalSettingsGeneralMiscHeader>
+    <PatientArrivalSection>Patient Arrivals &amp; Surgeries</PatientArrivalSection>
+    <DifficultySection>Difficulty &amp; Penalties</DifficultySection>
+    <EconomySection>Economy &amp; Billing</EconomySection>
+    <PatientArrivalFrequency>Patient arrival frequency</PatientArrivalFrequency>
+    <PatientArrivalFrequencyTooltip>Multiplier for how frequently patients arrive at your hospital.</PatientArrivalFrequencyTooltip>
+
+    <CommandBedSetAsEmergencyLabel>Emergency Only</CommandBedSetAsEmergencyLabel>
+    <CommandBedSetAsEmergencyDesc>Reserve this bed strictly for emergencies and overflow. Excluded from normal capacity so it stays empty day-to-day, and only used when all regular beds are full (or by injured colonists).</CommandBedSetAsEmergencyDesc>
+    <HospitalBedEmergencyInspect>Emergency-Only Reserve Bed (excluded from regular capacity)</HospitalBedEmergencyInspect>
+    <HospitalBedEmergencyTag>Emergency Reserve</HospitalBedEmergencyTag>
+    <HospitalRoomsEmergencyReserveCount>{0} emergency reserve bed(s)</HospitalRoomsEmergencyReserveCount>
+
+    <EnablePhysicalInspector>Enable Physical Sanitary Inspector</EnablePhysicalInspector>
+    <EnablePhysicalInspectorTooltip>Quality inspections spawn a physical Inspector who walks through your rooms with live reaction bubbles. Supports Guided Tours, Bribes, Restricted Access doors, and a Suspicion meter.</EnablePhysicalInspectorTooltip>
+    <HospitalRestrictedDoorLabel>Restricted Access</HospitalRestrictedDoorLabel>
+    <HospitalRestrictedDoorDesc>Hide the room behind this door from normal Sanitary Inspections and strolling companions. Suspicious inspectors may still attempt to investigate it.</HospitalRestrictedDoorDesc>
+    <HospitalRestrictedDoorInspect>[Restricted Access: hidden from routine inspection]</HospitalRestrictedDoorInspect>
+    <HospitalPhysicalInspectorArrivedTitle>Sanitary Inspector Arrived</HospitalPhysicalInspectorArrivedTitle>
+    <HospitalPhysicalInspectorArrivedText>{0} from {1} has arrived to conduct a physical inspection of your hospital.\n\nYou can right-click the inspector with a colonist to offer a Guided Tour (boosts score &amp; lowers suspicion) or attempt a Bribe (silver, pushes Clandestine, risks scandal).</HospitalPhysicalInspectorArrivedText>
+    <HospitalInspectorSuspiciousAlert>Sanitary Inspector {0} grew suspicious and is heading to investigate a restricted area! Distract them with a Guided Tour or Bribe before they arrive!</HospitalInspectorSuspiciousAlert>
+    <HospitalInspectorActionGuidedTour>Offer Guided Tour to {0} (-suspicion, +score)</HospitalInspectorActionGuidedTour>
+    <HospitalInspectorActionBribe>Bribe {0} ({1} silver, +Clandestine)</HospitalInspectorActionBribe>
+    <HospitalInspectorGuidedTourSuccess>{0} gave {1} a smooth Guided Tour, calming suspicion and boosting inspection score!</HospitalInspectorGuidedTourSuccess>
+    <HospitalInspectorBribeNotEnoughSilver>Not enough silver on map to bribe the inspector (requires {0} silver).</HospitalInspectorBribeNotEnoughSilver>
+    <HospitalInspectorBribeAccepted>{0} discreetly accepted {1} silver and approved the hospital with flying colors.</HospitalInspectorBribeAccepted>
+    <HospitalInspectorBribeRefused>{0} furiously refused the bribe and is reporting a scandal to the Frontier Medical Gazette!</HospitalInspectorBribeRefused>
+    <HospitalInspectorScandalTitle>Inspection Scandal!</HospitalInspectorScandalTitle>
+    <HospitalInspectorScandalText>{0} ({1}) uncovered clandestine practices at your hospital! Faction goodwill has dropped and the Frontier Medical Gazette is publishing a scandal.</HospitalInspectorScandalText>
+    <HospitalPhysicalInspectorResultText>Physical inspection by {0} completed!\n\nFinal Score: {1}/100\nRooms Inspected: {2}\nAvg. Cleanliness: {3}  |  Avg. Beauty: {4}\nReputation XP: +{5}  |  Grant: {6} silver</HospitalPhysicalInspectorResultText>
+    <HospitalInspectorBadgeTip>Sanitary Inspector: {0}\nSuspicion: {1}%  |  Rooms inspected: {2}</HospitalInspectorBadgeTip>
+    <HospitalInspectorInspectString>Sanitary Inspector — Suspicion: {0}% ({1} rooms inspected)</HospitalInspectorInspectString>
+
+    <EnableMedicalGazette>Enable Frontier Medical Gazette</EnableMedicalGazette>
+    <EnableMedicalGazetteTooltip>Publishes a periodic frontier newspaper summarizing your hospital's outcomes, testimonials, and temporary press effects (Cover of Excellence or Scandal).</EnableMedicalGazetteTooltip>
+    <GazetteIntervalDays>Gazette publication interval (days)</GazetteIntervalDays>
+    <GazetteIntervalDaysTooltip>How many in-game days between new issues of the Frontier Medical Gazette.</GazetteIntervalDaysTooltip>
+    <HospitalTabGazetteBtn>Gazette</HospitalTabGazetteBtn>
+    <HospitalGazette_Masthead>THE FRONTIER MEDICAL GAZETTE</HospitalGazette_Masthead>
+    <HospitalGazette_NoIssuesYet>No issues published yet. Editions are printed periodically or via Dev Mode.</HospitalGazette_NoIssuesYet>
+    <HospitalGazette_IssueNumber>Edition #{0} ({1} archived)</HospitalGazette_IssueNumber>
+    <HospitalGazette_PeriodNumbers>NUMBERS OF THE PERIOD</HospitalGazette_PeriodNumbers>
+    <HospitalGazette_StatCured>Patients Cured: {0}</HospitalGazette_StatCured>
+    <HospitalGazette_StatDied>Patients Lost: {0}</HospitalGazette_StatDied>
+    <HospitalGazette_StatSurgeries>Surgeries Completed: {0}</HospitalGazette_StatSurgeries>
+    <HospitalGazette_StatInspection>Last Inspection Score: {0}/100</HospitalGazette_StatInspection>
+    <HospitalGazette_EffectExcellenceActive>ACTIVE PRESS EFFECT: Cover of Excellence (+18% VIP Attractiveness, {0}d left)</HospitalGazette_EffectExcellenceActive>
+    <HospitalGazette_EffectScandalActive>ACTIVE PRESS EFFECT: Public Scandal (-20% VIP Attractiveness, +25% Inspection Suspicion, {0}d left)</HospitalGazette_EffectScandalActive>
+    <HospitalGazette_EffectNone>No special press modifier active.</HospitalGazette_EffectNone>
+    <HospitalGazette_PrButton>Corporate PR Campaign ({0} Ag)</HospitalGazette_PrButton>
+    <HospitalGazette_PrRequiresCorporate>PR campaigns require Corporate Alignment (Level 1+).</HospitalGazette_PrRequiresCorporate>
+    <HospitalGazette_PrNotEnoughSilver>Not enough silver for a PR campaign (requires {0} silver).</HospitalGazette_PrNotEnoughSilver>
+    <HospitalGazette_PrSuccess>Corporate PR Office published a glowing special edition for {0} silver!</HospitalGazette_PrSuccess>
+    <HospitalGazette_PrevIssue>&lt; Previous</HospitalGazette_PrevIssue>
+    <HospitalGazette_NextIssue>Next &gt;</HospitalGazette_NextIssue>
+    <HospitalGazette_LetterTitle>Frontier Medical Gazette — Issue #{0}</HospitalGazette_LetterTitle>
+    <HospitalGazette_LetterText>{0}\n{1}\n\nOpen the Gazette button in the Hospital tab to read the full newspaper edition.</HospitalGazette_LetterText>
+    <HospitalGazette_AnonymousPatient>Grateful Frontier Traveler</HospitalGazette_AnonymousPatient>
+    <HospitalGazette_Headline_Excellence>{0} HAILED AS FRONTIER BEACON OF CARE!</HospitalGazette_Headline_Excellence>
+    <HospitalGazette_Sub_Excellence>Standing: {0} — Record recoveries and gleaming wards draw wealthy visitors.</HospitalGazette_Sub_Excellence>
+    <HospitalGazette_Body_Excellence>Travelers across the rim are singing the praises of {0}. Over the last period, staff successfully discharged {1} patients and completed {2} surgical procedures while maintaining an impressive average ward beauty of {3}.</HospitalGazette_Body_Excellence>
+    <HospitalGazette_Quote_Excellence>I arrived barely breathing and left feeling like royalty. Best clinic on the rim!</HospitalGazette_Quote_Excellence>
+    <HospitalGazette_Headline_Scandal>SCANDAL ROCKS {0}!</HospitalGazette_Headline_Scandal>
+    <HospitalGazette_Sub_Scandal>Whispers of shady practices and troubling outcomes alarm neighboring factions.</HospitalGazette_Sub_Scandal>
+    <HospitalGazette_Body_Scandal>Serious questions surround {0} after a turbulent period ({1} cured, {2} deaths, {3} surgeries). Sanitary authorities have placed the facility under heightened scrutiny.</HospitalGazette_Body_Scandal>
+    <HospitalGazette_Quote_Scandal>I wouldn't step inside those locked back rooms for all the silver on the planet.</HospitalGazette_Quote_Scandal>
+    <HospitalGazette_Headline_Neutral>{0} KEEPS FRONTIER DOORS OPEN</HospitalGazette_Headline_Neutral>
+    <HospitalGazette_Sub_Neutral>Steady operations and routine care continue across the region.</HospitalGazette_Sub_Neutral>
+    <HospitalGazette_Body_Neutral>Correspondents report steady clinical activity at {0}, recording {1} recoveries, {2} fatalities, and {3} surgeries during the latest cycle.</HospitalGazette_Body_Neutral>
+    <HospitalGazette_Quote_Neutral>Clean sheets, steady hands, and fair medicine when you need it most.</HospitalGazette_Quote_Neutral>
+
+    <EnableHealthInsurance>Enable Tiered Health Insurance Plans</EnableHealthInsurance>
+    <EnableHealthInsuranceTooltip>Factions pay a fixed Quadrum subscription in exchange for tiered bill discounts and room guarantees (Executive/Premium guarantee Private Rooms even for non-VIPs).</EnableHealthInsuranceTooltip>
+    <InsuranceBasicFee>Basic Plan Quadrum fee (silver)</InsuranceBasicFee>
+    <InsuranceIntermediateFee>Intermediate Plan Quadrum fee (silver)</InsuranceIntermediateFee>
+    <InsuranceExecutiveFee>Executive Plan Quadrum fee (silver)</InsuranceExecutiveFee>
+    <InsurancePremiumFee>Premium Plan Quadrum fee (silver)</InsurancePremiumFee>
+    <InsuranceBasicCommonDiscount>Basic Plan common bill discount</InsuranceBasicCommonDiscount>
+    <InsuranceIntermediateCommonDiscount>Intermediate Plan common bill discount</InsuranceIntermediateCommonDiscount>
+    <InsuranceExecutiveCommonDiscount>Executive Plan common bill discount</InsuranceExecutiveCommonDiscount>
+    <InsurancePremiumCommonDiscount>Premium Plan common bill discount</InsurancePremiumCommonDiscount>
+    <InsuranceSurgerySuppliesCopay>Expensive surgery supplies patient copay</InsuranceSurgerySuppliesCopay>
+    <InsuranceSurgerySuppliesCopayTooltip>Minimum share of surgical supply bills (prosthetics/bionics/organs) always paid by the patient, preventing ruinous claim losses.</InsuranceSurgerySuppliesCopayTooltip>
+    <HospitalInsurance_Basic>Basic</HospitalInsurance_Basic>
+    <HospitalInsurance_Intermediate>Intermediate</HospitalInsurance_Intermediate>
+    <HospitalInsurance_Executive>Executive</HospitalInsurance_Executive>
+    <HospitalInsurance_Premium>Premium</HospitalInsurance_Premium>
+    <HospitalInsurance_SectionTitle>Tiered Health Insurance Plans ({0}/{1})</HospitalInsurance_SectionTitle>
+    <HospitalInsurance_EnrollBtn>Enroll Faction Plan</HospitalInsurance_EnrollBtn>
+    <HospitalInsurance_PlanStatsLine>Discount: {0}  |  Renews in: {1}d  |  Avg. Rating: {2}</HospitalInsurance_PlanStatsLine>
+    <HospitalInsurance_Enrolled>{0} enrolled in the {1} Health Plan ({2} silver/Quadrum).</HospitalInsurance_Enrolled>
+    <HospitalInsurance_Upgraded>{0} was so pleased with care that they upgraded to the {1} Health Plan!</HospitalInsurance_Upgraded>
+    <HospitalInsurance_CancelledTitle>Health Plan Cancelled ({0})</HospitalInsurance_CancelledTitle>
+    <HospitalInsurance_CancelledText>{0} cancelled their {1} Health Plan due to poor patient satisfaction ({2} average rating).</HospitalInsurance_CancelledText>
+    <HospitalInsurance_RenewedBank>{0} renewed their {1} Health Plan — {2} deposited to {3}.</HospitalInsurance_RenewedBank>
+    <HospitalInsurance_RenewedDrop>{0} renewed their {1} Health Plan — {2} silver delivered by drop pod.</HospitalInsurance_RenewedDrop>
+
+    <EnableAlignmentExclusives>Enable Alignment Exclusives &amp; Modular Rooms</EnableAlignmentExclusives>
+    <EnableAlignmentExclusivesTooltip>Unlocks modular Therapeutic Gardens, Medical Spas, Saunas, Donation Stations, Clandestine Conditioning Terminals, alignment policies, exclusive pharmacy recipes, and the Orbital Slave Ship via Comms Console.</EnableAlignmentExclusivesTooltip>
+    <HospitalTabAlignmentPoliciesBtn>Policies</HospitalTabAlignmentPoliciesBtn>
+    <HospitalPolicy_AltruisticShelter>Altruistic Shelter &amp; Charity Wing (+XP/Goodwill)</HospitalPolicy_AltruisticShelter>
+    <HospitalPolicy_CorporateConcierge>Corporate VIP Concierge (+15% VIP billing)</HospitalPolicy_CorporateConcierge>
+    <HospitalPolicy_ClandestineProlong>Clandestine Artificial Stay Prolongation (+12% bill, +Clandestine)</HospitalPolicy_ClandestineProlong>
+    <HospitalPolicy_ClandestineRelapse>Clandestine Relapse Protocol (repeat rehab billing)</HospitalPolicy_ClandestineRelapse>
+    <HospitalPolicy_RequiresAltruistic>Requires Altruistic L1+</HospitalPolicy_RequiresAltruistic>
+    <HospitalPolicy_RequiresCorporate>Requires Corporate L1+</HospitalPolicy_RequiresCorporate>
+    <HospitalPolicy_RequiresClandestine>Requires Clandestine L1+</HospitalPolicy_RequiresClandestine>
+
+    <HospitalModularRoom_Garden>Therapeutic Garden</HospitalModularRoom_Garden>
+    <HospitalModularRoom_Spa>Medical Spa</HospitalModularRoom_Spa>
+    <HospitalModularRoom_Sauna>Clinical Sauna</HospitalModularRoom_Sauna>
+    <HospitalModularRoomQuality>Quality {0}/100</HospitalModularRoomQuality>
+    <HospitalModularRoomElementsLine>Key room elements detected: {0}</HospitalModularRoomElementsLine>
+
+    <HospitalConditioningComplete>{0} has been fully conditioned (will broken) and is ready for the Black-Market Orbital Slave Ship!</HospitalConditioningComplete>
+    <HospitalPatientConditionedTag>[Conditioned — Ready for Orbital Slave Ship]</HospitalPatientConditionedTag>
+    <HospitalPatientConditioningProgress>Conditioning progress: {0}%</HospitalPatientConditioningProgress>
+    <HospitalAltruisticDonationDelivered>A humanitarian donation drop has arrived at your Donation Station!</HospitalAltruisticDonationDelivered>
+    <HospitalSpaWellnessIncomeBank>VIP Medical Spa &amp; Sauna wellness fees ({0}) deposited to {1}.</HospitalSpaWellnessIncomeBank>
+    <HospitalSpaWellnessIncomeDrop>VIP Medical Spa &amp; Sauna guests paid {0} silver in wellness fees!</HospitalSpaWellnessIncomeDrop>
+
+    <HospitalSlaveShipCommsOption>Contact Black-Market Orbital Slave Ship</HospitalSlaveShipCommsOption>
+    <HospitalSlaveShipCommsOffline>Black-Market Orbital Slave Ship (Comms offline)</HospitalSlaveShipCommsOffline>
+    <HospitalSlaveShipTitle>Black-Market Orbital Slave Ship</HospitalSlaveShipTitle>
+    <HospitalSlaveShipDesc>Select conditioned hospital patients to discreetly transfer to the passing black-market orbital slaver in exchange for discounted silver.</HospitalSlaveShipDesc>
+    <HospitalSlaveShipNoCandidates>No conditioned patients available. Place restrained patients in a room with a Neural Conditioning Terminal.</HospitalSlaveShipNoCandidates>
+    <HospitalSlaveShipConditionedReady>Conditioned (Ready)</HospitalSlaveShipConditionedReady>
+    <HospitalSlaveShipConditioningPct>Conditioning {0}%</HospitalSlaveShipConditioningPct>
+    <HospitalSlaveShipOfferLine>Black-market offer: {0} silver  |  Unpaid medical debt: {1} silver</HospitalSlaveShipOfferLine>
+    <HospitalSlaveShipSellButton>Sell ({0} Ag)</HospitalSlaveShipSellButton>
+    <HospitalSlaveShipNotReadyButton>Conditioning...</HospitalSlaveShipNotReadyButton>
+    <HospitalSlaveShipSoldMessage>{0} was transferred to the black-market orbital slave ship for {1} silver.</HospitalSlaveShipSoldMessage>
+
+    <!-- Alignment Level Badges -->
+    <HospitalAlignmentLevel2Badge>Lv.2 • Primary</HospitalAlignmentLevel2Badge>
+    <HospitalAlignmentLevel1Badge>Lv.1 • Secondary</HospitalAlignmentLevel1Badge>
+    <HospitalAlignmentLevel0Badge>Lv.0</HospitalAlignmentLevel0Badge>
+    <HospitalAlignmentLevelTooltip>Alignment Levels:\n• Lv.2 (Primary Focus): Highest axis with 25+ pts. Unlocks ALL exclusive buildings, recipes &amp; policies for this alignment.\n• Lv.1 (Secondary Trait): 2nd axis with 18+ pts and 40%+ of Primary. Unlocks Level 1 exclusives.\n• Lv.0: Below threshold.</HospitalAlignmentLevelTooltip>
+
+    <!-- Varied Mass Casualty Event Scenarios (12 narratives across 4 emergency types) -->
+    <MCE_Scenario_Pandemic_0_Title>Mass Casualty: Trade Fair Outbreak</MCE_Scenario_Pandemic_0_Title>
+    <MCE_Scenario_Pandemic_0_Text>A sudden outbreak tore through a regional trade fair hosted by {0}. Emergency transport pods are dropping {1} feverish patients at your hospital — prepare isolation wards and medicine!</MCE_Scenario_Pandemic_0_Text>
+    <MCE_Scenario_Pandemic_1_Title>Mass Casualty: Contaminated Well</MCE_Scenario_Pandemic_1_Title>
+    <MCE_Scenario_Pandemic_1_Text>A settlement belonging to {0} suffered severe water contamination overnight. {1} critically ill residents are arriving by emergency pod for urgent treatment.</MCE_Scenario_Pandemic_1_Text>
+    <MCE_Scenario_Pandemic_2_Title>Mass Casualty: Stricken Refugee Convoy</MCE_Scenario_Pandemic_2_Title>
+    <MCE_Scenario_Pandemic_2_Text>A traveling convoy from {0} was struck by a fast-spreading contagion on the road. {1} sick travelers have been evacuated to your hospital for immediate care.</MCE_Scenario_Pandemic_2_Text>
+
+    <MCE_Scenario_Raid_0_Title>Mass Casualty: Caravan Ambush</MCE_Scenario_Raid_0_Title>
+    <MCE_Scenario_Raid_0_Text>A merchant caravan from {0} walked straight into a heavy raider ambush. Drop pods are inbound with {1} gunshot and shrapnel casualties — ready your trauma beds!</MCE_Scenario_Raid_0_Text>
+    <MCE_Scenario_Raid_1_Title>Mass Casualty: Border Skirmish</MCE_Scenario_Raid_1_Title>
+    <MCE_Scenario_Raid_1_Text>Fierce fighting erupted at a frontier checkpoint held by {0}. {1} wounded fighters and civilians are being airlifted to your ER with severe combat trauma.</MCE_Scenario_Raid_1_Text>
+    <MCE_Scenario_Raid_2_Title>Mass Casualty: Night Outpost Raid</MCE_Scenario_Raid_2_Title>
+    <MCE_Scenario_Raid_2_Text>Raiders struck an outpost of {0} before dawn. The defenders held the line, but {1} bleeding survivors are dropping in for emergency triage and blood transfusions.</MCE_Scenario_Raid_2_Text>
+
+    <MCE_Scenario_Crash_0_Title>Mass Casualty: Transport Shuttle Crash</MCE_Scenario_Crash_0_Title>
+    <MCE_Scenario_Crash_0_Text>A passenger shuttle operated by {0} lost engine power and crash-landed nearby. Rescue pods are bringing {1} bruised and fractured survivors to your hospital.</MCE_Scenario_Crash_0_Text>
+    <MCE_Scenario_Crash_1_Title>Mass Casualty: Deep Mine Collapse</MCE_Scenario_Crash_1_Title>
+    <MCE_Scenario_Crash_1_Text>A support beam gave way inside a deep excavation run by {0}. {1} crushed and battered miners have been pulled from the rubble and sent to your trauma ward.</MCE_Scenario_Crash_1_Text>
+    <MCE_Scenario_Crash_2_Title>Mass Casualty: Bridge Collapse</MCE_Scenario_Crash_2_Title>
+    <MCE_Scenario_Crash_2_Text>An old canyon bridge collapsed under a supply convoy from {0}. {1} injured travelers with blunt trauma and lacerations are arriving by emergency pod.</MCE_Scenario_Crash_2_Text>
+
+    <MCE_Scenario_Fire_0_Title>Mass Casualty: Chemfuel Depot Explosion</MCE_Scenario_Fire_0_Title>
+    <MCE_Scenario_Fire_0_Text>A spark ignited a chemfuel storage room at a {0} facility! Emergency pods are rushing {1} severe burn victims to your hospital — prepare bandages and medicine immediately.</MCE_Scenario_Fire_0_Text>
+    <MCE_Scenario_Fire_1_Title>Mass Casualty: Wildfire Overruns Camp</MCE_Scenario_Fire_1_Title>
+    <MCE_Scenario_Fire_1_Text>A fast-moving flashstorm wildfire swept through a logging camp of {0}. {1} workers suffering from heavy burns and smoke injuries are arriving for urgent care.</MCE_Scenario_Fire_1_Text>
+    <MCE_Scenario_Fire_2_Title>Mass Casualty: Industrial Generator Meltdown</MCE_Scenario_Fire_2_Title>
+    <MCE_Scenario_Fire_2_Text>An overloaded power bank exploded inside a workshop belonging to {0}. {1} badly burned technicians are dropping in for emergency burn treatment.</MCE_Scenario_Fire_2_Text>
+
+    <HospitalSaunaSteamFloat>Tsssss! (+Steam)</HospitalSaunaSteamFloat>
+    <HospitalSaunaInspectSteam>Sauna steam level: {0}%</HospitalSaunaInspectSteam>
+    <HospitalSaunaNeedsWater>needs water</HospitalSaunaNeedsWater>
+    <HospitalGazette_ReadIssueBtn>Read Gazette Edition</HospitalGazette_ReadIssueBtn>
+    <HospitalInspectorCaughtClandestineAlert>Inspector {0} discovered the clandestine room and is leaving to report a scandal! Bribe them ({1} silver) before they leave the map to cover it up!</HospitalInspectorCaughtClandestineAlert>
+    <HospitalClandestineDesignateOption>Send {0} to Clandestine Conditioning Room</HospitalClandestineDesignateOption>
+    <HospitalClandestineDesignatedMsg>{0} has been designated for the Clandestine Conditioning Room.</HospitalClandestineDesignatedMsg>
+    <HospitalClandestineCancelDesignateOption>Cancel Clandestine Conditioning for {0}</HospitalClandestineCancelDesignateOption>
+    <HospitalSaunaEffectsHint>Effects: +8 Mood (Sauna Relaxed) for VIPs/companions/recovering guests &amp; boosts periodic VIP wellness revenue.</HospitalSaunaEffectsHint>
 </LanguageData>

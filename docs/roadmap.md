@@ -24,10 +24,11 @@
 - **Psychiatric / Detox Wing:** Restraint Beds (for detox patients, breakdowns, or colonists), Calming Shots, and restraint integrity gameplay.
 - **Hospital Pharmacy Bench:** craft Calming Shots, Enriched Blood Bags, Immunity Serums, Surgical Kits, and alignment-exclusive recipes.
 
-### 4. Physical Health Inspector, Medical Gazette & Alignment Exclusives
-- **Physical Health Inspector:** walks your halls with live pass/fail bubbles, Guided Tours, bribes, and **Restricted Access** doors to hide clandestine wings.
-- **Frontier Medical Gazette:** periodic custom newspaper window with front-page headlines, patient testimonials, and colony effects.
-- **Alignment-Exclusive Wings & Services:** Therapeutic Garden & Volunteer Donations (*Altruistic*), Medical Spa & Health Insurance Plans (*Corporate*), Conditioning Wing & Orbital Slave Ship via Comms Console (*Clandestine*).
+### 4. ✅ Physical Health Inspector, Medical Gazette, Tiered Insurance & Alignment Exclusives *(Implemented)*
+- **Physical Health Inspector:** walks your halls with live reaction bubbles, Guided Tours, bribes, **Restricted Access** doors, and a Suspicion alert (`?`).
+- **Frontier Medical Gazette:** periodic 2-column custom newspaper window with front-page headlines, patient testimonials, archive, Corporate PR, and press effects.
+- **Tiered Health Insurance Plans:** 4 configurable subscription tiers (*Basic / Intermediate / Executive / Premium*) with Private Room guarantees and surgery-supply copay safeguards.
+- **Alignment-Exclusive Modular Rooms & Services:** Therapeutic Garden (*Zen Fountain*, *Planters*, *Benches*) & Donation Station (*Altruistic*), Medical Spa (*3×3 Hot Tub*, *Ofuro*, *Aroma Candles*) & standalone Sauna (*Corporate*), Conditioning Terminal & Orbital Slave Ship via Comms Console (*Clandestine*), plus a dedicated `Hospital` Architect tab, **Emergency-Only Reserve Beds**, and a redesigned category-based Mod Settings screen.
 
 ---
 

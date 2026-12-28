@@ -206,8 +206,63 @@ namespace Hospital.Utilities
             PlaceSimpleThing(map, origin + new IntVec3(26, 0, 33), lightDef);
             PlaceSimpleThing(map, origin + new IntVec3(37, 0, 33), lightDef);
 
-            // Open hospital 24h & enable Phase 2 modules for immediate testing
+            // --- PHASE 4 MODULAR ROOMS & CLANDESTINE TEST WING (x: 38..47) ---
+            ThingDef fountainDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_ZenFountain");
+            ThingDef planterDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_HealingFlowerPlanter");
+            ThingDef benchDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_GardenBench");
+            ThingDef donationDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_DonationStation");
+            ThingDef hotTubDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_HotTub");
+            ThingDef ofuroDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_OfuroBath");
+            ThingDef candlesDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_AromaCandles");
+            ThingDef saunaDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_SaunaHeater");
+            ThingDef condDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_ConditioningTerminal");
+            ThingDef restraintDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_RestraintBed");
+
             HospitalMapComponent hospital = map.GetComponent<HospitalMapComponent>();
+
+            // Therapeutic Garden (x: 38..47, z: 16..26)
+            if (origin.x + 47 < map.Size.x)
+            {
+                BuildRoom(map, origin, 38, 16, 47, 26, wallDef, stoneStuff, woodFloor, new IntVec3(38, 0, 21), doorDef);
+                PlaceStuffedThing(map, origin + new IntVec3(42, 0, 21), fountainDef, stoneStuff);
+                PlaceStuffedThing(map, origin + new IntVec3(40, 0, 18), planterDef, ThingDefOf.WoodLog);
+                PlaceStuffedThing(map, origin + new IntVec3(45, 0, 18), planterDef, ThingDefOf.WoodLog);
+                PlaceStuffedRotatedThing(map, origin + new IntVec3(42, 0, 24), benchDef, ThingDefOf.WoodLog, Rot4.South);
+                PlaceRotatedThing(map, origin + new IntVec3(43, 0, 18), donationDef, Rot4.South);
+                PlaceSimpleThing(map, origin + new IntVec3(46, 0, 25), lightDef);
+
+                // Medical Spa (x: 38..47, z: 8..16)
+                BuildRoom(map, origin, 38, 8, 47, 16, wallDef, stoneStuff, sterileFloor, new IntVec3(38, 0, 12), doorDef);
+                PlaceSimpleThing(map, origin + new IntVec3(42, 0, 12), hotTubDef);
+                PlaceStuffedRotatedThing(map, origin + new IntVec3(45, 0, 10), ofuroDef, ThingDefOf.WoodLog, Rot4.East);
+                PlaceSimpleThing(map, origin + new IntVec3(40, 0, 14), candlesDef);
+                PlaceSimpleThing(map, origin + new IntVec3(45, 0, 14), candlesDef);
+                PlaceSimpleThing(map, origin + new IntVec3(46, 0, 15), lightDef);
+
+                // Standalone Clinical Sauna (x: 38..47, z: 0..8)
+                BuildRoom(map, origin, 38, 0, 47, 8, wallDef, stoneStuff, woodFloor, new IntVec3(38, 0, 4), doorDef);
+                PlaceSimpleThing(map, origin + new IntVec3(44, 0, 4), saunaDef);
+                PlaceStuffedRotatedThing(map, origin + new IntVec3(42, 0, 6), benchDef, ThingDefOf.WoodLog, Rot4.South);
+                PlaceStuffedRotatedThing(map, origin + new IntVec3(42, 0, 2), benchDef, ThingDefOf.WoodLog, Rot4.North);
+                PlaceSimpleThing(map, origin + new IntVec3(45, 0, 6), candlesDef);
+
+                // Clandestine Conditioning Room behind a Restricted Access door (x: 38..47, z: 28..34)
+                BuildRoom(map, origin, 38, 28, 47, 34, wallDef, stoneStuff, sterileFloor, new IntVec3(42, 0, 28), doorDef);
+                Building_Door secretDoor = (origin + new IntVec3(42, 0, 28)).GetEdifice(map) as Building_Door;
+                if (secretDoor != null && hospital != null)
+                {
+                    hospital.RestrictedDoorIds ??= new HashSet<int>();
+                    hospital.RestrictedDoorIds.Add(secretDoor.thingIDNumber);
+                }
+                PlaceRotatedThing(map, origin + new IntVec3(41, 0, 32), condDef, Rot4.South);
+                if (restraintDef != null)
+                {
+                    PlaceHospitalBed(map, origin + new IntVec3(45, 0, 31), restraintDef, Rot4.South, false, HospitalBedClass.PrivateRoom, HospitalWardType.PsychiatricRehab);
+                }
+                PlaceSimpleThing(map, origin + new IntVec3(46, 0, 33), lightDef);
+            }
+
+            // Open hospital 24h & enable modules for immediate testing
             if (hospital != null)
             {
                 hospital.openForBusiness = true;
@@ -217,10 +272,11 @@ namespace Hospital.Utilities
                 {
                     hospital.openingHours[h] = true;
                 }
+                hospital.RoomOverlay?.MarkDirty();
             }
 
-            Messages.Message("[Hospital Debug] Built spacious 38x34 hospital complex (4 North Wards, 3x Luxury VIP Suites, Central Corridor, Reception Hall w/ 2 Vending Machines, Isolation Waiting, 5 Staff Bedrooms + Dining/Lounge & supplies)!",
-                new LookTargets(origin + new IntVec3(19, 0, 13), map), MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("[Hospital Debug] Built full hospital complex including Modular Therapeutic Garden, Medical Spa (3x3 Hot Tub + Ofuro), Standalone Sauna, and Clandestine Room behind Restricted Access door!",
+                new LookTargets(origin + new IntVec3(22, 0, 13), map), MessageTypeDefOf.PositiveEvent, false);
         }
 
         private static void PlaceColonistBed(Map map, IntVec3 cell, ThingDef bedDef, Rot4 rot)
@@ -1277,6 +1333,115 @@ namespace Hospital.Utilities
                 }
                 Messages.Message($"[Hospital Debug] Placed slow/downed {target.LabelShortCap} near Wheelchair (ensure a free hospital bed exists).", target, MessageTypeDefOf.NeutralEvent, false);
             }
+        }
+
+        // --- Phase 4 Debug Actions ---
+
+        [DebugAction("Hospital", "Spawn Physical Sanitary Inspector", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnPhysicalInspector()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            HospitalMod.Settings.EnablePhysicalInspector = true;
+            if (hospital.ActiveInspection != null) hospital.ActiveInspection.Phase = InspectionPhase.None;
+            bool ok = HospitalInspectorUtility.TrySpawnPhysicalInspector(map, hospital);
+            Messages.Message(ok ? "[Hospital Debug] Spawned Physical Sanitary Inspector!" : "[Hospital Debug] Could not spawn inspector (no friendly faction).", MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        [DebugAction("Hospital", "Raise Inspector Suspicion (+40%)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void RaiseInspectorSuspicion()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.ActiveInspection == null || !hospital.ActiveInspection.IsActive)
+            {
+                Messages.Message("[Hospital Debug] No active physical inspector on map.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            hospital.ActiveInspection.Suspicion = UnityEngine.Mathf.Clamp01(hospital.ActiveInspection.Suspicion + 0.40f);
+            Messages.Message($"[Hospital Debug] Inspector suspicion is now {UnityEngine.Mathf.RoundToInt(hospital.ActiveInspection.Suspicion * 100f)}%.", MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        [DebugAction("Hospital", "Publish Medical Gazette Issue (Open)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void PublishGazetteIssueDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            HospitalMod.Settings.EnableMedicalGazette = true;
+            hospital.Gazette.PeriodCured = UnityEngine.Mathf.Max(4, hospital.Gazette.PeriodCured);
+            hospital.Gazette.PublishIssue(map, hospital, openImmediately: false);
+        }
+
+        [DebugAction("Hospital", "Publish Scandal Gazette Issue (Open)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void PublishScandalGazetteDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            HospitalMod.Settings.EnableMedicalGazette = true;
+            hospital.Gazette.PublishIssue(map, hospital, openImmediately: false, forceScandal: true);
+        }
+
+        [DebugAction("Hospital", "Enroll Friendly Faction in Executive Insurance", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void EnrollInsuranceDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            HospitalMod.Settings.EnableHealthInsurance = true;
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (!f.IsPlayer && !f.defeated && !f.HostileTo(Faction.OfPlayer) && !f.Hidden && f.def.humanlikeFaction && hospital.Insurance.GetPlanFor(f) == null)
+                {
+                    if (hospital.Insurance.TryEnrollFaction(f, InsuranceTier.Executive, map, hospital))
+                    {
+                        return;
+                    }
+                }
+            }
+            Messages.Message("[Hospital Debug] No eligible un-enrolled friendly faction found.", MessageTypeDefOf.RejectInput, false);
+        }
+
+        [DebugAction("Hospital", "Complete Clandestine Conditioning on Patient", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void CompleteConditioningDebug()
+        {
+            HospitalMapComponent hospital = Find.CurrentMap?.GetComponent<HospitalMapComponent>();
+            if (hospital?.Patients == null) return;
+            HospitalMod.Settings.EnableAlignmentExclusives = true;
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && pair.Value != null && !pair.Value.Dismissed && !pair.Key.Dead)
+                {
+                    pair.Value.ConditioningProgress = 1f;
+                    pair.Value.IsConditioned = true;
+                    if (pair.Key.guest != null) pair.Key.guest.Recruitable = true;
+                    Messages.Message($"[Hospital Debug] {pair.Key.LabelShortCap} is now Conditioned and ready for the Orbital Slave Ship!", pair.Key, MessageTypeDefOf.PositiveEvent, false);
+                    return;
+                }
+            }
+            Messages.Message("[Hospital Debug] No active patient found.", MessageTypeDefOf.RejectInput, false);
+        }
+
+        [DebugAction("Hospital", "Open Black-Market Orbital Slave Ship", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void OpenSlaveShipDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            HospitalMod.Settings.EnableAlignmentExclusives = true;
+            Find.WindowStack.Add(new MainTab.Dialog_OrbitalSlaveShip(map, hospital));
+        }
+
+        [DebugAction("Hospital", "Deliver Altruistic Donation / Spa Wellness Income", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DeliverAlignmentExclusivesDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (hospital == null) return;
+            HospitalMod.Settings.EnableAlignmentExclusives = true;
+            HospitalAlignmentExclusives.DeliverAltruisticDonation(map, hospital, 2);
+            HospitalAlignmentExclusives.DeliverSpaWellnessIncome(map, hospital, 320);
         }
     }
 }

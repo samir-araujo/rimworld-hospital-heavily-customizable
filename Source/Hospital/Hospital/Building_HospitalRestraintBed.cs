@@ -121,13 +121,25 @@ namespace Hospital
         public static HediffDef RestrainedHediffDef =>
             restrainedHediffDef ??= DefDatabase<HediffDef>.GetNamedSilentFail("Hospital_Restrained");
 
-        public static bool HasAnyRestraintBed(Map map)
+        public static bool HasAnyRestraintBed(Map map, bool includeClandestineRooms = false)
         {
             if (map == null || !IsEnabled) return false;
             ThingDef def = RestraintBedDef;
             if (def == null) return false;
             List<Building> list = map.listerBuildings.AllBuildingsColonistOfDef(def);
-            return list != null && list.Count > 0;
+            if (list == null || list.Count == 0) return false;
+            if (includeClandestineRooms) return true;
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                Building b = list[i];
+                if (b == null || !b.Spawned) continue;
+                if (!HospitalInspectorUtility.HasClandestineEvidenceInRoom(b.GetRoom()))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static Building_HospitalRestraintBed FindFreeRestraintBed(Map map, Pawn target, Pawn carrier = null)
@@ -136,11 +148,22 @@ namespace Hospital
             List<Building> list = map.listerBuildings.AllBuildingsColonistOfDef(RestraintBedDef);
             if (list == null || list.Count == 0) return null;
 
+            bool designatedForConditioning = false;
+            if (target != null && target.IsPatient(out HospitalMapComponent hosp) && hosp.GetPatientData(target, out PatientData pData) && pData != null)
+            {
+                designatedForConditioning = pData.DesignatedForConditioning;
+            }
+
             Building_HospitalRestraintBed best = null;
             int bestDistSq = int.MaxValue;
             for (int i = 0; i < list.Count; i++)
             {
                 if (!(list[i] is Building_HospitalRestraintBed bed) || !bed.Spawned || bed.IsBurning()) continue;
+                bool inClandestineRoom = HospitalInspectorUtility.HasClandestineEvidenceInRoom(bed.GetRoom());
+                // Never bring normal psychiatric/rehab patients or colonists into a Clandestine Conditioning room!
+                if (inClandestineRoom && !designatedForConditioning) continue;
+                if (designatedForConditioning && !inClandestineRoom) continue;
+
                 if (bed.AnyOccupants || (bed.RestrainedPawn != null && !bed.RestrainedPawn.Dead && bed.RestrainedPawn != target)) continue;
                 if (carrier != null && !carrier.CanReserveAndReach(bed, PathEndMode.Touch, Danger.Some)) continue;
 

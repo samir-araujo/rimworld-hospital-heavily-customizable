@@ -139,11 +139,36 @@
   <ModuleTag id="contracts" />
 </div>
 
-- **Onde ativar:** `Opções → Configurações de Mods → Hospital (Heavily Customizable) → Módulos de Overhaul → Contratos com Facções`
+- **Onde ativar:** `Opções → Configurações de Mods → Hospital (Heavily Customizable) → Eventos, Caos e Visual → Contratos com Facções`
 - **O que habilita:**
   - [Contratos Médicos de 15 Dias](/pt-br/academy-and-contracts#contratos-de-15-dias-com-faccoes) (até 2 simultâneos com repasses em prata ou caravanas a cada 5 dias)
   - [Entregas Aéreas de Emergência](/pt-br/academy-and-contracts#entregas-de-emergencia-de-suprimentos-medicos) (automáticas ou sob demanda)
 
+### Inspetor Sanitário Físico, Gazeta Médica e Planos de Saúde {#inspector-gazette-insurance}
+<div class="module-tags">
+  <ModuleTag id="events" />
+  <ModuleTag id="contracts" />
+  <ModuleTag id="alignment" />
+</div>
+
+- **Onde ativar:** `Opções → Configurações de Mods → Hospital (Heavily Customizable) → Inspetor, Gazeta e Planos`
+- **O que habilita:**
+  - **Inspetor Sanitário Físico:** visita real caminhando pelas salas com bolhas ao vivo, **Tour Guiado**, **Suborno**, portas de **Acesso Restrito** e alerta `?` de **Suspeita**.
+  - **Gazeta Médica da Fronteira:** jornal periódico em 2 colunas (`Dialog_HospitalGazette`) com arquivo de edições, efeitos de *Capa de Excelência* / *Escândalo* e **Assessoria de Imprensa (PR)**.
+  - **Planos de Saúde em Níveis:** 4 níveis configuráveis (`Básico`, `Intermediário`, `Executivo`, `Premium`) com assinatura por Quadrum, garantia de Quarto Privado/VIP e coparticipação em insumos cirúrgicos caros.
+
+### Exclusivos por Alinhamento, Salas Modulares e Aba Hospital {#alignment-exclusives}
+<div class="module-tags">
+  <ModuleTag id="alignment" />
+  <ModuleTag id="wards" />
+</div>
+
+- **Onde ativar:** `Opções → Configurações de Mods → Hospital (Heavily Customizable) → Reputação e Alinhamento → Exclusivos por Alinhamento e Salas Modulares`
+- **O que habilita:**
+  - **Aba dedicada `Hospital` no menu Arquiteto** reunindo todas as construções do mod.
+  - **Salas Modulares:** *Jardim Terapêutico* (`Hospital_ZenFountain`, `Hospital_HealingFlowerPlanter`, `Hospital_GardenBench`, esculturas), *Spa Médico* (`Hospital_HotTub` 3×3, `Hospital_OfuroBath`, `Hospital_AromaCandles`) e *Sauna* separada (`Hospital_SaunaHeater`).
+  - **Serviços Exclusivos:** `Hospital_DonationStation` (*Altruísta*), Concierge VIP e PR (*Corporativo*), `Hospital_ConditioningTerminal` + **Nave Orbital de Escravos** pelo Comms Console (*Clandestino*), além de **Leitos Exclusivos para Emergências** (fora da capacidade normal).
+
 <div class="search-keywords">
-Palavras-chave: modulos, configuracoes, como ativar, onde fica, catalogo de modulos, overhaul, requisitos, toggles
+Palavras-chave: modulos, configuracoes, como ativar, onde fica, catalogo de modulos, overhaul, requisitos, toggles, inspetor, gazeta, planos de saude, jardim terapeutico, spa medico, sauna, nave de escravos, leitos emergencia
 </div>

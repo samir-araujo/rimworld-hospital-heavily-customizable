@@ -103,4 +103,22 @@
     <reportString>administering immunity serum to TargetA.</reportString>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
+  <JobDef>
+    <defName>Hospital_PourSaunaWater</defName>
+    <driverClass>Hospital.JobDriver_PourSaunaWater</driverClass>
+    <reportString>pouring water on TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_InspectorGuidedTour</defName>
+    <driverClass>Hospital.JobDriver_InspectorGuidedTour</driverClass>
+    <reportString>giving guided tour to TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_InspectorBribe</defName>
+    <driverClass>Hospital.JobDriver_InspectorBribe</driverClass>
+    <reportString>bribing TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
 </Defs>

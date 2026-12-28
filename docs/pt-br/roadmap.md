@@ -24,10 +24,11 @@
 - **Ala Psiquiátrica / Desintoxicação:** Camas de Contenção (para dependentes químicos, surtos ou próprios colonos), Seringa Calmante e gameplay de integridade das amarras.
 - **Bancada Farmacêutica:** produza Seringa Calmante, Bolsa de Sangue Enriquecida, Soro de Imunidade, Kit Cirúrgico e receitas exclusivas de alinhamento.
 
-### 4. Inspetor Sanitário Físico, Gazeta Médica e Exclusivos de Alinhamento
-- **Inspetor Sanitário Físico:** caminha pelas salas com notas ao vivo (`✓`/`✗`), Tour Guiado, suborno e portas de **Acesso Restrito** para ocultar alas clandestinas.
-- **Gazeta Médica da Fronteira:** jornal periódico em janela customizada com manchete de capa, depoimento de ex-paciente e efeitos na colônia.
-- **Áreas e Serviços Exclusivos por Alinhamento:** Jardim Terapêutico e Central de Doações (*Altruísta*), Spa Médico e Planos de Saúde (*Corporativo*), Ala de Condicionamento e Nave Orbital de Escravos pelo Comms Console (*Clandestino*).
+### 4. ✅ Inspetor Sanitário Físico, Gazeta Médica, Planos de Saúde e Exclusivos de Alinhamento *(Implementado)*
+- **Inspetor Sanitário Físico:** caminha pelas salas com bolhas ao vivo, Tour Guiado, suborno, portas de **Acesso Restrito** e alerta `?` de Suspeita.
+- **Gazeta Médica da Fronteira:** jornal periódico em janela customizada em 2 colunas com manchete de capa, depoimento de ex-paciente, arquivo, PR Corporativo e efeitos na colônia.
+- **Planos de Saúde em Níveis:** 4 níveis configuráveis (*Básico / Intermediário / Executivo / Premium*) com assinatura por Quadrum, garantia de Quarto Privado e coparticipação cirúrgica.
+- **Salas Modulares, Serviços Exclusivos e UX:** Jardim Terapêutico (*Fonte Zen*, *Vasos*, *Bancos*) e Estação de Doações (*Altruísta*), Spa Médico (*Hidromassagem 3×3*, *Ofurô*, *Velas Aromáticas*) e Sauna separada (*Corporativo*), Terminal de Condicionamento e Nave Orbital de Escravos pelo Comms Console (*Clandestino*), além da aba dedicada `Hospital` no Arquiteto, **Leitos Exclusivos para Emergências** e tela de Configurações redesenhada por categorias.
 
 ---
 

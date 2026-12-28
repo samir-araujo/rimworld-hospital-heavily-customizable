@@ -8,4 +8,10 @@
   <Hospital_ImmunitySerum.description>Reforço antiviral e antibacteriano concentrado manipulado na farmácia do hospital. Quando aplicado em um paciente ou colono doente, acelera substancialmente o ganho de imunidade por dois dias.</Hospital_ImmunitySerum.description>
   <Hospital_SurgicalKit.label>kit cirúrgico hospitalar</Hospital_SurgicalKit.label>
   <Hospital_SurgicalKit.description>Kit estéril de alta precisão com instrumentos cirúrgicos e insumos de trauma montado na farmácia do hospital. Funciona como medicina de alta potência em cirurgias e rende ótimo valor na venda.</Hospital_SurgicalKit.description>
+  <Hospital_HumanitarianKit.label>kit humanitário de campo</Hospital_HumanitarianKit.label>
+  <Hospital_HumanitarianKit.description>Kit de alívio Altruísta com curativos estéreis e tônicos. Oferece boa potência médica em campo e gera boa vontade quando doado ou negociado.</Hospital_HumanitarianKit.description>
+  <Hospital_VipSpaElixir.label>elixir spa VIP</Hospital_VipSpaElixir.label>
+  <Hospital_VipSpaElixir.description>Elixir botânico revitalizante de luxo formulado por hospitais Corporativos. Muito valorizado por mercadores ricos e visitantes VIP de bem-estar.</Hospital_VipSpaElixir.description>
+  <Hospital_ExperimentalSerum.label>soro neural experimental</Hospital_ExperimentalSerum.label>
+  <Hospital_ExperimentalSerum.description>Composto neuroquímico não aprovado sintetizado em hospitais Clandestinos. Atinge alto preço no mercado negro e acelera protocolos de condicionamento.</Hospital_ExperimentalSerum.description>
 </LanguageData>

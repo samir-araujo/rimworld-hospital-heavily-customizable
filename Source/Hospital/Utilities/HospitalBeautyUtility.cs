@@ -165,10 +165,12 @@ namespace Hospital.Utilities
                 || (AlliedDefenseUtility.IsEnabled && hospital.ActiveGarrisonCount() > 0);
             result.SecurityBonus = hasSecurity ? 0.05f : 0f;
 
+            float gazetteBonus = hospital.Gazette != null ? hospital.Gazette.VipAttractivenessModifier : 0f;
+
             result.TotalChance = Mathf.Clamp(
-                result.BaseChance + result.PrestigeBonus + result.SuiteLuxuryBonus + result.BeautyBonus + result.SecurityBonus,
+                result.BaseChance + result.PrestigeBonus + result.SuiteLuxuryBonus + result.BeautyBonus + result.SecurityBonus + gazetteBonus,
                 0.05f,
-                0.80f);
+                0.85f);
             return result;
         }
     }

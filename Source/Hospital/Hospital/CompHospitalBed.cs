@@ -25,6 +25,7 @@ public class CompHospitalBed : ThingComp
     private bool hospitalInt;
     private bool surgeryInt;
     private bool garrisonInt;
+    private bool emergencyOnlyInt;
     private HospitalBedClass bedClassInt = HospitalBedClass.StandardWard;
     private HospitalWardType wardTypeInt = HospitalWardType.General;
 
@@ -43,6 +44,7 @@ public class CompHospitalBed : ThingComp
             RemoveAllOwners();
             hospitalInt = value;
             if (value) garrisonInt = false;
+            if (!value) emergencyOnlyInt = false;
             parent.Notify_ColorChanged();
         }
     }
@@ -74,8 +76,26 @@ public class CompHospitalBed : ThingComp
             {
                 hospitalInt = false;
                 surgeryInt = false;
+                emergencyOnlyInt = false;
             }
             parent.Notify_ColorChanged();
+        }
+    }
+
+    public bool EmergencyOnly
+    {
+        get => emergencyOnlyInt;
+        set
+        {
+            if (value == emergencyOnlyInt) return;
+            if (value)
+            {
+                hospitalInt = true;
+                garrisonInt = false;
+            }
+            emergencyOnlyInt = value;
+            parent.Notify_ColorChanged();
+            parent.Map?.GetComponent<HospitalMapComponent>()?.RoomOverlay?.MarkDirty();
         }
     }
 
@@ -127,6 +147,7 @@ public class CompHospitalBed : ThingComp
         Scribe_Values.Look(ref hospitalInt, "hospitalInt", true);
         Scribe_Values.Look(ref surgeryInt, "surgeryInt");
         Scribe_Values.Look(ref garrisonInt, "garrisonInt", false);
+        Scribe_Values.Look(ref emergencyOnlyInt, "emergencyOnlyInt", false);
         Scribe_Values.Look(ref bedClassInt, "bedClassInt", HospitalBedClass.StandardWard);
         Scribe_Values.Look(ref wardTypeInt, "wardTypeInt", HospitalWardType.General);
     }
@@ -136,6 +157,10 @@ public class CompHospitalBed : ThingComp
         if (Garrison && AlliedDefenseUtility.IsEnabled)
         {
             return "HospitalBedGarrisonInspect".Translate();
+        }
+        if (EmergencyOnly && Hospital && !HospitalMod.Settings.EnableRoomTiersAndWards)
+        {
+            return "HospitalBedEmergencyInspect".Translate();
         }
         if (!HospitalMod.Settings.EnableRoomTiersAndWards || !Hospital) return null;
         if (!(parent is Building_Bed { Medical: true, ForPrisoners: false } bed)) return null;
@@ -150,6 +175,11 @@ public class CompHospitalBed : ThingComp
             RoomTierUtility.GetWardTypeLabel(WardType),
             RoomTierUtility.GetRoomTierLabel(eval.Tier),
             privacyText);
+
+        if (EmergencyOnly)
+        {
+            summary += " [" + "HospitalBedEmergencyTag".Translate() + "]";
+        }
 
         string checklist = RoomTierUtility.BuildChecklistSummary(eval, BedClass);
         if (!string.IsNullOrEmpty(checklist))
@@ -185,6 +215,19 @@ public class CompHospitalBed : ThingComp
                 commandToggle3.toggleAction = delegate { Surgery = !Surgery; };
                 commandToggle3.hotKey = KeyBindingDefOf.Misc5;
                 yield return commandToggle3;
+            }
+
+            if (Hospital)
+            {
+                Command_Toggle emergencyToggle = new Command_Toggle
+                {
+                    defaultLabel = "CommandBedSetAsEmergencyLabel".Translate(),
+                    defaultDesc = "CommandBedSetAsEmergencyDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Hospital/Alert_RoomWarning", false) ?? ContentFinder<Texture2D>.Get("UI/Commands/AsHospital"),
+                    isActive = () => EmergencyOnly,
+                    toggleAction = delegate { EmergencyOnly = !EmergencyOnly; }
+                };
+                yield return emergencyToggle;
             }
 
             if (Hospital && HospitalMod.Settings.EnableRoomTiersAndWards)

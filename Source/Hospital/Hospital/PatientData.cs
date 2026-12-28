@@ -83,6 +83,12 @@ public class PatientData : IExposable
     public int LastWheelchairTransferTick = -99999;
     public int LastOutburstTick = -99999;
 
+    // Phase 4: Clandestine Conditioning & Emergency Bed Overflow
+    public float ConditioningProgress; // 0..1
+    public bool IsConditioned;
+    public bool DesignatedForConditioning;
+    public bool AllowEmergencyBed;
+
     public float AverageObservedCorridorBeauty =>
         ObservedCorridorBeautySamples > 0 ? ObservedCorridorBeautySum / ObservedCorridorBeautySamples : 0f;
 
@@ -119,6 +125,10 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref NeedsRestraintBed, "NeedsRestraintBed", false);
         Scribe_Values.Look(ref LastWheelchairTransferTick, "LastWheelchairTransferTick", -99999);
         Scribe_Values.Look(ref LastOutburstTick, "LastOutburstTick", -99999);
+        Scribe_Values.Look(ref ConditioningProgress, "ConditioningProgress", 0f);
+        Scribe_Values.Look(ref IsConditioned, "IsConditioned", false);
+        Scribe_Values.Look(ref DesignatedForConditioning, "DesignatedForConditioning", false);
+        Scribe_Values.Look(ref AllowEmergencyBed, "AllowEmergencyBed", false);
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
     }
 }

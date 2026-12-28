@@ -553,6 +553,12 @@ namespace Hospital
 
         private static bool FireQualityInspection(Map map, HospitalMapComponent hospital, Faction faction)
         {
+            if (HospitalInspectorUtility.IsEnabled
+                && HospitalInspectorUtility.TrySpawnPhysicalInspector(map, hospital, faction))
+            {
+                return true;
+            }
+
             float survival = hospital.Reputation != null ? hospital.Reputation.SurvivalRate : 1f;
             int beds = hospital.BedCount();
             int meds = CountColonyMedicine(map);
@@ -654,6 +660,7 @@ namespace Hospital
             {
                 IsVip = isVip,
                 FromMassCasualty = fromMce,
+                AllowEmergencyBed = true,
                 Bill = bonusSilverBill
             };
 

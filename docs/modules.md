@@ -139,11 +139,36 @@
   <ModuleTag id="contracts" />
 </div>
 
-- **Where to enable:** `Options → Mod Settings → Hospital (Heavily Customizable) → Overhaul Modules → Faction Medical Contracts`
+- **Where to enable:** `Options → Mod Settings → Hospital (Heavily Customizable) → Events, Chaos & Visuals → Faction Medical Contracts`
 - **What it enables:**
   - [15-Day Faction Medical Contracts](/academy-and-contracts#15-day-faction-contracts) (up to 2 simultaneous contracts with 5-day stipends or supply caravans)
   - [Emergency Medical Supply Drops](/academy-and-contracts#emergency-medical-supply-drops) (automatic or on-demand)
 
+### Physical Sanitary Inspector, Medical Gazette & Tiered Health Insurance {#inspector-gazette-insurance}
+<div class="module-tags">
+  <ModuleTag id="events" />
+  <ModuleTag id="contracts" />
+  <ModuleTag id="alignment" />
+</div>
+
+- **Where to enable:** `Options → Mod Settings → Hospital (Heavily Customizable) → Inspector, Gazette & Insurance`
+- **What it enables:**
+  - **Physical Sanitary Inspector:** walking Inspector with live reaction bubbles, **Guided Tours**, **Bribes**, **Restricted Access** toggles on player doors, and a live **Suspicion** alert (`?`).
+  - **Frontier Medical Gazette:** periodic 2-column newspaper window (`Dialog_HospitalGazette`) with archive, *Cover of Excellence* / *Scandal* effects, and **Corporate PR Campaigns**.
+  - **Tiered Health Insurance Plans:** 4 configurable tiers (`Basic`, `Intermediate`, `Executive`, `Premium`) with Quadrum subscriptions, Private Room / VIP guarantees, and expensive surgery-supply copay safeguards.
+
+### Alignment Exclusives, Modular Rooms & Architect Tab {#alignment-exclusives}
+<div class="module-tags">
+  <ModuleTag id="alignment" />
+  <ModuleTag id="wards" />
+</div>
+
+- **Where to enable:** `Options → Mod Settings → Hospital (Heavily Customizable) → Reputation & Alignment → Alignment Exclusives & Modular Rooms`
+- **What it enables:**
+  - **Dedicated `Hospital` Architect Tab** grouping all mod buildings and furniture.
+  - **Modular Rooms:** *Therapeutic Garden* (`Hospital_ZenFountain`, `Hospital_HealingFlowerPlanter`, `Hospital_GardenBench`, sculptures), *Medical Spa* (`Hospital_HotTub` 3×3, `Hospital_OfuroBath`, `Hospital_AromaCandles`), and standalone *Sauna* (`Hospital_SaunaHeater`).
+  - **Alignment Services:** `Hospital_DonationStation` (*Altruistic*), Corporate VIP Concierge & PR (*Corporate*), `Hospital_ConditioningTerminal` + **Black-Market Orbital Slave Ship** via Comms Console (*Clandestine*), plus **Emergency-Only Reserve Beds** (excluded from regular capacity).
+
 <div class="search-keywords">
-Keywords: modules, toggles, settings, how to enable, where to find, overhaul modules, directory, checklist, prerequisites
+Keywords: modules, toggles, settings, how to enable, where to find, overhaul modules, directory, checklist, prerequisites, inspector, gazette, insurance, therapeutic garden, medical spa, sauna, slave ship, emergency beds
 </div>

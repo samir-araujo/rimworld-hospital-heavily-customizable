@@ -30,7 +30,7 @@
       <Beauty>2</Beauty>
       <Mass>35</Mass>
     </statBases>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>Hospital</designationCategory>
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
     <fillPercent>0.5</fillPercent>
@@ -66,7 +66,7 @@
       <Beauty>1</Beauty>
       <Mass>40</Mass>
     </statBases>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>Hospital</designationCategory>
     <passability>Impassable</passability>
     <blockWind>true</blockWind>
     <fillPercent>1</fillPercent>
@@ -100,7 +100,7 @@
       <Beauty>1</Beauty>
       <Mass>14</Mass>
     </statBases>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>Hospital</designationCategory>
     <passability>Standable</passability>
     <pathCost>14</pathCost>
     <fillPercent>0.3</fillPercent>
@@ -144,7 +144,7 @@
       <MedicalTendQualityOffset>0.06</MedicalTendQualityOffset>
       <SurgerySuccessChanceFactor>1.0</SurgerySuccessChanceFactor>
     </statBases>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>Hospital</designationCategory>
     <uiOrder>2006</uiOrder>
     <building>
       <bed_showSleeperBody>true</bed_showSleeperBody>
@@ -191,7 +191,7 @@
       <Mass>45</Mass>
       <WorkTableWorkSpeedFactor>1.0</WorkTableWorkSpeedFactor>
     </statBases>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>Hospital</designationCategory>
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
     <fillPercent>0.55</fillPercent>
@@ -210,5 +210,312 @@
         </linkableFacilities>
       </li>
     </comps>
+  </ThingDef>
+
+  <!-- Phase 4: Modular Therapeutic Garden Elements (Altruistic) -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_ZenFountain</defName>
+    <label>therapeutic zen fountain</label>
+    <description>A tranquil stone water fountain that anchors a Therapeutic Garden room. Accelerates drug rehabilitation, soothes patients and companions, and boosts hospital beauty.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/ZenFountain</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <costList>
+      <Steel>40</Steel>
+    </costList>
+    <costStuffCount>60</costStuffCount>
+    <stuffCategories>
+      <li>Stony</li>
+    </stuffCategories>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>2400</WorkToBuild>
+      <Flammability>0</Flammability>
+      <Beauty>22</Beauty>
+      <Mass>60</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>70</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2010</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_HealingFlowerPlanter</defName>
+    <label>medicinal flower planter</label>
+    <description>A curated ceramic planter of soothing aromatic herbs and medicinal blossoms. Enhances Therapeutic Gardens and hallways with calming fragrance and beauty.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/HealingFlowerPlanter</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <costStuffCount>25</costStuffCount>
+    <stuffCategories>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <costList>
+      <MedicineHerbal>3</MedicineHerbal>
+    </costList>
+    <statBases>
+      <MaxHitPoints>90</MaxHitPoints>
+      <WorkToBuild>750</WorkToBuild>
+      <Flammability>0.7</Flammability>
+      <Beauty>14</Beauty>
+      <Mass>12</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>35</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2011</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="FurnitureWithQualityBase">
+    <defName>Hospital_GardenBench</defName>
+    <label>therapeutic garden bench</label>
+    <description>A comfortable timber bench for Therapeutic Gardens, Saunas, and serene hospital corridors. Patients and companions sit here to unwind and recover mood.</description>
+    <graphicData>
+      <texPath>Things/Building/Misc/GardenBench</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <size>(2,1)</size>
+    <costStuffCount>45</costStuffCount>
+    <stuffCategories>
+      <li>Woody</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>1100</WorkToBuild>
+      <Flammability>0.8</Flammability>
+      <Beauty>8</Beauty>
+      <Comfort>0.72</Comfort>
+      <Mass>18</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.4</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2012</uiOrder>
+    <building>
+      <isSittable>true</isSittable>
+    </building>
+  </ThingDef>
+
+  <!-- Phase 4: Altruistic Donation Station -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_DonationStation</defName>
+    <label>hospital donation station</label>
+    <description>A humanitarian intake desk where allied factions and grateful citizens send periodic supplies, blood bags, and volunteer medics to Altruistic hospitals.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/DonationStation</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <size>(2,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <costList>
+      <Steel>65</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Flammability>0.5</Flammability>
+      <Beauty>4</Beauty>
+      <Mass>30</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2013</uiOrder>
+  </ThingDef>
+
+  <!-- Phase 4: Modular Medical Spa & Sauna Elements (Corporate) -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_HotTub</defName>
+    <label>hydrotherapy hot tub</label>
+    <description>A spacious 3x3 luxury clinical hydrotherapy spa tub trimmed in gold. Anchors a Medical Spa room, attracting paying VIP wellness visitors and elevating hospital prestige.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/HotTub</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <costList>
+      <Steel>140</Steel>
+      <Gold>20</Gold>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>260</MaxHitPoints>
+      <WorkToBuild>4200</WorkToBuild>
+      <Flammability>0.3</Flammability>
+      <Beauty>38</Beauty>
+      <Mass>110</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>70</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2014</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_OfuroBath</defName>
+    <label>therapeutic ofuro bath</label>
+    <description>A deep cedarwood mineral soaking tub. Can anchor or enrich a Medical Spa room, soothing stress and increasing VIP wellness fees.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/OfuroBath</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <size>(2,1)</size>
+    <costStuffCount>75</costStuffCount>
+    <stuffCategories>
+      <li>Woody</li>
+    </stuffCategories>
+    <costList>
+      <Steel>30</Steel>
+      <ComponentIndustrial>1</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <WorkToBuild>2100</WorkToBuild>
+      <Flammability>0.8</Flammability>
+      <Beauty>18</Beauty>
+      <Mass>42</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>65</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2015</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_AromaCandles</defName>
+    <label>aromatic spa candles</label>
+    <description>A saucer of scented therapeutic pillar candles. Boosts beauty, comfort, and wellness quality inside Medical Spas, Saunas, and VIP suites.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/AromaCandles</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.85,0.85)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <costList>
+      <WoodLog>15</WoodLog>
+      <MedicineHerbal>2</MedicineHerbal>
+    </costList>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <WorkToBuild>500</WorkToBuild>
+      <Flammability>0.8</Flammability>
+      <Beauty>12</Beauty>
+      <Mass>4</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>Standable</passability>
+    <pathCost>10</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2016</uiOrder>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(252,208,136,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_SaunaHeater</defName>
+    <label>clinical sauna heater</label>
+    <description>A stone-topped thermal sauna stove with a wooden safety rail. Placing this in an enclosed room defines a dedicated Sauna (separate from the Medical Spa). Pouring water on the hot stones releases soothing steam and heat.</description>
+    <thingClass>Hospital.Building_HospitalSaunaHeater</thingClass>
+    <tickerType>Normal</tickerType>
+    <graphicData>
+      <texPath>Things/Building/Misc/SaunaHeater</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <costList>
+      <Steel>65</Steel>
+      <WoodLog>25</WoodLog>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <Flammability>0.3</Flammability>
+      <Beauty>6</Beauty>
+      <Mass>28</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.45</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2017</uiOrder>
+  </ThingDef>
+
+  <!-- Phase 4: Clandestine Conditioning Terminal -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_ConditioningTerminal</defName>
+    <label>neural conditioning terminal</label>
+    <description>A covert psychological conditioning console for Clandestine hospitals. Gradually breaks the will of restrained patients in the same room (even Unwaveringly Loyal ones), preparing them for black-market orbital slave ships. Keep behind Restricted Access doors during inspections.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/ConditioningTerminal</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <size>(2,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <costList>
+      <Steel>95</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <WorkToBuild>2800</WorkToBuild>
+      <Flammability>0.4</Flammability>
+      <Beauty>-6</Beauty>
+      <Mass>38</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>55</pathCost>
+    <fillPercent>0.55</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2018</uiOrder>
   </ThingDef>
 </Defs>

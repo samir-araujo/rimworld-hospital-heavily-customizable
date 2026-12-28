@@ -287,4 +287,149 @@
       <Medicine>9</Medicine>
     </skillRequirements>
   </RecipeDef>
+
+  <!-- Phase 4: Alignment-Exclusive Pharmacy Recipes -->
+  <RecipeDef>
+    <defName>Hospital_MakeHumanitarianKit</defName>
+    <label>assemble humanitarian field kit (x2)</label>
+    <description>Assemble two Altruistic humanitarian field kits from herbal medicine and cloth for relief care and goodwill.</description>
+    <jobString>Assembling humanitarian field kits.</jobString>
+    <workAmount>1100</workAmount>
+    <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+    <workSkill>Medicine</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <recipeUsers>
+      <li>Hospital_PharmacyBench</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>MedicineHerbal</li>
+          </thingDefs>
+        </filter>
+        <count>3</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Cloth</li>
+          </thingDefs>
+        </filter>
+        <count>15</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>MedicineHerbal</li>
+        <li>Cloth</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <Hospital_HumanitarianKit>2</Hospital_HumanitarianKit>
+    </products>
+    <skillRequirements>
+      <Medicine>5</Medicine>
+    </skillRequirements>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Hospital_MakeVipSpaElixir</defName>
+    <label>compound VIP spa elixir</label>
+    <description>Synthesize a luxury revitalizing botanical elixir for Corporate wellness guests and high-margin trade.</description>
+    <jobString>Compounding VIP spa elixir.</jobString>
+    <workAmount>1400</workAmount>
+    <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+    <workSkill>Medicine</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <recipeUsers>
+      <li>Hospital_PharmacyBench</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>MedicineIndustrial</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>MedicineHerbal</li>
+          </thingDefs>
+        </filter>
+        <count>3</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Gold</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>MedicineIndustrial</li>
+        <li>MedicineHerbal</li>
+        <li>Gold</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <Hospital_VipSpaElixir>1</Hospital_VipSpaElixir>
+    </products>
+    <skillRequirements>
+      <Medicine>6</Medicine>
+    </skillRequirements>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>Hospital_MakeExperimentalSerum</defName>
+    <label>synthesize experimental neural serum</label>
+    <description>Synthesize an unapproved Clandestine neural serum that accelerates conditioning and sells for high prices on the black market.</description>
+    <jobString>Synthesizing experimental serum.</jobString>
+    <workAmount>1600</workAmount>
+    <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+    <workSkill>Medicine</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_Drug</soundWorking>
+    <recipeUsers>
+      <li>Hospital_PharmacyBench</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>MedicineIndustrial</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Neutroamine</li>
+          </thingDefs>
+        </filter>
+        <count>3</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>MedicineIndustrial</li>
+        <li>Neutroamine</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <Hospital_ExperimentalSerum>1</Hospital_ExperimentalSerum>
+    </products>
+    <skillRequirements>
+      <Medicine>7</Medicine>
+    </skillRequirements>
+  </RecipeDef>
 </Defs>

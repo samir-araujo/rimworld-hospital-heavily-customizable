@@ -31,6 +31,27 @@ namespace Hospital.Utilities
         public static readonly Texture2D StaffJanitor = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Janitor", false);
         public static readonly Texture2D StaffSecurity = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Security", false);
         public static readonly Texture2D StaffInspector = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Staff_Inspector", false);
+        public static readonly Texture2D InspectorSuspicious = ContentFinder<Texture2D>.Get("UI/Hospital/Staff/Inspector_Suspicious", false);
+
+        // Phase 4: Gazette, Restricted Access & Tiered Insurance Badges
+        public static readonly Texture2D GazetteIcon = ContentFinder<Texture2D>.Get("UI/Hospital/GazetteIcon", false);
+        public static readonly Texture2D RestrictedAccess = ContentFinder<Texture2D>.Get("UI/Hospital/RestrictedAccess", false);
+        public static readonly Texture2D InsuranceBasic = ContentFinder<Texture2D>.Get("UI/Hospital/Insurance_Basic", false);
+        public static readonly Texture2D InsuranceIntermediate = ContentFinder<Texture2D>.Get("UI/Hospital/Insurance_Intermediate", false);
+        public static readonly Texture2D InsuranceExecutive = ContentFinder<Texture2D>.Get("UI/Hospital/Insurance_Executive", false);
+        public static readonly Texture2D InsurancePremium = ContentFinder<Texture2D>.Get("UI/Hospital/Insurance_Premium", false);
+
+        public static Texture2D GetInsuranceBadge(InsuranceTier tier)
+        {
+            switch (tier)
+            {
+                case InsuranceTier.Basic: return InsuranceBasic;
+                case InsuranceTier.Intermediate: return InsuranceIntermediate;
+                case InsuranceTier.Executive: return InsuranceExecutive;
+                case InsuranceTier.Premium: return InsurancePremium;
+                default: return InsuranceBasic;
+            }
+        }
 
         // Emotion / Satisfaction Bubbles
         public static readonly Texture2D BubbleHappy = ContentFinder<Texture2D>.Get("UI/Hospital/Bubbles/Bubble_Happy", false);

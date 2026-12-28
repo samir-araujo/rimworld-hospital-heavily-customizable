@@ -29,7 +29,7 @@
       <Flammability>1.0</Flammability>
       <Mass>25</Mass>
     </statBases>
-    <designationCategory>Misc</designationCategory>
+    <designationCategory>Hospital</designationCategory>
     <passability>PassThroughOnly</passability>
     <pathCost>50</pathCost>
     <fillPercent>0.5</fillPercent>

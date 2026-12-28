@@ -75,26 +75,30 @@ internal static class SettingsHelper
         string suffix = isPercent ? "%" : (unit ?? string.Empty);
         bool hasSuffix = !string.IsNullOrEmpty(suffix);
 
-        float rowHeight = Mathf.Max(Text.LineHeight, 24f);
-        Rect fullRect = ls.GetRect(height: rowHeight);
-
         const float btnSize = 22f;
         const float gap = 4f;
         const float inputWidth = 64f;
         float suffixWidth = hasSuffix ? 16f : 0f;
 
-        float descWidth = Mathf.Floor(fullRect.width * 0.44f);
+        float descWidth = Mathf.Floor(ls.ColumnWidth * 0.50f);
+        float labelHeight = Text.CalcHeight(label, descWidth);
+        float rowHeight = Mathf.Max(Text.LineHeight, 26f, labelHeight + 4f);
+        Rect fullRect = ls.GetRect(height: rowHeight);
+
         float rightX = fullRect.x + descWidth + gap;
         float rightWidth = fullRect.width - descWidth - gap;
         float fixedControlsWidth = btnSize + gap + gap + btnSize + gap + inputWidth + (hasSuffix ? suffixWidth : 0f);
         float sliderWidth = Mathf.Max(60f, rightWidth - fixedControlsWidth);
 
+        float ctrlH = 24f;
+        float ctrlY = fullRect.y + (rowHeight - ctrlH) * 0.5f;
+
         Rect descLabelRect = new Rect(fullRect.x, fullRect.y, descWidth, rowHeight);
         Rect minusBtnRect = new Rect(rightX, fullRect.y + (rowHeight - btnSize) * 0.5f, btnSize, btnSize);
-        Rect sliderRect = new Rect(minusBtnRect.xMax + gap, fullRect.y, sliderWidth, rowHeight);
+        Rect sliderRect = new Rect(minusBtnRect.xMax + gap, ctrlY, sliderWidth, ctrlH);
         Rect plusBtnRect = new Rect(sliderRect.xMax + gap, fullRect.y + (rowHeight - btnSize) * 0.5f, btnSize, btnSize);
-        Rect inputRect = new Rect(plusBtnRect.xMax + gap, fullRect.y + 1f, inputWidth, rowHeight - 2f);
-        Rect suffixRect = new Rect(inputRect.xMax + 2f, fullRect.y, suffixWidth, rowHeight);
+        Rect inputRect = new Rect(plusBtnRect.xMax + gap, ctrlY + 1f, inputWidth, ctrlH - 2f);
+        Rect suffixRect = new Rect(inputRect.xMax + 2f, ctrlY, suffixWidth, ctrlH);
 
         TextAnchor anchor = Text.Anchor;
         Text.Anchor = TextAnchor.MiddleLeft;

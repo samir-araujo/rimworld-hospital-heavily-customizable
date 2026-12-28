@@ -95,12 +95,13 @@ namespace Hospital
                 LordMaker.MakeNewLord(parms.faction, CreateLordJob(parms, list), map, new List<Pawn> { pawn });
             }
 
-            //pawn.mindState.duty = new PawnDuty(DefDatabase<DutyDef>.GetNamed("Patient"), pawn.Position, 1000);
-            //var diagnosis = patient.Diagnosis;
-            // a pandemic, a raid (gunshot wounds), a transport pod crash (scratches,bruises,etc), a colony fire (burns)
-            TaggedString text = def.letterText.Formatted(("MCE_"+type).Translate(), parms.pawnCount);
-            //text += " " + patient.baseCost.ToStringMoney();
-            TaggedString title = def.letterLabel;
+            int variant = Rand.RangeInclusive(0, 2);
+            string titleKey = $"MCE_Scenario_{type}_{variant}_Title";
+            string textKey = $"MCE_Scenario_{type}_{variant}_Text";
+            TaggedString title = titleKey.CanTranslate() ? titleKey.Translate() : def.letterLabel;
+            TaggedString text = textKey.CanTranslate()
+                ? textKey.Translate(parms.faction.Name, list.Count)
+                : def.letterText.Formatted(("MCE_" + type).Translate(), list.Count);
             SendStandardLetter(title, text, LetterDefOf.ThreatSmall, parms, list);
 
             return true;
