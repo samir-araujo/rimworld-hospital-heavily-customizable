@@ -142,6 +142,7 @@ public class Patients_BedFinder_Patch
             }
 
             // Scored bed matching when Room Tiers & Wards are enabled
+            bool isRoyal = data != null && data.IsRoyal;
             bool isVip = data != null && data.IsVip;
             FactionInsurancePlan insurancePlan = hospital.Insurance?.GetPlanFor(sleeper.Faction);
             bool insuredPrivateRoom = insurancePlan != null && HospitalInsuranceManager.GuaranteesPrivateRoom(insurancePlan.Tier);
@@ -211,15 +212,28 @@ public class Patients_BedFinder_Patch
                 }
 
                 // Bed class & room privacy matching
-                if (isVip || insuredVipRoom)
+                if (isRoyal)
+                {
+                    if (comp.BedClass == HospitalBedClass.RoyalSuite) score += 180f;
+                    else if (comp.BedClass == HospitalBedClass.VipSuite) score += 95f;
+                    else if (comp.BedClass == HospitalBedClass.PrivateRoom) score += 20f;
+                    else score -= 80f;
+
+                    RoomEvaluation eval = RoomTierUtility.EvaluateBedRoom(bed);
+                    if (eval.IsPrivate) score += 40f;
+                    if (eval.Tier == HospitalRoomTier.RoyalSuite) score += 70f;
+                    else if (eval.Tier == HospitalRoomTier.LuxuryVip) score += 35f;
+                }
+                else if (isVip || insuredVipRoom)
                 {
                     if (comp.BedClass == HospitalBedClass.VipSuite) score += 120f;
+                    else if (comp.BedClass == HospitalBedClass.RoyalSuite) score += 30f; // Save Royal Suites for nobility when possible
                     else if (comp.BedClass == HospitalBedClass.PrivateRoom) score += 50f;
                     else score -= 40f;
 
                     RoomEvaluation eval = RoomTierUtility.EvaluateBedRoom(bed);
                     if (eval.IsPrivate) score += 35f;
-                    if (eval.Tier == HospitalRoomTier.LuxuryVip) score += 45f;
+                    if (eval.Tier == HospitalRoomTier.LuxuryVip || eval.Tier == HospitalRoomTier.RoyalSuite) score += 45f;
                     else if (eval.Tier == HospitalRoomTier.Comfortable) score += 15f;
                 }
                 else if (insuredPrivateRoom)
@@ -237,7 +251,8 @@ public class Patients_BedFinder_Patch
                     }
                     else
                     {
-                        if (comp.BedClass == HospitalBedClass.VipSuite) score -= 85f; // Keep VIP suites free for VIPs
+                        if (comp.BedClass == HospitalBedClass.RoyalSuite) score -= 130f; // Keep Royal Suites free for Royalty
+                        else if (comp.BedClass == HospitalBedClass.VipSuite) score -= 85f; // Keep VIP suites free for VIPs
                         else if (comp.BedClass == HospitalBedClass.PrivateRoom) score -= 10f;
                         else score += 10f;
                     }

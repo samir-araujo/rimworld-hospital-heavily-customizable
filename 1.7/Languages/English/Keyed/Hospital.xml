@@ -1063,4 +1063,94 @@
     <HospitalClandestineDesignatedMsg>{0} has been designated for the Clandestine Conditioning Room.</HospitalClandestineDesignatedMsg>
     <HospitalClandestineCancelDesignateOption>Cancel Clandestine Conditioning for {0}</HospitalClandestineCancelDesignateOption>
     <HospitalSaunaEffectsHint>Effects: +8 Mood (Sauna Relaxed) for VIPs/companions/recovering guests &amp; boosts periodic VIP wellness revenue.</HospitalSaunaEffectsHint>
+
+    <!-- Phase 5: DLC Integrations (Royalty Suites, Sanctuary Wing, Hospital Funerals & Faction Funeral Rentals) -->
+    <HospitalSettingsCat_DlcIntegrations>DLCs (Royalty &amp; Ideology)</HospitalSettingsCat_DlcIntegrations>
+    <HospitalDlcStatusActive>Active</HospitalDlcStatusActive>
+    <HospitalDlcStatusMissing>Not installed</HospitalDlcStatusMissing>
+    <HospitalDlcDetectedBanner>Detected DLCs — Royalty: {0}  |  Ideology: {1}</HospitalDlcDetectedBanner>
+    <EnableRoyaltySuites>Enable Royal Suites with Security (Royalty DLC)</EnableRoyaltySuites>
+    <EnableRoyaltySuitesTooltip>Unlocks the Royal Suite bed class above VIP Suites for titled nobles. Zero obligation: nobles only request Royal Suites if you mark at least one Royal Suite bed.</EnableRoyaltySuitesTooltip>
+    <HospitalRoyaltyMissingNotice>Royalty DLC is not active — Royal Suites will remain inactive until Royalty is enabled.</HospitalRoyaltyMissingNotice>
+    <HospitalRoyaltyNeedsRoomTiersNotice>Requires Room Tiers &amp; Wards enabled in Clinical Operations.</HospitalRoyaltyNeedsRoomTiersNotice>
+    <RoyalOfferFavorChoiceLetter>Offer Royal Favor choice letter on noble discharge</RoyalOfferFavorChoiceLetter>
+    <RoyalOfferFavorChoiceLetterTooltip>When a titled noble is cured, choose between Full Silver (+15%), Royal Favor for the attending doctor + 50% silver, or an Imperial Gift + goodwill.</RoyalOfferFavorChoiceLetterTooltip>
+    <EnableSanctuaryWing>Enable Hospital Sanctuary / Chapel Wing (Base + Ideology)</EnableSanctuaryWing>
+    <EnableSanctuaryWingTooltip>Unlocks the Ecumenical Sanctuary Pulpit and Chapel Pew. Ambulatory patients, companions, and visitors pray there for mood relief and lower Rehab stress. With Ideology, matching altars grant a stronger devotion bonus.</EnableSanctuaryWingTooltip>
+    <HospitalSanctuaryIdeologyActiveNote>Ideology DLC detected: both the universal Ecumenical Chapel (+5 Mood) and ideological altars/reliquaries (+10 Mood for matching beliefs) are supported.</HospitalSanctuaryIdeologyActiveNote>
+    <HospitalSanctuaryBaseGameNote>Base game mode: build an Ecumenical Sanctuary Pulpit to create a welcoming chapel (+5 Mood) for patients and companions.</HospitalSanctuaryBaseGameNote>
+    <EnableHospitalFunerals>Enable Hospital Funerals on Patient Death (Base + Ideology)</EnableHospitalFunerals>
+    <EnableHospitalFuneralsTooltip>When a patient dies and you have built a Hospital Funeral Bier, offers a memorial ceremony that recovers goodwill, calms grieving companions, and disposes of the body cleanly. Displays Ideology funeral precepts when active.</EnableHospitalFuneralsTooltip>
+    <HospitalFuneralFee>Paid funeral ceremony fee ({0} silver)</HospitalFuneralFee>
+    <HospitalFuneralFeeTooltip>Silver charged when holding a paid hospital funeral ceremony (+Corporate). You can always choose Free (+Altruistic) on the letter.</HospitalFuneralFeeTooltip>
+    <HospitalFuneralDefaultDisposition>Default body disposition</HospitalFuneralDefaultDisposition>
+    <HospitalFuneralDisposition_ReturnToFaction>Return to Faction (Clean Map)</HospitalFuneralDisposition_ReturnToFaction>
+    <HospitalFuneralDisposition_CremateAtHospital>Cremate at Hospital (Clean Map)</HospitalFuneralDisposition_CremateAtHospital>
+    <HospitalFuneralDisposition_KeepForLocalBurial>Keep on Bier for Local Burial</HospitalFuneralDisposition_KeepForLocalBurial>
+    <EnableFuneralRentals>Enable Faction Funeral Hall Rentals (Base + Ideology)</EnableFuneralRentals>
+    <EnableFuneralRentalsTooltip>Allied and neutral factions periodically offer to rent your Funeral Hall for a 3–7 visitor procession that pays silver (with Ideology/Beauty bonuses), visits your Sanctuary/Vending Machines, and leaves cleanly.</EnableFuneralRentalsTooltip>
+    <FuneralRentalIntervalDays>Funeral rental offer interval ({0} days)</FuneralRentalIntervalDays>
+    <FuneralRentalIntervalDaysTooltip>Average in-game days between faction Funeral Hall rental offers (only fires if a Hospital Funeral Bier is built).</FuneralRentalIntervalDaysTooltip>
+
+    <HospitalRoomTier_RoyalSuite>Royal Suite</HospitalRoomTier_RoyalSuite>
+    <HospitalBedClass_Royal>Royal Suite</HospitalBedClass_Royal>
+    <HospitalCase_RoyalTag>Royalty</HospitalCase_RoyalTag>
+    <HospitalRoomCheckRoyalFloor>Fine Flooring</HospitalRoomCheckRoyalFloor>
+    <HospitalRoomCheckRoyalDecor>Royal Decor</HospitalRoomCheckRoyalDecor>
+    <HospitalRoomCheckRoyalSecurity>Security</HospitalRoomCheckRoyalSecurity>
+    <HospitalRoomBottleneck_RoyalFlooring>Fine Flooring</HospitalRoomBottleneck_RoyalFlooring>
+    <HospitalRoomBottleneck_RoyalDecor>Royal Decor</HospitalRoomBottleneck_RoyalDecor>
+    <HospitalRoomBottleneck_RoyalSecurity>Security Coverage</HospitalRoomBottleneck_RoyalSecurity>
+    <HospitalRoomBottleneckTip_RoyalFlooring>Main bottleneck: Flooring — lay fine tiles, carpet, gold/silver, or sterile tiles across the Royal Suite.</HospitalRoomBottleneckTip_RoyalFlooring>
+    <HospitalRoomBottleneckTip_RoyalDecor>Main bottleneck: Royal Decor — add a Royal Medical Crest, brazier, drape, instrument, or Good+ sculpture.</HospitalRoomBottleneckTip_RoyalDecor>
+    <HospitalRoomBottleneckTip_RoyalSecurity>Main bottleneck: Security — assign a colonist to the Security staff role (or maintain an Allied Garrison).</HospitalRoomBottleneckTip_RoyalSecurity>
+
+    <HospitalRoyalGenericTitle>Noble</HospitalRoyalGenericTitle>
+    <HospitalRoyalNoDoctor>your medical team</HospitalRoyalNoDoctor>
+    <HospitalRoyalArrivedTitle>Royal Patient Arrived: {0} {1}</HospitalRoyalArrivedTitle>
+    <HospitalRoyalHighTitleArrivalNote>High-ranking nobility ({0})! Expects a full Royal Suite (90+ Impressiveness, Fine Flooring, Royal Decor) and active Security coverage for maximum rewards and Royal Favor.</HospitalRoyalHighTitleArrivalNote>
+    <HospitalRoyalLowTitleArrivalNote>Titled noble ({0})! Accepts a VIP Suite or Royal Suite with active Security coverage, and offers Royal Favor upon discharge.</HospitalRoyalLowTitleArrivalNote>
+    <HospitalRoyalRewardLetterTitle>Royal Gratitude: {0} {1}</HospitalRoyalRewardLetterTitle>
+    <HospitalRoyalRewardLetterText>{0} {1} of {2} has fully recovered and wishes to reward your hospital!\n\nEstimated fee: {3} silver  |  Royal Favor available: +{4} for {5}.\n\nChoose how you would like to receive your reward:</HospitalRoyalRewardLetterText>
+    <HospitalRoyalRewardOptSilver>Accept Full Silver Payment (+15% bonus: {0} silver)</HospitalRoyalRewardOptSilver>
+    <HospitalRoyalRewardOptFavor>Accept +{0} Royal Favor for {1} + {2} silver</HospitalRoyalRewardOptFavor>
+    <HospitalRoyalRewardOptGift>Accept Imperial Gift + 6 Goodwill + {0} silver</HospitalRoyalRewardOptGift>
+    <HospitalRoyalRewardChosenSilver>{0} paid {1} silver in full royal gratitude!</HospitalRoyalRewardChosenSilver>
+    <HospitalRoyalRewardChosenFavor>{0} received +{1} Royal Favor with {2} plus {3} silver!</HospitalRoyalRewardChosenFavor>
+    <HospitalRoyalRewardChosenGift>{0} sent an Imperial Gift, +6 goodwill, and {1} silver!</HospitalRoyalRewardChosenGift>
+
+    <HospitalSanctuaryOverlayChapel>Ecumenical Chapel</HospitalSanctuaryOverlayChapel>
+    <HospitalSanctuaryOverlayShrine>Ideology Shrine</HospitalSanctuaryOverlayShrine>
+    <HospitalSanctuaryOverlayUniversal>All Beliefs (+5)</HospitalSanctuaryOverlayUniversal>
+    <HospitalFuneralOverlayRoom>Funeral Hall</HospitalFuneralOverlayRoom>
+    <HospitalFuneralOverlayReady>Ready for Ceremonies</HospitalFuneralOverlayReady>
+
+    <HospitalFuneralTraditionalIdeo>Traditional</HospitalFuneralTraditionalIdeo>
+    <HospitalFuneralTraditionalRite>Dignified farewell ceremony respecting the deceased.</HospitalFuneralTraditionalRite>
+    <HospitalFuneralRite_Memorial>Prefers a respectful memorial rite ({0}).</HospitalFuneralRite_Memorial>
+    <HospitalFuneralRite_Formal>Prefers a formal funeral ceremony ({0}).</HospitalFuneralRite_Formal>
+    <HospitalFuneralRite_Exotic>Follows an unusual ideological funeral custom ({0}).</HospitalFuneralRite_Exotic>
+    <HospitalFuneralRite_GeneralIdeo>Honors the traditions of {0}.</HospitalFuneralRite_GeneralIdeo>
+
+    <HospitalFuneralOfferTitle>Hospital Funeral Ceremony: {0}</HospitalFuneralOfferTitle>
+    <HospitalFuneralOfferText>{0} ({1}) has passed away in your hospital.\n\nIdeology: {2}\nRite Preference: {3}\n\nHolding a ceremony at your Funeral Bier recovers faction goodwill, calms grieving companions (preventing violent outbursts), and disposes of the body cleanly. Standard fee: {4} silver.</HospitalFuneralOfferText>
+    <HospitalFuneralOptFree>Hold Free Ceremony (+Altruistic) — {0}</HospitalFuneralOptFree>
+    <HospitalFuneralOptPaid>Hold Paid Ceremony ({0} silver, +Corporate) — {1}</HospitalFuneralOptPaid>
+    <HospitalFuneralOptCremate>Hold Ceremony &amp; Cremate ({0} silver, Clean Map)</HospitalFuneralOptCremate>
+    <HospitalFuneralOptDecline>Decline Ceremony</HospitalFuneralOptDecline>
+    <HospitalFuneralXpLog>Hospital funeral ceremony</HospitalFuneralXpLog>
+    <HospitalFuneralHeldFreeMsg>Held a compassionate free funeral for {0} (+{1} goodwill, {2}, {3} companion(s) calmed).</HospitalFuneralHeldFreeMsg>
+    <HospitalFuneralHeldPaidMsg>Held a hospital funeral for {0} ({1} silver, +{2} goodwill, {3}, {4} companion(s) calmed).</HospitalFuneralHeldPaidMsg>
+
+    <HospitalFuneralRentalOfferTitle>Funeral Hall Rental Request: {0}</HospitalFuneralRentalOfferTitle>
+    <HospitalFuneralRentalOfferText>{0} wishes to rent your hospital's Funeral Hall to hold a memorial service for one of their own.\n\nIdeology: {1}\nPreferences: {2}\nProcession Size: {3} visitors  |  Base Rental Fee: {4} silver\n\nTip: High Funeral Hall impressiveness, an Ecumenical Chapel (or matching Ideology shrine), and Vending Machines grant extra payout and goodwill. The procession takes the body with them when leaving.</HospitalFuneralRentalOfferText>
+    <HospitalFuneralRentalOptAccept>Accept Rental ({0} silver, {1} visitors)</HospitalFuneralRentalOptAccept>
+    <HospitalFuneralRentalOptAcceptCremate>Accept Rental + Cremation Service ({0} silver)</HospitalFuneralRentalOptAcceptCremate>
+    <HospitalFuneralRentalOptDecline>Decline Rental</HospitalFuneralRentalOptDecline>
+    <HospitalFuneralRentalArrivedMsg>A funeral procession from {0} ({1} visitors) has arrived at your Funeral Hall.</HospitalFuneralRentalArrivedMsg>
+    <HospitalFuneralRentalXpLog>Funeral hall rental ({0})</HospitalFuneralRentalXpLog>
+    <HospitalFuneralRentalCompletedMsg>{0} concluded their memorial service and paid {1} silver (+{2} goodwill). The procession departed cleanly.</HospitalFuneralRentalCompletedMsg>
+
+    <HospitalAnatomyCannotLearn>cannot learn Medicine</HospitalAnatomyCannotLearn>
+    <HospitalAnatomyMaxLevel>already reached max training level</HospitalAnatomyMaxLevel>
 </LanguageData>

@@ -17,4 +17,8 @@
   <Hospital_TightenRestraints.reportString>checando e reapertando amarras de TargetA.</Hospital_TightenRestraints.reportString>
   <Hospital_SubdueAndRestrain.reportString>contendo TargetA de forma não-letal.</Hospital_SubdueAndRestrain.reportString>
   <Hospital_AdministerImmunitySerum.reportString>aplicando soro de imunidade em TargetA.</Hospital_AdministerImmunitySerum.reportString>
+  <Hospital_PourSaunaWater.reportString>jogando água nas pedras de TargetA.</Hospital_PourSaunaWater.reportString>
+  <Hospital_InspectorGuidedTour.reportString>conduzindo tour guiado para TargetA.</Hospital_InspectorGuidedTour.reportString>
+  <Hospital_InspectorBribe.reportString>subornando TargetA.</Hospital_InspectorBribe.reportString>
+  <Hospital_PrayAtSanctuary.reportString>orando no santuário do hospital.</Hospital_PrayAtSanctuary.reportString>
 </LanguageData>

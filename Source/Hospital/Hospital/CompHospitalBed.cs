@@ -10,7 +10,8 @@ public enum HospitalBedClass
 {
     StandardWard = 0,
     PrivateRoom = 1,
-    VipSuite = 2
+    VipSuite = 2,
+    RoyalSuite = 3
 }
 
 public enum HospitalWardType
@@ -239,7 +240,9 @@ public class CompHospitalBed : ThingComp
                     icon = ContentFinder<Texture2D>.Get("UI/Commands/AsHospital"),
                     action = delegate
                     {
-                        BedClass = (HospitalBedClass)(((int)BedClass + 1) % 3);
+                        int count = HospitalRoyaltyUtility.IsEnabled ? 4 : 3;
+                        BedClass = (HospitalBedClass)(((int)BedClass + 1) % count);
+                        parent.Map?.GetComponent<HospitalMapComponent>()?.RoomOverlay?.MarkDirty();
                     }
                 };
                 yield return classCycle;

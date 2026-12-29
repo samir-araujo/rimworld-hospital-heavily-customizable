@@ -407,6 +407,17 @@ namespace Hospital
                 }
             }
 
+            // 1b. Phase 5: Companions can visit the Hospital Sanctuary / Chapel to pray for their loved one
+            if (HospitalSanctuaryUtility.IsEnabled && now - data.LastStrollTick > 10000 && Rand.Chance(0.18f))
+            {
+                Job pray = HospitalSanctuaryUtility.TryMakePrayJob(pawn);
+                if (pray != null)
+                {
+                    data.LastStrollTick = now;
+                    return pray;
+                }
+            }
+
             // 2. VIP Companion: stays in patient's VIP room 24/7 (with occasional hallway strolls)
             if (data.IsVip && patient != null && !patient.Dead && patient.Spawned)
             {

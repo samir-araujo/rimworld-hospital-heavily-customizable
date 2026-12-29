@@ -63,4 +63,28 @@
     <flashInterval>40</flashInterval>
     <arriveSound>LetterArrive_Good</arriveSound>
   </LetterDef>
+  <LetterDef>
+    <defName>Hospital_RoyalRewardLetter</defName>
+    <letterClass>Hospital.ChoiceLetter_RoyalReward</letterClass>
+    <color>(186, 134, 232)</color>
+    <flashColor>(230, 194, 255)</flashColor>
+    <flashInterval>40</flashInterval>
+    <arriveSound>LetterArrive_Good</arriveSound>
+  </LetterDef>
+  <LetterDef>
+    <defName>Hospital_FuneralOfferLetter</defName>
+    <letterClass>Hospital.ChoiceLetter_HospitalFuneral</letterClass>
+    <color>(168, 152, 188)</color>
+    <flashColor>(206, 192, 224)</flashColor>
+    <flashInterval>45</flashInterval>
+    <arriveSound>LetterArrive</arriveSound>
+  </LetterDef>
+  <LetterDef>
+    <defName>Hospital_FuneralRentalLetter</defName>
+    <letterClass>Hospital.ChoiceLetter_FuneralRentalOffer</letterClass>
+    <color>(176, 160, 204)</color>
+    <flashColor>(214, 200, 240)</flashColor>
+    <flashInterval>45</flashInterval>
+    <arriveSound>LetterArrive</arriveSound>
+  </LetterDef>
 </Defs>

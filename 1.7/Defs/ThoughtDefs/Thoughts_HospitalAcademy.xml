@@ -36,4 +36,28 @@
       </li>
     </stages>
   </ThoughtDef>
+  <ThoughtDef>
+    <defName>Hospital_SanctuaryPeace</defName>
+    <durationDays>1.0</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>peace in hospital chapel</label>
+        <description>A quiet moment in the hospital's ecumenical chapel brought me comfort and calm.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+  <ThoughtDef>
+    <defName>Hospital_SanctuaryDevotion</defName>
+    <durationDays>1.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>blessed at hospital shrine</label>
+        <description>Finding an altar dedicated to my faith right inside the hospital filled me with deep solace.</description>
+        <baseMoodEffect>10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
 </Defs>

@@ -151,10 +151,19 @@ namespace Hospital
                 PatientData d0 = spawnedData[0];
                 string diagnosis = d0.Diagnosis;
                 TaggedString text = def.letterText.Formatted(pawn.Named("PAWN"), diagnosis).AdjustedFor(pawn);
-                TaggedString title = d0.IsVip
-                    ? "HospitalVipArrivedTitle".Translate(pawn.LabelShortCap)
-                    : def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn);
-                if (d0.IsVip)
+                TaggedString title = d0.IsRoyal
+                    ? "HospitalRoyalArrivedTitle".Translate(HospitalRoyaltyUtility.GetRoyalTitleLabel(pawn, d0), pawn.LabelShortCap)
+                    : (d0.IsVip
+                        ? "HospitalVipArrivedTitle".Translate(pawn.LabelShortCap)
+                        : def.letterLabel.Formatted(pawn.Named("PAWN")).AdjustedFor(pawn));
+                if (d0.IsRoyal)
+                {
+                    bool needsFullRoyal = HospitalRoyaltyUtility.RequiresFullRoyalSuite(d0);
+                    text += "\n\n" + (needsFullRoyal
+                        ? "HospitalRoyalHighTitleArrivalNote".Translate(HospitalRoyaltyUtility.GetRoyalTitleLabel(pawn, d0))
+                        : "HospitalRoyalLowTitleArrivalNote".Translate(HospitalRoyaltyUtility.GetRoyalTitleLabel(pawn, d0)));
+                }
+                else if (d0.IsVip)
                 {
                     text += "\n\n" + "HospitalVipArrivalNote".Translate();
                 }
@@ -247,10 +256,14 @@ namespace Hospital
             }
             if (HospitalMod.Settings.EnableRoomTiersAndWards)
             {
-                VipAttractivenessBreakdown vip = HospitalBeautyUtility.ComputeVipAttractiveness(map, hospital);
-                if (vip.HasVipSuite && vip.TotalChance > 0f && Rand.Chance(vip.TotalChance))
+                bool assignedRoyal = HospitalRoyaltyUtility.TryAssignRoyalPatient(pawn, data, map, hospital);
+                if (!assignedRoyal)
                 {
-                    data.IsVip = true;
+                    VipAttractivenessBreakdown vip = HospitalBeautyUtility.ComputeVipAttractiveness(map, hospital);
+                    if (vip.HasVipSuite && vip.TotalChance > 0f && Rand.Chance(vip.TotalChance))
+                    {
+                        data.IsVip = true;
+                    }
                 }
             }
             if (hospital.CharityProgram != null && hospital.CharityProgram.CanAcceptAsCharity(hospital, type, data.IsVip))

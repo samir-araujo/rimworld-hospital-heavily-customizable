@@ -121,4 +121,10 @@
     <reportString>bribing TargetA.</reportString>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
+  <JobDef>
+    <defName>Hospital_PrayAtSanctuary</defName>
+    <driverClass>Hospital.JobDriver_PrayAtSanctuary</driverClass>
+    <reportString>praying in hospital sanctuary.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
 </Defs>

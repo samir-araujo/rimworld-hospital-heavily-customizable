@@ -125,6 +125,16 @@ public class Settings : ModSettings
     public float InsuranceSurgerySuppliesCopay = 0.80f;
     public bool EnableAlignmentExclusives = false;
 
+    // Phase 5: DLC Integrations (Royalty Suites, Sanctuary Wing & Hospital Funerals)
+    public bool EnableRoyaltySuites = false;
+    public bool RoyalOfferFavorChoiceLetter = true;
+    public bool EnableSanctuaryWing = false;
+    public bool EnableHospitalFunerals = false;
+    public int HospitalFuneralFee = 180;
+    public int DefaultFuneralBodyDisposition = 0; // 0 = ReturnToFaction, 1 = Cremate, 2 = KeepForBurial
+    public bool EnableFuneralRentals = false;
+    public int FuneralRentalIntervalDays = 10;
+
     // Difficulty tuning
     public float GoodwillGainMultiplier = 1f;
     public int DeathGoodwillPenalty = 10;
@@ -141,7 +151,8 @@ public class Settings : ModSettings
         ClinicalOperations = 4,
         CompanionsRehabPharmacy = 5,
         InspectorGazetteInsurance = 6,
-        EventsChaosVisuals = 7
+        EventsChaosVisuals = 7,
+        DlcIntegrations = 8
     }
 
     private SettingsCategory selectedCategory = SettingsCategory.PresetsGeneral;
@@ -262,6 +273,15 @@ public class Settings : ModSettings
         Scribe_Values.Look(ref InsuranceSurgerySuppliesCopay, "insuranceSurgerySuppliesCopay", 0.80f);
         Scribe_Values.Look(ref EnableAlignmentExclusives, "enableAlignmentExclusives", false);
 
+        Scribe_Values.Look(ref EnableRoyaltySuites, "enableRoyaltySuites", false);
+        Scribe_Values.Look(ref RoyalOfferFavorChoiceLetter, "royalOfferFavorChoiceLetter", true);
+        Scribe_Values.Look(ref EnableSanctuaryWing, "enableSanctuaryWing", false);
+        Scribe_Values.Look(ref EnableHospitalFunerals, "enableHospitalFunerals", false);
+        Scribe_Values.Look(ref HospitalFuneralFee, "hospitalFuneralFee", 180);
+        Scribe_Values.Look(ref DefaultFuneralBodyDisposition, "defaultFuneralBodyDisposition", 0);
+        Scribe_Values.Look(ref EnableFuneralRentals, "enableFuneralRentals", false);
+        Scribe_Values.Look(ref FuneralRentalIntervalDays, "funeralRentalIntervalDays", 10);
+
         Scribe_Values.Look(ref GoodwillGainMultiplier, "goodwillGainMultiplier", 1f);
         Scribe_Values.Look(ref DeathGoodwillPenalty, "deathGoodwillPenalty", 10);
         Scribe_Values.Look(ref SurgeryFailGoodwillPenalty, "surgeryFailGoodwillPenalty", 1);
@@ -312,6 +332,9 @@ public class Settings : ModSettings
             case SettingsCategory.EventsChaosVisuals:
                 DrawCategory_EventsChaosVisuals(ls);
                 break;
+            case SettingsCategory.DlcIntegrations:
+                DrawCategory_DlcIntegrations(ls);
+                break;
         }
 
         lastContentHeight = ls.CurHeight;
@@ -338,13 +361,15 @@ public class Settings : ModSettings
             (SettingsCategory.InspectorGazetteInsurance, "HospitalSettingsCat_InspectorGazetteInsurance",
                 (EnablePhysicalInspector ? 1 : 0) + (EnableMedicalGazette ? 1 : 0) + (EnableHealthInsurance ? 1 : 0), 3),
             (SettingsCategory.EventsChaosVisuals, "HospitalSettingsCat_EventsChaosVisuals",
-                (EnableNicheEvents ? 1 : 0) + (EnableHospitalCharters ? 1 : 0) + (EnableAlliedDefense ? 1 : 0) + (EnableMedicalAcademy ? 1 : 0) + (EnableFactionContracts ? 1 : 0) + (ChaosModeEnabled ? 1 : 0) + (EnablePanoramicVisuals ? 1 : 0), 7)
+                (EnableNicheEvents ? 1 : 0) + (EnableHospitalCharters ? 1 : 0) + (EnableAlliedDefense ? 1 : 0) + (EnableMedicalAcademy ? 1 : 0) + (EnableFactionContracts ? 1 : 0) + (ChaosModeEnabled ? 1 : 0) + (EnablePanoramicVisuals ? 1 : 0), 7),
+            (SettingsCategory.DlcIntegrations, "HospitalSettingsCat_DlcIntegrations",
+                (EnableRoyaltySuites ? 1 : 0) + (EnableSanctuaryWing ? 1 : 0) + (EnableHospitalFunerals ? 1 : 0) + (EnableFuneralRentals ? 1 : 0), 4)
         };
 
         float y = inner.y;
         for (int i = 0; i < items.Length; i++)
         {
-            Rect row = new Rect(inner.x, y, inner.width, 44f);
+            Rect row = new Rect(inner.x, y, inner.width, 40f);
             bool selected = selectedCategory == items[i].cat;
             if (selected)
             {
@@ -378,7 +403,7 @@ public class Settings : ModSettings
 
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = Color.white;
-            y += 48f;
+            y += 43f;
         }
 
         // Reset button anchored at bottom of sidebar
@@ -794,6 +819,15 @@ public class Settings : ModSettings
         InsuranceSurgerySuppliesCopay = 0.80f;
         EnableAlignmentExclusives = false;
 
+        EnableRoyaltySuites = false;
+        RoyalOfferFavorChoiceLetter = true;
+        EnableSanctuaryWing = false;
+        EnableHospitalFunerals = false;
+        HospitalFuneralFee = 180;
+        DefaultFuneralBodyDisposition = 0;
+        EnableFuneralRentals = false;
+        FuneralRentalIntervalDays = 10;
+
         GoodwillGainMultiplier = 1f;
         DeathGoodwillPenalty = 10;
         SurgeryFailGoodwillPenalty = 1;
@@ -824,6 +858,71 @@ public class Settings : ModSettings
         EnableMedicalGazette = true;
         EnableHealthInsurance = true;
         EnableAlignmentExclusives = true;
+        EnableRoyaltySuites = ModsConfig.RoyaltyActive;
+        EnableSanctuaryWing = true;
+        EnableHospitalFunerals = true;
+        EnableFuneralRentals = true;
+    }
+
+    private void DrawCategory_DlcIntegrations(Listing_Standard ls)
+    {
+        DrawSectionHeader(ls, "HospitalSettingsCat_DlcIntegrations");
+
+        string royaltyStatus = ModsConfig.RoyaltyActive ? "HospitalDlcStatusActive".Translate().ToString() : "HospitalDlcStatusMissing".Translate().ToString();
+        string ideologyStatus = ModsConfig.IdeologyActive ? "HospitalDlcStatusActive".Translate().ToString() : "HospitalDlcStatusMissing".Translate().ToString();
+        GUI.color = new Color(0.80f, 0.86f, 0.94f);
+        ls.Label("HospitalDlcDetectedBanner".Translate(royaltyStatus, ideologyStatus));
+        GUI.color = Color.white;
+        ls.Gap(6f);
+
+        DrawModuleCard(ls, "EnableRoyaltySuites", "EnableRoyaltySuitesTooltip", ref EnableRoyaltySuites, child =>
+        {
+            if (!ModsConfig.RoyaltyActive)
+            {
+                GUI.color = new Color(0.95f, 0.70f, 0.35f);
+                child.Label("HospitalRoyaltyMissingNotice".Translate());
+                GUI.color = Color.white;
+            }
+            if (!EnableRoomTiersAndWards)
+            {
+                GUI.color = new Color(0.95f, 0.70f, 0.35f);
+                child.Label("HospitalRoyaltyNeedsRoomTiersNotice".Translate());
+                GUI.color = Color.white;
+            }
+            child.CheckboxLabeled("RoyalOfferFavorChoiceLetter".Translate(), ref RoyalOfferFavorChoiceLetter, "RoyalOfferFavorChoiceLetterTooltip".Translate());
+        });
+
+        DrawModuleCard(ls, "EnableSanctuaryWing", "EnableSanctuaryWingTooltip", ref EnableSanctuaryWing, child =>
+        {
+            GUI.color = new Color(0.78f, 0.88f, 0.96f);
+            child.Label(ModsConfig.IdeologyActive
+                ? "HospitalSanctuaryIdeologyActiveNote".Translate()
+                : "HospitalSanctuaryBaseGameNote".Translate());
+            GUI.color = Color.white;
+        });
+
+        DrawModuleCard(ls, "EnableHospitalFunerals", "EnableHospitalFuneralsTooltip", ref EnableHospitalFunerals, child =>
+        {
+            child.SliderLabeled(
+                "HospitalFuneralFee".Translate(HospitalFuneralFee),
+                ref HospitalFuneralFee, "{0}", 0f, 1000f,
+                "HospitalFuneralFeeTooltip".Translate(), 10f);
+
+            FuneralBodyDisposition curDisp = (FuneralBodyDisposition)Mathf.Clamp(DefaultFuneralBodyDisposition, 0, 2);
+            string dispLabel = $"HospitalFuneralDisposition_{curDisp}".Translate();
+            if (child.ButtonTextLabeled("HospitalFuneralDefaultDisposition".Translate(), dispLabel))
+            {
+                DefaultFuneralBodyDisposition = (DefaultFuneralBodyDisposition + 1) % 3;
+            }
+        });
+
+        DrawModuleCard(ls, "EnableFuneralRentals", "EnableFuneralRentalsTooltip", ref EnableFuneralRentals, child =>
+        {
+            child.SliderLabeled(
+                "FuneralRentalIntervalDays".Translate(FuneralRentalIntervalDays),
+                ref FuneralRentalIntervalDays, "{0}", 3f, 30f,
+                "FuneralRentalIntervalDaysTooltip".Translate(), 1f);
+        });
     }
 
     private static void DrawPresetRow(Listing_Standard listing, (string labelKey, string tooltipKey, Action apply)[] buttons)

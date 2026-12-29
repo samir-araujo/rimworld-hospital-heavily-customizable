@@ -169,6 +169,19 @@
   - **Modular Rooms:** *Therapeutic Garden* (`Hospital_ZenFountain`, `Hospital_HealingFlowerPlanter`, `Hospital_GardenBench`, sculptures), *Medical Spa* (`Hospital_HotTub` 3×3, `Hospital_OfuroBath`, `Hospital_AromaCandles`), and standalone *Sauna* (`Hospital_SaunaHeater`).
   - **Alignment Services:** `Hospital_DonationStation` (*Altruistic*), Corporate VIP Concierge & PR (*Corporate*), `Hospital_ConditioningTerminal` + **Black-Market Orbital Slave Ship** via Comms Console (*Clandestine*), plus **Emergency-Only Reserve Beds** (excluded from regular capacity).
 
+### DLC Integrations — Royalty & Ideology {#dlc-integrations}
+<div class="module-tags">
+  <ModuleTag id="wards" />
+  <ModuleTag id="events" />
+  <ModuleTag id="alignment" />
+</div>
+
+- **Where to enable:** `Options → Mod Settings → Hospital (Heavily Customizable) → DLCs (Royalty & Ideology)`
+- **What it enables:**
+  - **Royal Suites with Security (*Royalty DLC*):** adds the `RoyalSuite` bed class and purple overlay tier (`90+` Impressiveness, fine flooring, `Hospital_RoyalCrest` / royal decor, Security coverage), title-scaled expectations (`RoyalTitleDef`), and a discharge reward choice letter (**Full Silver +15%**, **Royal Favor** for the attending doctor, or **Imperial Gift**).
+  - **Hospital Sanctuary / Chapel Wing (*Base + Ideology*):** `Hospital_SanctuaryPulpit` and `Hospital_ChapelPew` create a universal **Ecumenical Chapel** (`+5` Mood), while Ideology altars/reliquaries grant `+10` Mood to matching visitors.
+  - **Hospital Funerals & Faction Funeral Rentals (*Base + Ideology*):** `Hospital_FuneralBier` unlocks memorial ceremonies on patient death (displaying Ideology precepts, calming grieving companions, clean body disposal) and periodic 3–7 visitor faction Funeral Hall rentals with clean departure.
+
 <div class="search-keywords">
-Keywords: modules, toggles, settings, how to enable, where to find, overhaul modules, directory, checklist, prerequisites, inspector, gazette, insurance, therapeutic garden, medical spa, sauna, slave ship, emergency beds
+Keywords: modules, toggles, settings, how to enable, where to find, overhaul modules, directory, checklist, prerequisites, inspector, gazette, insurance, therapeutic garden, medical spa, sauna, slave ship, emergency beds, royalty, royal suite, royal favor, ideology, sanctuary, chapel, funeral, funeral rental
 </div>

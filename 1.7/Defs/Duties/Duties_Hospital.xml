@@ -28,4 +28,16 @@
             </subNodes>
         </thinkNode>
     </DutyDef>
+    <DutyDef>
+        <defName>Hospital_FuneralVisitor</defName>
+        <alwaysShowWeapon>false</alwaysShowWeapon>
+        <thinkNode Class="ThinkNode_Priority">
+            <subNodes>
+                <li Class="Hospital.JobGiver_FuneralVisitor" />
+                <li Class="JobGiver_WanderNearDutyLocation">
+                    <wanderRadius>5</wanderRadius>
+                </li>
+            </subNodes>
+        </thinkNode>
+    </DutyDef>
 </Defs>

@@ -89,6 +89,13 @@ public class PatientData : IExposable
     public bool DesignatedForConditioning;
     public bool AllowEmergencyBed;
 
+    // Phase 5: DLC Integrations (Royalty Suites, Sanctuary & Funerals)
+    public bool IsRoyal;
+    public string RoyalTitleDefName = "";
+    public int RoyalSeniority;
+    public Pawn PrimaryDoctor;
+    public int LastSanctuaryVisitTick = -99999;
+
     public float AverageObservedCorridorBeauty =>
         ObservedCorridorBeautySamples > 0 ? ObservedCorridorBeautySum / ObservedCorridorBeautySamples : 0f;
 
@@ -129,6 +136,11 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref IsConditioned, "IsConditioned", false);
         Scribe_Values.Look(ref DesignatedForConditioning, "DesignatedForConditioning", false);
         Scribe_Values.Look(ref AllowEmergencyBed, "AllowEmergencyBed", false);
+        Scribe_Values.Look(ref IsRoyal, "IsRoyal", false);
+        Scribe_Values.Look(ref RoyalTitleDefName, "RoyalTitleDefName", "");
+        Scribe_Values.Look(ref RoyalSeniority, "RoyalSeniority", 0);
+        Scribe_References.Look(ref PrimaryDoctor, "PrimaryDoctor");
+        Scribe_Values.Look(ref LastSanctuaryVisitTick, "LastSanctuaryVisitTick", -99999);
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
     }
 }

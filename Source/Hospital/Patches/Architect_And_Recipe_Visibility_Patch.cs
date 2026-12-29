@@ -43,6 +43,16 @@ namespace Hospital.Patches
                 case "Hospital_PharmacyBench":
                     if (!s.EnableHospitalPharmacy) __result = false;
                     return;
+                case "Hospital_RoyalCrest":
+                    if (!HospitalRoyaltyUtility.IsEnabled) __result = false;
+                    return;
+                case "Hospital_SanctuaryPulpit":
+                case "Hospital_ChapelPew":
+                    if (!HospitalSanctuaryUtility.IsEnabled) __result = false;
+                    return;
+                case "Hospital_FuneralBier":
+                    if (!HospitalFuneralUtility.IsFuneralsEnabled && !HospitalFuneralUtility.IsRentalsEnabled) __result = false;
+                    return;
             }
 
             // Alignment-exclusive buildings

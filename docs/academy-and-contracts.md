@@ -31,7 +31,7 @@
 - Saving lives grants a **`+8` mood buff**; losing patients can cause a **`-6` shift trauma** moodlet.
 
 ### Anatomy Study Desk & Workshops
-- **Anatomy Study Desk:** Compact `1×2` constructible desk with custom artwork. Colonists study Medicine during downtime up to **Medical Level 12**.
+- **Anatomy Study Desk:** Compact `1×2` constructible desk with custom artwork. Colonists who can gain Medical XP study Medicine during downtime up to **Medical Level 12**. Pawns unable to learn Medicine (such as mechanoids/automatroids from *Biotech* or *The Dead Man's Switch*, pawns with `GlobalLearningFactor` at `0%`, or disabled Medical skill) automatically skip the desk.
 - **Visiting Specialist Workshops:** Periodic events granting **`+2000` Medical XP** colony-wide.
 - **Exchange Residents:** Visiting trainee doctors who learn at your hospital.
 

@@ -1443,5 +1443,180 @@ namespace Hospital.Utilities
             HospitalAlignmentExclusives.DeliverAltruisticDonation(map, hospital, 2);
             HospitalAlignmentExclusives.DeliverSpaWellnessIncome(map, hospital, 320);
         }
+
+        // --- Phase 5 Debug Actions (Royalty Suites, Sanctuary Wing, Hospital Funerals & Faction Funeral Rentals) ---
+
+        [DebugAction("Hospital", "Spawn Royal Patient (High Title)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnRoyalHighTitleDebug()
+        {
+            SpawnRoyalPatientDebugInternal(highTitle: true);
+        }
+
+        [DebugAction("Hospital", "Spawn Royal Patient (Low Title)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnRoyalLowTitleDebug()
+        {
+            SpawnRoyalPatientDebugInternal(highTitle: false);
+        }
+
+        private static void SpawnRoyalPatientDebugInternal(bool highTitle)
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            if (!ModsConfig.RoyaltyActive)
+            {
+                Messages.Message("[Hospital Debug] Royalty DLC is not active.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            HospitalMod.Settings.EnableRoomTiersAndWards = true;
+            HospitalMod.Settings.EnableRoyaltySuites = true;
+
+            Faction empire = HospitalRoyaltyUtility.FindEmpireOrRoyalFaction();
+            if (empire == null)
+            {
+                Messages.Message("[Hospital Debug] No friendly/neutral Empire or Royal faction found.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Pawn pawn = IncidentHelper.GeneratePawn(empire);
+            if (pawn == null) return;
+
+            IncidentHelper.SetUpNewPatient(pawn);
+            PatientData data = new PatientData(GenDate.TicksGame, pawn.MarketValue, pawn.needs?.mood?.curLevelInt ?? 0.5f, PatientType.Wounds);
+            HospitalRoyaltyUtility.TryAssignRoyalPatient(pawn, data, map, hospital, forceHighTitle: highTitle, forceLowTitle: !highTitle);
+
+            IntVec3 loc = DropCellFinder.TryFindSafeLandingSpotCloseToColony(map, IntVec2.Two);
+            GenSpawn.Spawn(pawn, loc, map);
+            PatientUtility.DamagePawn(pawn, data, hospital);
+            hospital.PatientArrived(pawn, data);
+            pawn.foodRestriction = new Pawn_FoodRestrictionTracker(pawn)
+            {
+                CurrentFoodPolicy = hospital.PatientFoodPolicy
+            };
+            Verse.AI.Group.LordMaker.MakeNewLord(empire, new LordJob_VisitColonyAsPatient(empire), map, new List<Pawn> { pawn });
+
+            string titleLabel = HospitalRoyaltyUtility.GetRoyalTitleLabel(pawn, data);
+            Messages.Message($"[Hospital Debug] Spawned Royal patient: {titleLabel} {pawn.LabelShortCap}.", pawn, MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction("Hospital", "Trigger Royal Reward Choice Letter", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerRoyalRewardLetterDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            if (!ModsConfig.RoyaltyActive)
+            {
+                Messages.Message("[Hospital Debug] Royalty DLC is not active.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            HospitalMod.Settings.EnableRoomTiersAndWards = true;
+            HospitalMod.Settings.EnableRoyaltySuites = true;
+            HospitalMod.Settings.RoyalOfferFavorChoiceLetter = true;
+
+            Pawn royalPatient = null;
+            PatientData royalData = null;
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && pair.Value != null && !pair.Value.Dismissed && pair.Value.IsRoyal)
+                {
+                    royalPatient = pair.Key;
+                    royalData = pair.Value;
+                    break;
+                }
+            }
+
+            if (royalPatient == null)
+            {
+                Faction empire = HospitalRoyaltyUtility.FindEmpireOrRoyalFaction();
+                if (empire == null) return;
+                royalPatient = IncidentHelper.GeneratePawn(empire);
+                royalData = new PatientData(GenDate.TicksGame, royalPatient.MarketValue, 0.7f, PatientType.Wounds);
+                HospitalRoyaltyUtility.TryAssignRoyalPatient(royalPatient, royalData, map, hospital, forceHighTitle: true);
+            }
+
+            bool sent = HospitalRoyaltyUtility.TrySendRoyalRewardLetter(map, hospital, royalPatient, royalData, 850f, 0.92f);
+            Messages.Message(sent
+                ? "[Hospital Debug] Sent Royal Reward choice letter."
+                : "[Hospital Debug] Could not send Royal Reward letter (check Empire faction).", MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction("Hospital", "Trigger Hospital Funeral Offer (Active Patient / Mock)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerHospitalFuneralOfferDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            HospitalMod.Settings.EnableHospitalFunerals = true;
+            if (HospitalFuneralUtility.FindBestFuneralBier(map) == null)
+            {
+                Messages.Message("[Hospital Debug] Build a Hospital Funeral Bier first (Architect -> Hospital) to test funerals.", MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            Pawn target = null;
+            PatientData targetData = null;
+            foreach (var pair in hospital.Patients)
+            {
+                if (pair.Key != null && !pair.Key.Dead && pair.Value != null && !pair.Value.Dismissed)
+                {
+                    target = pair.Key;
+                    targetData = pair.Value;
+                    break;
+                }
+            }
+
+            if (target == null)
+            {
+                Faction fac = Find.FactionManager.RandomNonHostileFaction(allowHidden: false, allowDefeated: false, allowNonHumanlike: false);
+                if (fac == null) return;
+                target = IncidentHelper.GeneratePawn(fac);
+                targetData = new PatientData(GenDate.TicksGame, target.MarketValue, 0.5f, PatientType.Wounds);
+            }
+
+            bool offered = HospitalFuneralUtility.TryOfferPatientFuneral(map, hospital, target, targetData);
+            Messages.Message(offered
+                ? $"[Hospital Debug] Triggered Hospital Funeral offer for {target.LabelShortCap}."
+                : "[Hospital Debug] Could not trigger funeral offer.", MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        [DebugAction("Hospital", "Trigger Faction Funeral Rental Offer", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void TriggerFuneralRentalOfferDebug()
+        {
+            Map map = Find.CurrentMap;
+            HospitalMapComponent hospital = map?.GetComponent<HospitalMapComponent>();
+            if (map == null || hospital == null) return;
+
+            HospitalMod.Settings.EnableFuneralRentals = true;
+            bool sent = hospital.Funerals != null && hospital.Funerals.TrySendRentalOffer(map, hospital, force: true);
+            Messages.Message(sent
+                ? "[Hospital Debug] Triggered Faction Funeral Rental offer letter."
+                : "[Hospital Debug] Build a Hospital Funeral Bier first (and ensure no procession is already active).", MessageTypeDefOf.NeutralEvent, false);
+        }
+
+        [DebugAction("Hospital", "Evaluate Sanctuary & Funeral Rooms", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void EvaluateSanctuaryAndFuneralRoomsDebug()
+        {
+            Map map = Find.CurrentMap;
+            if (map == null) return;
+
+            HospitalMod.Settings.EnableSanctuaryWing = true;
+            HospitalMod.Settings.EnableHospitalFunerals = true;
+            HospitalMod.Settings.EnableFuneralRentals = true;
+
+            var sanctuaries = HospitalSanctuaryUtility.ScanSanctuaryRooms(map);
+            var funerals = HospitalFuneralUtility.ScanFuneralRooms(map);
+            bool hasRoyal = HospitalRoyaltyUtility.HasAnyRoyalSuiteBed(map);
+            bool hasSec = HospitalRoyaltyUtility.HasSecurityCoverage(map);
+
+            Messages.Message(
+                $"[Hospital Debug] Sanctuaries: {sanctuaries.Count} | Funeral Halls: {funerals.Count} | Royal Suite Beds: {hasRoyal} | Security Coverage: {hasSec}",
+                MessageTypeDefOf.NeutralEvent, false);
+        }
     }
 }

@@ -518,4 +518,134 @@
     <altitudeLayer>Building</altitudeLayer>
     <uiOrder>2018</uiOrder>
   </ThingDef>
+
+  <!-- Phase 5: Royalty Suite Crest, Sanctuary Chapel & Hospital Funeral Bier -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_RoyalCrest</defName>
+    <label>royal medical crest</label>
+    <description>An ornate imperial crest bearing a golden medical emblem. Satisfies the Royal Decor requirement for Royalty Suites and elevates room beauty and impressiveness.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/RoyalCrest</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <costList>
+      <Steel>35</Steel>
+      <Gold>15</Gold>
+      <Cloth>15</Cloth>
+    </costList>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Flammability>0.2</Flammability>
+      <Beauty>28</Beauty>
+      <Mass>18</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>40</pathCost>
+    <fillPercent>0.4</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2019</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_SanctuaryPulpit</defName>
+    <label>ecumenical sanctuary pulpit</label>
+    <description>A welcoming universal chapel pulpit for the Hospital Sanctuary Wing. Ambulatory patients, companions, and visitors of any belief can pray or meditate here to find calm and relieve stress.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/SanctuaryPulpit</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,1)</interactionCellOffset>
+    <costList>
+      <WoodLog>55</WoodLog>
+      <Cloth>20</Cloth>
+    </costList>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>1600</WorkToBuild>
+      <Flammability>0.6</Flammability>
+      <Beauty>14</Beauty>
+      <Mass>24</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>45</pathCost>
+    <fillPercent>0.5</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2020</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="FurnitureBase">
+    <defName>Hospital_ChapelPew</defName>
+    <label>hospital chapel pew</label>
+    <description>A cushioned wooden pew designed for the Hospital Sanctuary Wing and Funeral Hall, offering comfort and serenity to visitors, patients, and grieving families.</description>
+    <graphicData>
+      <texPath>Things/Building/Misc/ChapelPew</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <size>(2,1)</size>
+    <costList>
+      <WoodLog>45</WoodLog>
+      <Cloth>20</Cloth>
+    </costList>
+    <statBases>
+      <MaxHitPoints>130</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Flammability>0.7</Flammability>
+      <Beauty>8</Beauty>
+      <Comfort>0.72</Comfort>
+      <Mass>20</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2021</uiOrder>
+    <building>
+      <isSittable>true</isSittable>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>Hospital_FuneralBier</defName>
+    <label>hospital funeral bier</label>
+    <description>A dignified stone-and-velvet funeral bier for holding hospital memorial ceremonies when a patient passes away, and for renting out your Funeral Hall to friendly factions.</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Misc/FuneralBier</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <size>(2,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <costList>
+      <BlocksMarble>40</BlocksMarble>
+      <Cloth>25</Cloth>
+    </costList>
+    <statBases>
+      <MaxHitPoints>220</MaxHitPoints>
+      <WorkToBuild>2200</WorkToBuild>
+      <Flammability>0.1</Flammability>
+      <Beauty>18</Beauty>
+      <Mass>60</Mass>
+    </statBases>
+    <designationCategory>Hospital</designationCategory>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.45</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <uiOrder>2022</uiOrder>
+  </ThingDef>
 </Defs>

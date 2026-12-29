@@ -28,4 +28,12 @@
   <Hospital_SaunaHeater.description>Aquecedor de pedras quentes com grade de madeira. Colocá-lo em um cômodo fechado define uma Sauna separada do Spa Médico, gerando bônus de relaxamento e receita VIP.</Hospital_SaunaHeater.description>
   <Hospital_ConditioningTerminal.label>terminal de condicionamento neural</Hospital_ConditioningTerminal.label>
   <Hospital_ConditioningTerminal.description>Console clandestino de condicionamento psicológico. Quebra gradualmente a vontade de pacientes contidos no mesmo cômodo (mesmo com lealdade inabalável), preparando-os para a Nave Orbital de Escravos. Mantenha atrás de portas de Acesso Restrito durante inspeções.</Hospital_ConditioningTerminal.description>
+  <Hospital_RoyalCrest.label>brasão real hospitalar</Hospital_RoyalCrest.label>
+  <Hospital_RoyalCrest.description>Brasão imperial ornamentado com emblema médico dourado. Atende ao requisito de Decoração Real para Suítes Reais e eleva a beleza e impressionabilidade do quarto.</Hospital_RoyalCrest.description>
+  <Hospital_SanctuaryPulpit.label>púlpito ecumênico do santuário</Hospital_SanctuaryPulpit.label>
+  <Hospital_SanctuaryPulpit.description>Púlpito acolhedor e universal para a Ala de Santuário do hospital. Pacientes ambulantes, acompanhantes e visitantes de qualquer crença podem orar ou meditar aqui para encontrar paz e aliviar o estresse.</Hospital_SanctuaryPulpit.description>
+  <Hospital_ChapelPew.label>banco de capela hospitalar</Hospital_ChapelPew.label>
+  <Hospital_ChapelPew.description>Banco de madeira estofado para a Ala de Santuário e Sala Funerária, oferecendo conforto e serenidade a visitantes, pacientes e familiares em luto.</Hospital_ChapelPew.description>
+  <Hospital_FuneralBier.label>catafalco funerário hospitalar</Hospital_FuneralBier.label>
+  <Hospital_FuneralBier.description>Mesa funerária solene de mármore e veludo para cerimônias de despedida quando um paciente falece e para aluguel da Sala Funerária a facções amigas.</Hospital_FuneralBier.description>
 </LanguageData>

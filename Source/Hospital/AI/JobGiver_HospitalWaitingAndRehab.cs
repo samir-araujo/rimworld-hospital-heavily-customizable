@@ -113,6 +113,21 @@ namespace Hospital
                 }
             }
 
+            // Phase 5: Ambulatory patients waiting or in Rehab can visit the Sanctuary / Chapel for spiritual peace
+            if (HospitalSanctuaryUtility.IsEnabled && data != null)
+            {
+                int nowSanctuary = Find.TickManager.TicksGame;
+                if (nowSanctuary - data.LastSanctuaryVisitTick > 15000 && Rand.Chance(0.28f))
+                {
+                    Job prayJob = HospitalSanctuaryUtility.TryMakePrayJob(pawn);
+                    if (prayJob != null)
+                    {
+                        data.LastSanctuaryVisitTick = nowSanctuary;
+                        return prayJob;
+                    }
+                }
+            }
+
             // Phase 2: Specialized Waiting Rooms (with profile/case filters and automatic overflow)
             Building nearestSpot = WaitingRoomUtility.FindBestWaitingSpotFor(pawn, data);
             if (nearestSpot == null) return null;
@@ -170,6 +185,11 @@ namespace Hospital
             Job waitStanding = JobMaker.MakeJob(JobDefOf.Wait, 200);
             waitStanding.checkOverrideOnExpire = true;
             return waitStanding;
+        }
+
+        public static Building_HospitalVendingMachine FindUsableVendingMachine(Pawn pawn)
+        {
+            return FindNearestUsableVendingMachine(pawn);
         }
 
         private static Building_HospitalVendingMachine FindNearestUsableVendingMachine(Pawn pawn)

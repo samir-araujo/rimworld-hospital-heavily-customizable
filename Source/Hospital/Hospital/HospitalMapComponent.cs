@@ -62,6 +62,9 @@ namespace Hospital
         public HospitalGazette Gazette;
         public HospitalInsuranceManager Insurance;
         public HospitalAlignmentExclusives AlignmentExclusives;
+
+        // Phase 5: DLC Integrations (Royalty Suites, Sanctuary & Funerals)
+        public HospitalFuneralManager Funerals;
         
         public HospitalMapComponent(Map map) : base(map)
         {
@@ -79,6 +82,7 @@ namespace Hospital
             Gazette = new HospitalGazette();
             Insurance = new HospitalInsuranceManager();
             AlignmentExclusives = new HospitalAlignmentExclusives();
+            Funerals = new HospitalFuneralManager();
         }
         
         public override void ExposeData()
@@ -161,6 +165,8 @@ namespace Hospital
             Insurance ??= new HospitalInsuranceManager();
             Scribe_Deep.Look(ref AlignmentExclusives, "alignmentExclusives");
             AlignmentExclusives ??= new HospitalAlignmentExclusives();
+            Scribe_Deep.Look(ref Funerals, "funerals");
+            Funerals ??= new HospitalFuneralManager();
         }
 
         public void SetVteBankFaction(Faction faction)
@@ -202,6 +208,7 @@ namespace Hospital
                 Contracts?.TickContracts(map, this);
                 Gazette?.TickGazette(map, this);
                 Insurance?.TickInsurance(map, this);
+                Funerals?.Tick(map, this);
                 StaffSchedule?.CleanupInvalidPawns(map);
                 HospitalBeautyUtility.SampleHospitalBeauty(map, this, out CachedHospitalBeauty, out CachedCorridorBeauty);
             }
@@ -675,12 +682,19 @@ namespace Hospital
 
                 int remainingSilver = Mathf.RoundToInt(silver);
                 Map dropMap = pawn.Map ?? map;
+                bool handledByRoyalLetter = false;
+                if (!charityCare && patientData.IsRoyal && HospitalRoyaltyUtility.IsEnabled && remainingSilver > 0)
+                {
+                    handledByRoyalLetter = HospitalRoyaltyUtility.TrySendRoyalRewardLetter(dropMap, this, pawn, patientData, silver, rating);
+                }
+
                 bool depositedToBank = false;
                 int netDeposited = 0;
                 int feePaid = 0;
                 string bankName = null;
 
-                if (remainingSilver > 0
+                if (!handledByRoyalLetter
+                    && remainingSilver > 0
                     && HospitalMod.Settings.EnableVteBankIntegration
                     && HospitalMod.Settings.VteDepositPatientPayments)
                 {
@@ -727,7 +741,7 @@ namespace Hospital
                     }
                 }
 
-                if (!depositedToBank)
+                if (!handledByRoyalLetter && !depositedToBank)
                 {
                     int stackLimit = Mathf.Max(1, ThingDefOf.Silver.stackLimit);
                     IntVec3 dropPos = (pawn.Spawned && pawn.Map == dropMap)
@@ -785,6 +799,7 @@ namespace Hospital
                 Gazette?.RecordPatientOutcome(pawn, cured: false, hadSurgery: patientData.SurgeriesCompleted > 0 || patientData.SurgeryBill > 0f);
                 Academy?.NotifyProcedureFailedOrDied(map);
                 CompanionUtility.NotifyPatientDied(map, this, pawn, patientData);
+                HospitalFuneralUtility.TryOfferPatientFuneral(map, this, pawn, patientData);
                 RemoveFromPatientList(pawn);
                 PatientLeftTheMap(pawn);
             }

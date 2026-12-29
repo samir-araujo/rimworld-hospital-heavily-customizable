@@ -19,6 +19,9 @@ namespace Hospital.Utilities
         public ModularHospitalRoomType ModularRoomType = ModularHospitalRoomType.None;
         public float ModularQualityScore;
         public int ModularElementsCount;
+        public SanctuaryRoomKind SanctuaryKind = SanctuaryRoomKind.None;
+        public string SanctuaryIdeoName = "";
+        public bool IsFuneralRoom;
     }
 
     public class HospitalRoomOverlay : ICellBoolGiver
@@ -36,10 +39,13 @@ namespace Hospital.Utilities
         public static readonly Color ColorBasic = new Color(0.38f, 0.58f, 0.82f, 0.65f);
         public static readonly Color ColorComfortable = new Color(0.32f, 0.78f, 0.44f, 0.65f);
         public static readonly Color ColorLuxuryVip = new Color(0.95f, 0.78f, 0.22f, 0.72f);
+        public static readonly Color ColorRoyalSuite = new Color(0.68f, 0.34f, 0.92f, 0.76f);
         public static readonly Color ColorWarning = new Color(0.95f, 0.34f, 0.22f, 0.78f);
         public static readonly Color ColorGarden = new Color(0.24f, 0.82f, 0.68f, 0.68f);
         public static readonly Color ColorSpa = new Color(0.76f, 0.52f, 0.94f, 0.68f);
         public static readonly Color ColorSauna = new Color(0.96f, 0.56f, 0.22f, 0.70f);
+        public static readonly Color ColorSanctuary = new Color(0.36f, 0.68f, 0.96f, 0.68f);
+        public static readonly Color ColorFuneral = new Color(0.56f, 0.46f, 0.68f, 0.70f);
 
         public Color Color => Color.white;
 
@@ -112,7 +118,9 @@ namespace Hospital.Utilities
                 if (comp == null || !comp.Hospital) continue;
 
                 RoomEvaluation bedEval = RoomTierUtility.EvaluateBedRoom(bed, comp.BedClass);
-                bool bedHasWarning = (comp.BedClass == HospitalBedClass.PrivateRoom || comp.BedClass == HospitalBedClass.VipSuite)
+                bool bedHasWarning = (comp.BedClass == HospitalBedClass.PrivateRoom
+                        || comp.BedClass == HospitalBedClass.VipSuite
+                        || comp.BedClass == HospitalBedClass.RoyalSuite)
                     && !bedEval.MeetsTarget;
                 if (bedHasWarning)
                 {
@@ -177,6 +185,36 @@ namespace Hospital.Utilities
                 snapshotList.Add(modSnap);
             }
 
+            // Phase 5: Sanctuary / Chapel & Funeral Rooms
+            List<SanctuaryRoomSummary> sanctuaryRooms = HospitalSanctuaryUtility.ScanSanctuaryRooms(map);
+            for (int s = 0; s < sanctuaryRooms.Count; s++)
+            {
+                SanctuaryRoomSummary sr = sanctuaryRooms[s];
+                if (sr.Room == null || roomSnapshots.ContainsKey(sr.Room)) continue;
+                HospitalRoomSnapshot sSnap = new HospitalRoomSnapshot
+                {
+                    Room = sr.Room,
+                    SanctuaryKind = sr.Kind,
+                    SanctuaryIdeoName = sr.ShrineIdeo?.name ?? ""
+                };
+                roomSnapshots[sr.Room] = sSnap;
+                snapshotList.Add(sSnap);
+            }
+
+            List<FuneralRoomSummary> funeralRooms = HospitalFuneralUtility.ScanFuneralRooms(map);
+            for (int f = 0; f < funeralRooms.Count; f++)
+            {
+                FuneralRoomSummary fr = funeralRooms[f];
+                if (fr.Room == null || roomSnapshots.ContainsKey(fr.Room)) continue;
+                HospitalRoomSnapshot fSnap = new HospitalRoomSnapshot
+                {
+                    Room = fr.Room,
+                    IsFuneralRoom = true
+                };
+                roomSnapshots[fr.Room] = fSnap;
+                snapshotList.Add(fSnap);
+            }
+
             for (int i = 0; i < snapshotList.Count; i++)
             {
                 HospitalRoomSnapshot snap = snapshotList[i];
@@ -219,9 +257,12 @@ namespace Hospital.Utilities
                     case ModularHospitalRoomType.Sauna: return ColorSauna;
                 }
             }
+            if (snap.SanctuaryKind != SanctuaryRoomKind.None) return ColorSanctuary;
+            if (snap.IsFuneralRoom) return ColorFuneral;
             if (snap.HasWarning) return ColorWarning;
             switch (snap.Evaluation.Tier)
             {
+                case HospitalRoomTier.RoyalSuite: return ColorRoyalSuite;
                 case HospitalRoomTier.LuxuryVip: return ColorLuxuryVip;
                 case HospitalRoomTier.Comfortable: return ColorComfortable;
                 default: return ColorBasic;

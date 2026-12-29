@@ -1063,4 +1063,94 @@
     <HospitalClandestineDesignatedMsg>{0} foi designado para a Sala de Condicionamento Clandestino.</HospitalClandestineDesignatedMsg>
     <HospitalClandestineCancelDesignateOption>Cancelar Condicionamento Clandestino de {0}</HospitalClandestineCancelDesignateOption>
     <HospitalSaunaEffectsHint>Efeitos: +8 Humor (Relaxado na Sauna) para VIPs/acompanhantes/em recuperação e aumenta a receita VIP de bem-estar.</HospitalSaunaEffectsHint>
+
+    <!-- Fase 5: Integrações de DLC (Suítes Reais, Ala de Santuário, Funerais no Hospital & Aluguel Funerário) -->
+    <HospitalSettingsCat_DlcIntegrations>DLCs (Royalty e Ideology)</HospitalSettingsCat_DlcIntegrations>
+    <HospitalDlcStatusActive>Ativa</HospitalDlcStatusActive>
+    <HospitalDlcStatusMissing>Não instalada</HospitalDlcStatusMissing>
+    <HospitalDlcDetectedBanner>DLCs detectadas — Royalty: {0}  |  Ideology: {1}</HospitalDlcDetectedBanner>
+    <EnableRoyaltySuites>Ativar Suítes Reais com Segurança (DLC Royalty)</EnableRoyaltySuites>
+    <EnableRoyaltySuitesTooltip>Desbloqueia a classe Suíte Real acima das Suítes VIP para nobres com títulos. Zero obrigação: nobres só exigem Suíte Real se você marcar ao menos uma cama como Suíte Real.</EnableRoyaltySuitesTooltip>
+    <HospitalRoyaltyMissingNotice>A DLC Royalty não está ativa — Suítes Reais ficarão inativas até você ativar a DLC.</HospitalRoyaltyMissingNotice>
+    <HospitalRoyaltyNeedsRoomTiersNotice>Requer Níveis de Quartos e Alas ativo em Operação Clínica.</HospitalRoyaltyNeedsRoomTiersNotice>
+    <RoyalOfferFavorChoiceLetter>Oferecer carta de escolha de Honra Real na alta de nobres</RoyalOfferFavorChoiceLetter>
+    <RoyalOfferFavorChoiceLetterTooltip>Quando um nobre com título recebe alta, escolha entre Prata Integral (+15%), Honra Real para o médico principal + 50% prata, ou Presente Imperial + boa vontade.</RoyalOfferFavorChoiceLetterTooltip>
+    <EnableSanctuaryWing>Ativar Ala de Santuário / Capela Hospitalar (Base + Ideology)</EnableSanctuaryWing>
+    <EnableSanctuaryWingTooltip>Desbloqueia o Púlpito Ecumênico e o Banco de Capela. Pacientes ambulantes, acompanhantes e visitantes oram lá para aliviar estresse e surtos de Rehab. Com Ideology, altares compatíveis dão bônus forte de devoção.</EnableSanctuaryWingTooltip>
+    <HospitalSanctuaryIdeologyActiveNote>DLC Ideology detectada: tanto a Capela Ecumênica universal (+5 Humor) quanto altares/relicários ideológicos (+10 Humor para crenças compatíveis) são reconhecidos.</HospitalSanctuaryIdeologyActiveNote>
+    <HospitalSanctuaryBaseGameNote>Modo jogo base: construa um Púlpito Ecumênico para criar uma capela acolhedora (+5 Humor) para pacientes e acompanhantes.</HospitalSanctuaryBaseGameNote>
+    <EnableHospitalFunerals>Ativar Funerais no Hospital em caso de Óbito (Base + Ideology)</EnableHospitalFunerals>
+    <EnableHospitalFuneralsTooltip>Quando um paciente morre e você construiu um Catafalco Funerário, oferece uma cerimônia que recupera boa vontade, acalma acompanhantes em luto e dá destino limpo ao corpo. Exibe os preceitos funerários da Ideo quando ativa.</EnableHospitalFuneralsTooltip>
+    <HospitalFuneralFee>Taxa de cerimônia funerária paga ({0} prata)</HospitalFuneralFee>
+    <HospitalFuneralFeeTooltip>Prata cobrada ao realizar uma cerimônia funerária paga (+Corporativo). Você sempre pode escolher Gratuita (+Altruísta) na carta.</HospitalFuneralFeeTooltip>
+    <HospitalFuneralDefaultDisposition>Destino padrão do corpo</HospitalFuneralDefaultDisposition>
+    <HospitalFuneralDisposition_ReturnToFaction>Devolver à Facção (Mapa Limpo)</HospitalFuneralDisposition_ReturnToFaction>
+    <HospitalFuneralDisposition_CremateAtHospital>Cremar no Hospital (Mapa Limpo)</HospitalFuneralDisposition_CremateAtHospital>
+    <HospitalFuneralDisposition_KeepForLocalBurial>Manter no Catafalco para Enterro Local</HospitalFuneralDisposition_KeepForLocalBurial>
+    <EnableFuneralRentals>Ativar Aluguel de Área Funerária para Facções (Base + Ideology)</EnableFuneralRentals>
+    <EnableFuneralRentalsTooltip>Facções aliadas e neutras propõem periodicamente alugar sua Sala Funerária para um cortejo de 3–7 visitantes que paga prata (com bônus de Ideology/Beleza), usa o Santuário/Máquinas de Vendas e sai de forma limpa.</EnableFuneralRentalsTooltip>
+    <FuneralRentalIntervalDays>Intervalo de propostas de aluguel funerário ({0} dias)</FuneralRentalIntervalDays>
+    <FuneralRentalIntervalDaysTooltip>Dias in-game médios entre ofertas de aluguel funerário (só dispara se houver um Catafalco Funerário construído).</FuneralRentalIntervalDaysTooltip>
+
+    <HospitalRoomTier_RoyalSuite>Suíte Real</HospitalRoomTier_RoyalSuite>
+    <HospitalBedClass_Royal>Suíte Real</HospitalBedClass_Royal>
+    <HospitalCase_RoyalTag>Realeza</HospitalCase_RoyalTag>
+    <HospitalRoomCheckRoyalFloor>Piso Fino</HospitalRoomCheckRoyalFloor>
+    <HospitalRoomCheckRoyalDecor>Decoração Real</HospitalRoomCheckRoyalDecor>
+    <HospitalRoomCheckRoyalSecurity>Segurança</HospitalRoomCheckRoyalSecurity>
+    <HospitalRoomBottleneck_RoyalFlooring>Piso Fino</HospitalRoomBottleneck_RoyalFlooring>
+    <HospitalRoomBottleneck_RoyalDecor>Decoração Real</HospitalRoomBottleneck_RoyalDecor>
+    <HospitalRoomBottleneck_RoyalSecurity>Cobertura de Segurança</HospitalRoomBottleneck_RoyalSecurity>
+    <HospitalRoomBottleneckTip_RoyalFlooring>Principal gargalo: Piso — instale piso fino, carpete, ouro/prata ou piso estéril na Suíte Real.</HospitalRoomBottleneckTip_RoyalFlooring>
+    <HospitalRoomBottleneckTip_RoyalDecor>Principal gargalo: Decoração Real — adicione um Brasão Real Hospitalar, braseiro, drapeado, instrumento ou escultura Boa+.</HospitalRoomBottleneckTip_RoyalDecor>
+    <HospitalRoomBottleneckTip_RoyalSecurity>Principal gargalo: Segurança — escale um colono no papel Segurança (ou mantenha Guarnição Aliada ativa).</HospitalRoomBottleneckTip_RoyalSecurity>
+
+    <HospitalRoyalGenericTitle>Nobre</HospitalRoyalGenericTitle>
+    <HospitalRoyalNoDoctor>sua equipe médica</HospitalRoyalNoDoctor>
+    <HospitalRoyalArrivedTitle>Paciente da Realeza Chegou: {0} {1}</HospitalRoyalArrivedTitle>
+    <HospitalRoyalHighTitleArrivalNote>Nobreza de alto escalão ({0})! Exige uma Suíte Real completa (Impressionabilidade 90+, Piso Fino, Decoração Real) e cobertura de Segurança ativa para recompensas máximas e Honra Real.</HospitalRoyalHighTitleArrivalNote>
+    <HospitalRoyalLowTitleArrivalNote>Nobre com título ({0})! Aceita Suíte VIP ou Suíte Real com cobertura de Segurança ativa e oferece Honra Real na alta.</HospitalRoyalLowTitleArrivalNote>
+    <HospitalRoyalRewardLetterTitle>Gratidão Real: {0} {1}</HospitalRoyalRewardLetterTitle>
+    <HospitalRoyalRewardLetterText>{0} {1} de {2} se recuperou totalmente e deseja recompensar o seu hospital!\n\nHonorários estimados: {3} prata  |  Honra Real disponível: +{4} para {5}.\n\nEscolha como deseja receber a recompensa:</HospitalRoyalRewardLetterText>
+    <HospitalRoyalRewardOptSilver>Aceitar Pagamento Integral em Prata (+15% bônus: {0} prata)</HospitalRoyalRewardOptSilver>
+    <HospitalRoyalRewardOptFavor>Aceitar +{0} Honra Real para {1} + {2} prata</HospitalRoyalRewardOptFavor>
+    <HospitalRoyalRewardOptGift>Aceitar Presente Imperial + 6 Boa Vontade + {0} prata</HospitalRoyalRewardOptGift>
+    <HospitalRoyalRewardChosenSilver>{0} pagou {1} prata em plena gratidão real!</HospitalRoyalRewardChosenSilver>
+    <HospitalRoyalRewardChosenFavor>{0} recebeu +{1} de Honra Real com {2} além de {3} prata!</HospitalRoyalRewardChosenFavor>
+    <HospitalRoyalRewardChosenGift>{0} enviou um Presente Imperial, +6 de boa vontade e {1} prata!</HospitalRoyalRewardChosenGift>
+
+    <HospitalSanctuaryOverlayChapel>Capela Ecumênica</HospitalSanctuaryOverlayChapel>
+    <HospitalSanctuaryOverlayShrine>Santuário Ideológico</HospitalSanctuaryOverlayShrine>
+    <HospitalSanctuaryOverlayUniversal>Todas as Crenças (+5)</HospitalSanctuaryOverlayUniversal>
+    <HospitalFuneralOverlayRoom>Sala Funerária</HospitalFuneralOverlayRoom>
+    <HospitalFuneralOverlayReady>Pronta para Cerimônias</HospitalFuneralOverlayReady>
+
+    <HospitalFuneralTraditionalIdeo>Tradicional</HospitalFuneralTraditionalIdeo>
+    <HospitalFuneralTraditionalRite>Cerimônia solene de despedida em respeito ao falecido.</HospitalFuneralTraditionalRite>
+    <HospitalFuneralRite_Memorial>Prefere um rito memorial respeitoso ({0}).</HospitalFuneralRite_Memorial>
+    <HospitalFuneralRite_Formal>Prefere uma cerimônia funerária formal ({0}).</HospitalFuneralRite_Formal>
+    <HospitalFuneralRite_Exotic>Segue um costume funerário ideológico incomum ({0}).</HospitalFuneralRite_Exotic>
+    <HospitalFuneralRite_GeneralIdeo>Honra as tradições de {0}.</HospitalFuneralRite_GeneralIdeo>
+
+    <HospitalFuneralOfferTitle>Cerimônia Funerária no Hospital: {0}</HospitalFuneralOfferTitle>
+    <HospitalFuneralOfferText>{0} ({1}) faleceu em seu hospital.\n\nIdeologia: {2}\nPreferência de Rito: {3}\n\nRealizar uma cerimônia no seu Catafalco Funerário recupera boa vontade com a facção, acalma acompanhantes em luto (evitando surtos de agressão) e dá destino limpo ao corpo. Taxa padrão: {4} prata.</HospitalFuneralOfferText>
+    <HospitalFuneralOptFree>Realizar Cerimônia Gratuita (+Altruísta) — {0}</HospitalFuneralOptFree>
+    <HospitalFuneralOptPaid>Realizar Cerimônia Paga ({0} prata, +Corporativo) — {1}</HospitalFuneralOptPaid>
+    <HospitalFuneralOptCremate>Realizar Cerimônia e Cremar ({0} prata, Mapa Limpo)</HospitalFuneralOptCremate>
+    <HospitalFuneralOptDecline>Recusar Cerimônia</HospitalFuneralOptDecline>
+    <HospitalFuneralXpLog>Cerimônia funerária no hospital</HospitalFuneralXpLog>
+    <HospitalFuneralHeldFreeMsg>Cerimônia gratuita realizada para {0} (+{1} boa vontade, {2}, {3} acompanhante(s) acalmado(s)).</HospitalFuneralHeldFreeMsg>
+    <HospitalFuneralHeldPaidMsg>Cerimônia funerária realizada para {0} ({1} prata, +{2} boa vontade, {3}, {4} acompanhante(s) acalmado(s)).</HospitalFuneralHeldPaidMsg>
+
+    <HospitalFuneralRentalOfferTitle>Proposta de Aluguel Funerário: {0}</HospitalFuneralRentalOfferTitle>
+    <HospitalFuneralRentalOfferText>{0} deseja alugar a Sala Funerária do seu hospital para velar um de seus membros.\n\nIdeologia: {1}\nPreferências: {2}\nCortejo: {3} visitantes  |  Aluguel Base: {4} prata\n\nDica: Alta impressionabilidade na Sala Funerária, Capela Ecumênica (ou altar da mesma Ideologia) e Máquinas de Vendas geram bônus extra de pagamento e boa vontade. O cortejo leva o corpo embora ao partir.</HospitalFuneralRentalOfferText>
+    <HospitalFuneralRentalOptAccept>Aceitar Aluguel ({0} prata, {1} visitantes)</HospitalFuneralRentalOptAccept>
+    <HospitalFuneralRentalOptAcceptCremate>Aceitar Aluguel + Serviço de Cremação ({0} prata)</HospitalFuneralRentalOptAcceptCremate>
+    <HospitalFuneralRentalOptDecline>Recusar Aluguel</HospitalFuneralRentalOptDecline>
+    <HospitalFuneralRentalArrivedMsg>Um cortejo fúnebre de {0} ({1} visitantes) chegou à sua Sala Funerária.</HospitalFuneralRentalArrivedMsg>
+    <HospitalFuneralRentalXpLog>Aluguel funerário ({0})</HospitalFuneralRentalXpLog>
+    <HospitalFuneralRentalCompletedMsg>{0} encerrou o velório e pagou {1} prata (+{2} boa vontade). O cortejo partiu deixando o mapa limpo.</HospitalFuneralRentalCompletedMsg>
+
+    <HospitalAnatomyCannotLearn>não pode aprender Medicina</HospitalAnatomyCannotLearn>
+    <HospitalAnatomyMaxLevel>já atingiu o nível máximo de treinamento</HospitalAnatomyMaxLevel>
 </LanguageData>

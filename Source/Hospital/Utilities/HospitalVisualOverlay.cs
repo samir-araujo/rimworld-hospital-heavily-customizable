@@ -14,7 +14,9 @@ namespace Hospital.Utilities
         Beauty = 2,
         Dirty = 3,
         Silver = 4,
-        Charity = 5
+        Charity = 5,
+        Sanctuary = 6,
+        Funeral = 7
     }
 
     public struct HospitalBubbleInstance
@@ -240,7 +242,11 @@ namespace Hospital.Utilities
                 default: baseCase = "HospitalCase_Wounds".Translate(); break;
             }
 
-            if (data.IsVip)
+            if (data.IsRoyal)
+            {
+                baseCase += $" ({"HospitalCase_RoyalTag".Translate()})";
+            }
+            else if (data.IsVip)
             {
                 baseCase += $" ({"HospitalCase_VipTag".Translate()})";
             }
@@ -553,6 +559,20 @@ namespace Hospital.Utilities
                 {
                     line1 = HospitalAlignmentExclusives.GetModularRoomLabel(snap.ModularRoomType);
                     line2 = "HospitalModularRoomQuality".Translate(Mathf.RoundToInt(snap.ModularQualityScore));
+                }
+                else if (snap.SanctuaryKind != SanctuaryRoomKind.None)
+                {
+                    line1 = snap.SanctuaryKind == SanctuaryRoomKind.IdeologicalShrine
+                        ? "HospitalSanctuaryOverlayShrine".Translate()
+                        : "HospitalSanctuaryOverlayChapel".Translate();
+                    line2 = !string.IsNullOrEmpty(snap.SanctuaryIdeoName)
+                        ? snap.SanctuaryIdeoName
+                        : "HospitalSanctuaryOverlayUniversal".Translate().ToString();
+                }
+                else if (snap.IsFuneralRoom)
+                {
+                    line1 = "HospitalFuneralOverlayRoom".Translate();
+                    line2 = "HospitalFuneralOverlayReady".Translate();
                 }
                 else
                 {

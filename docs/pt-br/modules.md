@@ -169,6 +169,19 @@
   - **Salas Modulares:** *Jardim Terapêutico* (`Hospital_ZenFountain`, `Hospital_HealingFlowerPlanter`, `Hospital_GardenBench`, esculturas), *Spa Médico* (`Hospital_HotTub` 3×3, `Hospital_OfuroBath`, `Hospital_AromaCandles`) e *Sauna* separada (`Hospital_SaunaHeater`).
   - **Serviços Exclusivos:** `Hospital_DonationStation` (*Altruísta*), Concierge VIP e PR (*Corporativo*), `Hospital_ConditioningTerminal` + **Nave Orbital de Escravos** pelo Comms Console (*Clandestino*), além de **Leitos Exclusivos para Emergências** (fora da capacidade normal).
 
+### Integrações de DLC — Royalty e Ideology {#dlc-integrations}
+<div class="module-tags">
+  <ModuleTag id="wards" />
+  <ModuleTag id="events" />
+  <ModuleTag id="alignment" />
+</div>
+
+- **Onde ativar:** `Opções → Configurações de Mods → Hospital (Heavily Customizable) → DLCs (Royalty e Ideology)`
+- **O que habilita:**
+  - **Suítes Reais com Segurança (*DLC Royalty*):** adiciona a classe `RoyalSuite` e tier roxo no Overlay (`90+` Impressionabilidade, piso fino, `Hospital_RoyalCrest` / decoração real, cobertura de Segurança), escala por título (`RoyalTitleDef`) e carta de escolha na alta (**Prata +15%**, **Honra Real** para o médico principal ou **Presente Imperial**).
+  - **Ala de Santuário / Capela Hospitalar (*Base + Ideology*):** `Hospital_SanctuaryPulpit` e `Hospital_ChapelPew` criam uma **Capela Ecumênica** universal (`+5` Humor), enquanto altares/relicários ideológicos concedem `+10` Humor para visitantes da mesma fé.
+  - **Funerais no Hospital e Aluguel Funerário (*Base + Ideology*):** `Hospital_FuneralBier` desbloqueia cerimônias em caso de óbito (exibindo preceitos da `Ideo`, acalmando acompanhantes em luto e mantendo o mapa limpo) e propostas periódicas de aluguel da Sala Funerária para cortejos de 3–7 visitantes com saída limpa.
+
 <div class="search-keywords">
-Palavras-chave: modulos, configuracoes, como ativar, onde fica, catalogo de modulos, overhaul, requisitos, toggles, inspetor, gazeta, planos de saude, jardim terapeutico, spa medico, sauna, nave de escravos, leitos emergencia
+Palavras-chave: modulos, configuracoes, como ativar, onde fica, catalogo de modulos, overhaul, requisitos, toggles, inspetor, gazeta, planos de saude, jardim terapeutico, spa medico, sauna, nave de escravos, leitos emergencia, royalty, suite real, honra real, ideology, santuario, capela, funeral, aluguel funerario
 </div>

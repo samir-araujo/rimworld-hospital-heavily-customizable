@@ -31,7 +31,7 @@
 - Salvar vidas garante um buff de humor de **`+8`**; perder pacientes pode gerar **`-6` de trauma de plantão**.
 
 ### Mesa de Estudo de Anatomia e Workshops
-- **Mesa de Estudo de Anatomia:** Mesa compacta `1×2` construível com arte própria. Colonos estudam Medicina no tempo livre até o **Nível 12 de Medicina**.
+- **Mesa de Estudo de Anatomia:** Mesa compacta `1×2` construível com arte própria. Colonos capazes de ganhar XP de Medicina estudam no tempo livre até o **Nível 12 de Medicina**. Personagens incapazes de aprender Medicina (como mecanoides/automatroids do *Biotech* ou *The Dead Man's Switch*, personagens com `GlobalLearningFactor` em `0%` ou Medicina desabilitada) ignoram a mesa automaticamente.
 - **Workshops de Especialistas Visitantes:** Eventos periódicos que concedem **`+2000` XP Médico** para toda a colônia.
 - **Residentes de Intercâmbio:** Médicos visitantes em treinamento que atuam no seu hospital.
 
