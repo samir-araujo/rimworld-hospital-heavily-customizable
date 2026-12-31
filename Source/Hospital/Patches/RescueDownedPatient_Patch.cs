@@ -114,14 +114,36 @@ namespace Hospital.Patches
             [HarmonyPostfix]
             public static void Postfix(Pawn pawn, Thing t, bool forced, ref Job __result)
             {
-                if (__result != null) return;
-                if (pawn == null || pawn.Faction != Faction.OfPlayer) return;
-                if (!(t is Pawn patient) || !patient.Downed || patient.InBed() || patient.Dead || !patient.Spawned) return;
-                if (patient.Faction == pawn.Faction) return;
-                if (!patient.IsPatient(out _)) return;
+                // Guard against vanilla WorkGiver_RescueDowned creating a Rescue job with a null bed
+                // (which causes NullReferenceException inside JobDriver_TakeToBed.TryMakePreToilReservations)
+                if (__result != null && __result.targetB.HasThing && __result.targetB.Thing is Building_Bed)
+                {
+                    return;
+                }
+
+                if (pawn == null || pawn.Faction != Faction.OfPlayer)
+                {
+                    if (__result != null && !(__result.targetB.Thing is Building_Bed)) __result = null;
+                    return;
+                }
+                if (!(t is Pawn patient) || !patient.Downed || patient.InBed() || patient.Dead || !patient.Spawned)
+                {
+                    if (__result != null && !(__result.targetB.Thing is Building_Bed)) __result = null;
+                    return;
+                }
+
+                if (!patient.IsPatient(out _))
+                {
+                    if (__result != null && !(__result.targetB.Thing is Building_Bed)) __result = null;
+                    return;
+                }
 
                 Building_Bed bed = FindHospitalBedForRescue(patient, pawn, forced);
-                if (bed == null) return;
+                if (bed == null)
+                {
+                    __result = null;
+                    return;
+                }
 
                 Job job = JobMaker.MakeJob(JobDefOf.Rescue, patient, bed);
                 job.count = 1;

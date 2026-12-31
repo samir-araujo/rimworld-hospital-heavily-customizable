@@ -177,6 +177,236 @@ namespace Hospital
             return best;
         }
 
+        public static bool HasAnyActiveOutburst(Map map, HospitalMapComponent hospital)
+        {
+            if (map == null || hospital == null) return false;
+            if (hospital.Patients != null)
+            {
+                foreach (var pair in hospital.Patients)
+                {
+                    Pawn p = pair.Key;
+                    if (p != null && !p.Dead && p.Spawned && pair.Value != null && !pair.Value.Dismissed
+                        && !IsRestrained(p) && (p.InMentalState || pair.Value.RestraintState == RestraintState.LooseOutburst))
+                    {
+                        return true;
+                    }
+                }
+            }
+            if (hospital.Companions != null)
+            {
+                foreach (var pair in hospital.Companions)
+                {
+                    Pawn c = pair.Key;
+                    if (c != null && !c.Dead && c.Spawned && pair.Value != null && (c.InMentalState || pair.Value.InGriefOutburst))
+                    {
+                        return true;
+                    }
+                }
+            }
+            if (IsEnabled && HospitalMod.Settings.AllowRestrainColonists && HasAnyRestraintBed(map))
+            {
+                List<Pawn> cols = map.mapPawns.FreeColonistsSpawned;
+                for (int i = 0; i < cols.Count; i++)
+                {
+                    Pawn col = cols[i];
+                    if (col != null && !col.Dead && col.InMentalState && !IsRestrained(col))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public static void DispatchSecurityToOutbursts(Map map, HospitalMapComponent hospital)
+        {
+            if (map == null || hospital == null) return;
+            if (!IsEnabled && !CompanionUtility.IsEnabled && !HospitalStaffSchedule.IsEnabled) return;
+
+            JobDef subdueJobDef = DefDatabase<JobDef>.GetNamedSilentFail("Hospital_SubdueAndRestrain");
+            if (subdueJobDef == null) return;
+
+            // Collect active outbursts not yet being subdued
+            List<Pawn> targets = null;
+            if (hospital.Patients != null)
+            {
+                foreach (var pair in hospital.Patients)
+                {
+                    Pawn p = pair.Key;
+                    if (p == null || p.Dead || !p.Spawned || pair.Value == null || pair.Value.Dismissed) continue;
+                    if (IsRestrained(p)) continue;
+                    if (p.InMentalState || pair.Value.RestraintState == RestraintState.LooseOutburst)
+                    {
+                        targets ??= new List<Pawn>();
+                        targets.Add(p);
+                    }
+                }
+            }
+            if (hospital.Companions != null)
+            {
+                foreach (var pair in hospital.Companions)
+                {
+                    Pawn c = pair.Key;
+                    if (c == null || c.Dead || !c.Spawned || pair.Value == null) continue;
+                    if (c.InMentalState || pair.Value.InGriefOutburst)
+                    {
+                        targets ??= new List<Pawn>();
+                        targets.Add(c);
+                    }
+                }
+            }
+            if (targets != null && targets.Count > 0)
+            {
+                List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+                for (int t = 0; t < targets.Count; t++)
+                {
+                    Pawn target = targets[t];
+                    bool alreadyHandled = false;
+                    for (int i = 0; i < colonists.Count; i++)
+                    {
+                        Pawn col = colonists[i];
+                        if (col?.CurJobDef == subdueJobDef && col.CurJob?.targetA.Thing == target)
+                        {
+                            alreadyHandled = true;
+                            break;
+                        }
+                    }
+                    if (alreadyHandled) continue;
+
+                    Pawn bestGuard = null;
+                    int bestDistSq = int.MaxValue;
+                    for (int i = 0; i < colonists.Count; i++)
+                    {
+                        Pawn col = colonists[i];
+                        if (col == null || col.Dead || col.Downed || col.Drafted || col.InMentalState || !col.Awake()) continue;
+                        if (col.CurJobDef == subdueJobDef) continue;
+                        if (HospitalStaffSchedule.IsEnabled && hospital.StaffSchedule != null)
+                        {
+                            if (hospital.StaffSchedule.GetCurrentRole(col, map) != HospitalStaffRole.Security) continue;
+                        }
+                        else if (col.WorkTagIsDisabled(WorkTags.Violent))
+                        {
+                            continue;
+                        }
+
+                        if (!col.CanReserveAndReach(target, PathEndMode.Touch, Danger.Deadly)) continue;
+                        int dSq = col.Position.DistanceToSquared(target.Position);
+                        if (dSq < bestDistSq)
+                        {
+                            bestDistSq = dSq;
+                            bestGuard = col;
+                        }
+                    }
+
+                    if (bestGuard != null)
+                    {
+                        Building_HospitalRestraintBed bed = IsEnabled ? FindFreeRestraintBed(map, target, bestGuard) : null;
+                        Job job = bed != null
+                            ? JobMaker.MakeJob(subdueJobDef, target, bed)
+                            : JobMaker.MakeJob(subdueJobDef, target);
+                        job.count = 1;
+                        bestGuard.jobs?.TryTakeOrderedJob(job, JobTag.MiscWork);
+                    }
+                }
+            }
+
+            // Also dispatch on-duty Security to defend patients/hospital from predators, manhunters, or hostile attackers!
+            if (HospitalStaffSchedule.IsEnabled && hospital.StaffSchedule != null)
+            {
+                DispatchSecurityToHostileThreats(map, hospital);
+            }
+        }
+
+        private static void DispatchSecurityToHostileThreats(Map map, HospitalMapComponent hospital)
+        {
+            IReadOnlyList<Pawn> allPawns = map.mapPawns.AllPawnsSpawned;
+            Pawn threat = null;
+
+            for (int i = 0; i < allPawns.Count; i++)
+            {
+                Pawn p = allPawns[i];
+                if (p == null || p.Dead || p.Downed || p.Faction == Faction.OfPlayer) continue;
+                if (p.IsPatient(out _)) continue;
+
+                bool isHostileThreat = false;
+                if (p.RaceProps != null && p.RaceProps.Animal)
+                {
+                    // Manhunter animal or predator actively hunting / attacking a patient, companion, or colonist
+                    if (p.InAggroMentalState)
+                    {
+                        isHostileThreat = true;
+                    }
+                    else if (p.CurJobDef == JobDefOf.PredatorHunt || p.CurJobDef == JobDefOf.AttackMelee)
+                    {
+                        Pawn victim = p.CurJob?.targetA.Thing as Pawn;
+                        if (victim != null && (victim.Faction == Faction.OfPlayer || victim.IsPatient(out _) || (hospital.Companions != null && hospital.Companions.ContainsKey(victim))))
+                        {
+                            isHostileThreat = true;
+                        }
+                    }
+                }
+                else if (p.HostileTo(Faction.OfPlayer) && !p.IsPrisoner)
+                {
+                    isHostileThreat = true;
+                }
+
+                if (!isHostileThreat) continue;
+
+                // Only engage threats near our patients or colonists (within 35 cells)
+                bool nearHospital = false;
+                if (hospital.Patients != null)
+                {
+                    foreach (var pair in hospital.Patients)
+                    {
+                        if (pair.Key != null && pair.Key.Spawned && !pair.Key.Dead
+                            && pair.Key.Position.DistanceToSquared(p.Position) <= 1225)
+                        {
+                            nearHospital = true;
+                            break;
+                        }
+                    }
+                }
+                if (!nearHospital)
+                {
+                    List<Pawn> cols = map.mapPawns.FreeColonistsSpawned;
+                    for (int c = 0; c < cols.Count; c++)
+                    {
+                        if (cols[c] != null && !cols[c].Dead && cols[c].Position.DistanceToSquared(p.Position) <= 900)
+                        {
+                            nearHospital = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (nearHospital)
+                {
+                    threat = p;
+                    break;
+                }
+            }
+
+            if (threat == null) return;
+
+            List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Pawn guard = colonists[i];
+                if (guard == null || guard.Dead || guard.Downed || guard.Drafted || guard.InMentalState || !guard.Awake()) continue;
+                if (guard.WorkTagIsDisabled(WorkTags.Violent)) continue;
+                if (hospital.StaffSchedule.GetCurrentRole(guard, map) != HospitalStaffRole.Security) continue;
+                if (guard.CurJobDef == JobDefOf.AttackMelee || guard.CurJobDef == JobDefOf.AttackStatic) continue;
+
+                bool hasRanged = guard.equipment?.Primary != null && guard.equipment.Primary.def.IsRangedWeapon;
+                Job attackJob = hasRanged
+                    ? JobMaker.MakeJob(JobDefOf.AttackStatic, threat)
+                    : JobMaker.MakeJob(JobDefOf.AttackMelee, threat);
+                attackJob.expiryInterval = 600;
+                attackJob.killIncappedTarget = threat.RaceProps != null && threat.RaceProps.Animal;
+                guard.jobs?.TryTakeOrderedJob(attackJob, JobTag.MiscWork);
+            }
+        }
+
         public static bool IsSedated(Pawn pawn)
         {
             if (pawn?.health?.hediffSet == null) return false;
@@ -644,7 +874,7 @@ namespace Hospital
 
         public override bool ShouldSkip(Pawn pawn, bool forced = false)
         {
-            if (!PsychiatricContainmentUtility.IsEnabled && !CompanionUtility.IsEnabled) return true;
+            if (!PsychiatricContainmentUtility.IsEnabled && !CompanionUtility.IsEnabled && !HospitalStaffSchedule.IsEnabled) return true;
             if (pawn?.Map == null || pawn.Faction != Faction.OfPlayer) return true;
 
             HospitalMapComponent hospital = pawn.Map.GetComponent<HospitalMapComponent>();
@@ -664,24 +894,28 @@ namespace Hospital
             if (pawn?.Map == null) yield break;
             HospitalMapComponent hospital = pawn.Map.GetComponent<HospitalMapComponent>();
 
-            if (PsychiatricContainmentUtility.IsEnabled && hospital?.Patients != null)
+            if ((PsychiatricContainmentUtility.IsEnabled || HospitalStaffSchedule.IsEnabled) && hospital?.Patients != null)
             {
                 foreach (var pair in hospital.Patients)
                 {
                     Pawn p = pair.Key;
-                    if (p != null && !p.Dead && p.Spawned && pair.Value != null && pair.Value.RestraintState == RestraintState.LooseOutburst)
+                    PatientData d = pair.Value;
+                    if (p == null || p.Dead || !p.Spawned || d == null || d.Dismissed) continue;
+                    if (PsychiatricContainmentUtility.IsRestrained(p)) continue;
+                    if (p.InMentalState || d.RestraintState == RestraintState.LooseOutburst)
                     {
                         yield return p;
                     }
                 }
             }
 
-            if (CompanionUtility.IsEnabled && hospital?.Companions != null)
+            if ((CompanionUtility.IsEnabled || HospitalStaffSchedule.IsEnabled) && hospital?.Companions != null)
             {
                 foreach (var pair in hospital.Companions)
                 {
                     Pawn c = pair.Key;
-                    if (c != null && !c.Dead && c.Spawned && pair.Value != null && pair.Value.InGriefOutburst)
+                    if (c == null || c.Dead || !c.Spawned || pair.Value == null) continue;
+                    if (c.InMentalState || pair.Value.InGriefOutburst)
                     {
                         yield return c;
                     }
@@ -706,7 +940,7 @@ namespace Hospital
         {
             if (!(t is Pawn target) || target == pawn || target.Dead || !target.Spawned) return false;
             if (PsychiatricContainmentUtility.IsRestrained(target)) return false;
-            return pawn.CanReserveAndReach(target, PathEndMode.Touch, Danger.Some, 1, -1, null, forced);
+            return pawn.CanReserveAndReach(target, PathEndMode.Touch, Danger.Deadly, 1, -1, null, forced);
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
@@ -715,7 +949,9 @@ namespace Hospital
             subdueJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_SubdueAndRestrain");
             if (subdueJobDef == null) return null;
 
-            Building_HospitalRestraintBed bed = PsychiatricContainmentUtility.FindFreeRestraintBed(pawn.Map, target, pawn);
+            Building_HospitalRestraintBed bed = PsychiatricContainmentUtility.IsEnabled
+                ? PsychiatricContainmentUtility.FindFreeRestraintBed(pawn.Map, target, pawn)
+                : null;
             Job job = bed != null
                 ? JobMaker.MakeJob(subdueJobDef, target, bed)
                 : JobMaker.MakeJob(subdueJobDef, target);
@@ -743,9 +979,95 @@ namespace Hospital
         {
             this.FailOnDestroyedOrNull(TargetIndex.A);
             this.FailOn(() => Target.Dead);
+            AddFinishAction(condition =>
+            {
+                if (condition != JobCondition.Succeeded && pawn?.carryTracker?.CarriedThing != null)
+                {
+                    pawn.carryTracker.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out _);
+                }
+            });
 
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
-            yield return Toils_General.Wait(100).WithProgressBarToilDelay(TargetIndex.A);
+            Toil chaseToil = Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            yield return chaseToil;
+
+            // Engage non-lethal physical takedown: if target is resisting / in aggressive mental break
+            // and still standing, Security fights them hand-to-hand with blunt/stun strikes until downed or subdued!
+            int strikesLanded = 0;
+            Toil subdueFight = ToilMaker.MakeToil("HospitalSubdueFight");
+            subdueFight.initAction = delegate
+            {
+                pawn.pather?.StopDead();
+                strikesLanded = 0;
+            };
+            subdueFight.tickAction = delegate
+            {
+                Pawn target = Target;
+                if (target == null || target.Dead)
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+
+                // Target is already downed or no longer in mental state -> proceed to restrain/calm
+                if (target.Downed || !target.InMentalState)
+                {
+                    ReadyForNextToil();
+                    return;
+                }
+
+                // Chase if target moved out of melee reach
+                if (!pawn.Position.AdjacentTo8WayOrInside(target.Position))
+                {
+                    JumpToToil(chaseToil);
+                    return;
+                }
+
+                pawn.rotationTracker?.FaceTarget(target);
+
+                if (pawn.IsHashIntervalTick(32))
+                {
+                    strikesLanded++;
+                    bool aggressive = target.InAggroMentalState;
+
+                    if (aggressive || strikesLanded >= 2)
+                    {
+                        // Real hand-to-hand non-lethal takedown strike (blunt bruise + stun)
+                        DamageInfo blunt = new DamageInfo(DamageDefOf.Blunt, Rand.Range(4f, 7f), 0f, -1f, pawn);
+                        blunt.SetAllowDamagePropagation(false);
+                        target.TakeDamage(blunt);
+
+                        DamageInfo stun = new DamageInfo(DamageDefOf.Stun, 8f, 0f, -1f, pawn);
+                        target.TakeDamage(stun);
+
+                        // Animate melee lunge & combat feedback
+                        pawn.Drawer?.Notify_MeleeAttackOn(target);
+                        if (target.Downed || strikesLanded >= 4)
+                        {
+                            // Apply brief non-lethal knockdown shock if still standing after 4 clean takedown hits
+                            if (!target.Downed && HediffDefOf.Anesthetic != null)
+                            {
+                                Hediff shock = HediffMaker.MakeHediff(HediffDefOf.Anesthetic, target);
+                                shock.Severity = 0.45f;
+                                target.health?.AddHediff(shock);
+                            }
+                            ReadyForNextToil();
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        // First attempt on non-aggressive mental break: hold steady and try verbal/physical calm
+                        target.pather?.StopDead();
+                        if (Rand.Chance(0.45f))
+                        {
+                            ReadyForNextToil();
+                            return;
+                        }
+                    }
+                }
+            };
+            subdueFight.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return subdueFight;
 
             Toil subdue = new Toil();
             subdue.initAction = delegate
@@ -753,10 +1075,20 @@ namespace Hospital
                 Pawn target = Target;
                 if (target == null || target.Dead) return;
 
-                // Non-lethal takedown / calming
-                if (target.InMentalState && target.MentalState != null)
+                // Definitively end the mental break (Reset clears states that RecoverFromState can miss)
+                if (target.mindState?.mentalStateHandler != null && target.InMentalState)
                 {
-                    target.MentalState.RecoverFromState();
+                    target.mindState.mentalStateHandler.Reset();
+                }
+                target.jobs?.StopAll(ifLayingKeepLaying: false);
+
+                // Brief calming buffer so low-mood patients don't immediately re-break 1 second later
+                if (PharmacyUtility.CalmingSedationDef != null && target.health?.hediffSet != null
+                    && !target.health.hediffSet.HasHediff(PharmacyUtility.CalmingSedationDef))
+                {
+                    Hediff calm = HediffMaker.MakeHediff(PharmacyUtility.CalmingSedationDef, target);
+                    calm.Severity = 0.35f;
+                    target.health.AddHediff(calm);
                 }
 
                 HospitalMapComponent hospital = Map?.GetComponent<HospitalMapComponent>();

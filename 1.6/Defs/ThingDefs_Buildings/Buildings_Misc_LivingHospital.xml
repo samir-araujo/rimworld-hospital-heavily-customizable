@@ -306,7 +306,7 @@
       <Mass>18</Mass>
     </statBases>
     <designationCategory>Hospital</designationCategory>
-    <passability>PassThroughOnly</passability>
+    <passability>Standable</passability>
     <pathCost>30</pathCost>
     <fillPercent>0.4</fillPercent>
     <altitudeLayer>Building</altitudeLayer>
@@ -375,8 +375,8 @@
       <Mass>110</Mass>
     </statBases>
     <designationCategory>Hospital</designationCategory>
-    <passability>PassThroughOnly</passability>
-    <pathCost>70</pathCost>
+    <passability>Standable</passability>
+    <pathCost>55</pathCost>
     <fillPercent>0.55</fillPercent>
     <altitudeLayer>Building</altitudeLayer>
     <uiOrder>2014</uiOrder>
@@ -409,8 +409,8 @@
       <Mass>42</Mass>
     </statBases>
     <designationCategory>Hospital</designationCategory>
-    <passability>PassThroughOnly</passability>
-    <pathCost>65</pathCost>
+    <passability>Standable</passability>
+    <pathCost>55</pathCost>
     <fillPercent>0.5</fillPercent>
     <altitudeLayer>Building</altitudeLayer>
     <uiOrder>2015</uiOrder>
@@ -607,7 +607,7 @@
       <Mass>20</Mass>
     </statBases>
     <designationCategory>Hospital</designationCategory>
-    <passability>PassThroughOnly</passability>
+    <passability>Standable</passability>
     <pathCost>30</pathCost>
     <fillPercent>0.35</fillPercent>
     <altitudeLayer>Building</altitudeLayer>

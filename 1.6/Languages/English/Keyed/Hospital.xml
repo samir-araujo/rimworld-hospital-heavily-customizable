@@ -1153,4 +1153,10 @@
 
     <HospitalAnatomyCannotLearn>cannot learn Medicine</HospitalAnatomyCannotLearn>
     <HospitalAnatomyMaxLevel>already reached max training level</HospitalAnatomyMaxLevel>
+    <HospitalFuneralBodyPreparedFloat>Body placed on bier</HospitalFuneralBodyPreparedFloat>
+    <HospitalFuneralCrematedFloat>Cremated ✓</HospitalFuneralCrematedFloat>
+    <HospitalFuneralUrnDeliveredFloat>Funeral Urn handed over ✓</HospitalFuneralUrnDeliveredFloat>
+    <HospitalFuneralPreparingMsg>Preparing funeral for {0}: staff will bring the body to the Funeral Bier while {1} mourners gather in the Funeral Hall.</HospitalFuneralPreparingMsg>
+    <HospitalFuneralVigilStartedMsg>The funeral vigil for {0} ({1}) has begun in the Funeral Hall.</HospitalFuneralVigilStartedMsg>
+    <HospitalFuneralNoCrematoriumFallbackMsg>No powered Crematorium found on the map — prepared the Funeral Urn directly at the Funeral Hall.</HospitalFuneralNoCrematoriumFallbackMsg>
 </LanguageData>

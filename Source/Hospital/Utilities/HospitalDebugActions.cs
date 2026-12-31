@@ -119,15 +119,27 @@ namespace Hospital.Utilities
             PlaceSimpleThing(map, origin + new IntVec3(37, 0, 21), lightDef);
 
             // --- SOUTH WING (z: 0..12) ---
-            // 5. Three spacious Luxury VIP Suites (x: 0..7, 7..14, 14..21, z: 0..12)
+            // 5. Luxury VIP Suites (x: 0..7, 7..14) + Royal Suite (x: 14..21 when Royalty is active, otherwise 3rd VIP Suite)
+            ThingDef royalCrestDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_RoyalCrest");
             for (int s = 0; s < 3; s++)
             {
                 int sx0 = s * 7;
                 int sx1 = sx0 + 7;
-                BuildRoom(map, origin, sx0, 0, sx1, 12, wallDef, stoneStuff, woodFloor, new IntVec3(sx0 + 3, 0, 12), doorDef);
-                PlaceHospitalBed(map, origin + new IntVec3(sx0 + 3, 0, 5), bedDef, Rot4.North, false, HospitalBedClass.VipSuite, HospitalWardType.General);
+                bool makeRoyal = (s == 2 && ModsConfig.RoyaltyActive);
+                TerrainDef suiteFloor = makeRoyal ? sterileFloor : woodFloor;
+                HospitalBedClass suiteClass = makeRoyal ? HospitalBedClass.RoyalSuite : HospitalBedClass.VipSuite;
+                BuildRoom(map, origin, sx0, 0, sx1, 12, wallDef, stoneStuff, suiteFloor, new IntVec3(sx0 + 3, 0, 12), doorDef);
+                PlaceHospitalBed(map, origin + new IntVec3(sx0 + 3, 0, 5), bedDef, Rot4.North, false, suiteClass, HospitalWardType.General);
                 PlaceStuffedArt(map, origin + new IntVec3(sx0 + 5, 0, 2), sculptureDef, ThingDefOf.Gold);
-                PlaceStuffedThing(map, origin + new IntVec3(sx0 + 2, 0, 2), armchairDef, ThingDefOf.Cloth ?? ThingDefOf.WoodLog);
+                if (makeRoyal && royalCrestDef != null)
+                {
+                    PlaceSimpleThing(map, origin + new IntVec3(sx0 + 1, 0, 2), royalCrestDef);
+                    PlaceStuffedArt(map, origin + new IntVec3(sx0 + 5, 0, 9), sculptureDef, ThingDefOf.Gold);
+                }
+                else
+                {
+                    PlaceStuffedThing(map, origin + new IntVec3(sx0 + 2, 0, 2), armchairDef, ThingDefOf.Cloth ?? ThingDefOf.WoodLog);
+                }
                 PlaceSimpleThing(map, origin + new IntVec3(sx0 + 1, 0, 10), lightDef);
                 PlaceStuffedThing(map, origin + new IntVec3(sx0 + 6, 0, 10), plantPotDef, ThingDefOf.WoodLog);
             }
@@ -180,8 +192,8 @@ namespace Hospital.Utilities
             SpawnSupplyStack(map, origin + new IntVec3(31, 0, 7), DefDatabase<ThingDef>.GetNamedSilentFail("Beer"), 25);
             SpawnSupplyStack(map, origin + new IntVec3(30, 0, 9), BloodTransfusionUtility.GetPreferredBloodPackDef(), 20);
 
-            // --- STAFF QUARTERS & LOUNGE (z: 28..34, north of hospital with 2-cell walkway) ---
-            // 5 comfortable private colonist bedrooms (each 5x6: x: 0..5, 5..10, 10..15, 15..20, 20..25)
+            // --- STAFF QUARTERS & LOUNGE (z: 28..40, north of hospital with 2-cell walkway) ---
+            // 10 comfortable private colonist bedrooms (5 in row 1 z: 28..34 + 5 in row 2 z: 34..40)
             for (int r = 0; r < 5; r++)
             {
                 int rx0 = r * 5;
@@ -191,6 +203,36 @@ namespace Hospital.Utilities
                 PlaceStuffedThing(map, origin + new IntVec3(rx0 + 3, 0, 32), endTableDef, ThingDefOf.WoodLog);
                 PlaceStuffedThing(map, origin + new IntVec3(rx0 + 1, 0, 33), dresserDef, ThingDefOf.WoodLog);
                 PlaceSimpleThing(map, origin + new IntVec3(rx0 + 4, 0, 29), lightDef);
+            }
+
+            if (origin.z + 41 < map.Size.z)
+            {
+                // Clear upper staff row (z: 35..41)
+                for (int x = 0; x <= 25; x++)
+                {
+                    for (int z = 35; z <= 41; z++)
+                    {
+                        IntVec3 c = origin + new IntVec3(x, 0, z);
+                        List<Thing> things = new List<Thing>(c.GetThingList(map));
+                        for (int i = 0; i < things.Count; i++)
+                        {
+                            if (!(things[i] is Pawn) && things[i].def.destroyable)
+                            {
+                                things[i].Destroy();
+                            }
+                        }
+                    }
+                }
+                for (int r = 0; r < 5; r++)
+                {
+                    int rx0 = r * 5;
+                    int rx1 = rx0 + 5;
+                    BuildRoom(map, origin, rx0, 34, rx1, 40, wallDef, stoneStuff, woodFloor, new IntVec3(rx0 + 2, 0, 40), doorDef);
+                    PlaceColonistBed(map, origin + new IntVec3(rx0 + 2, 0, 36), colonistBedDef, Rot4.North);
+                    PlaceStuffedThing(map, origin + new IntVec3(rx0 + 3, 0, 36), endTableDef, ThingDefOf.WoodLog);
+                    PlaceStuffedThing(map, origin + new IntVec3(rx0 + 1, 0, 35), dresserDef, ThingDefOf.WoodLog);
+                    PlaceSimpleThing(map, origin + new IntVec3(rx0 + 4, 0, 39), lightDef);
+                }
             }
 
             // Staff Lounge & Dining Room (x: 25..38, z: 28..34)
@@ -262,6 +304,95 @@ namespace Hospital.Utilities
                 PlaceSimpleThing(map, origin + new IntVec3(46, 0, 33), lightDef);
             }
 
+            // --- PHASE 5: SANCTUARY / ECUMENICAL CHAPEL & FUNERAL HALL (x: 47..56) ---
+            ThingDef pulpitDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_SanctuaryPulpit");
+            ThingDef pewDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_ChapelPew");
+            ThingDef bierDef = DefDatabase<ThingDef>.GetNamedSilentFail("Hospital_FuneralBier");
+
+            if (origin.x + 56 < map.Size.x)
+            {
+                // Clear east Phase 5 wing area
+                for (int x = 48; x <= 56; x++)
+                {
+                    for (int z = 0; z <= 26; z++)
+                    {
+                        IntVec3 c = origin + new IntVec3(x, 0, z);
+                        List<Thing> things = new List<Thing>(c.GetThingList(map));
+                        for (int i = 0; i < things.Count; i++)
+                        {
+                            if (!(things[i] is Pawn) && things[i].def.destroyable)
+                            {
+                                things[i].Destroy();
+                            }
+                        }
+                    }
+                }
+
+                // Ecumenical Sanctuary / Chapel Wing (x: 47..56, z: 16..26)
+                BuildRoom(map, origin, 47, 16, 56, 26, wallDef, stoneStuff, woodFloor, new IntVec3(47, 0, 21), doorDef);
+                PlaceDoorAt(map, origin + new IntVec3(51, 0, 16), doorDef); // Direct door to Funeral Hall
+                PlaceRotatedThing(map, origin + new IntVec3(51, 0, 24), pulpitDef, Rot4.South);
+                PlaceRotatedThing(map, origin + new IntVec3(49, 0, 21), pewDef, Rot4.North);
+                PlaceRotatedThing(map, origin + new IntVec3(53, 0, 21), pewDef, Rot4.North);
+                PlaceRotatedThing(map, origin + new IntVec3(49, 0, 19), pewDef, Rot4.North);
+                PlaceRotatedThing(map, origin + new IntVec3(53, 0, 19), pewDef, Rot4.North);
+                PlaceStuffedArt(map, origin + new IntVec3(48, 0, 25), sculptureDef, marbleStuff);
+                PlaceStuffedArt(map, origin + new IntVec3(55, 0, 25), sculptureDef, marbleStuff);
+                PlaceSimpleThing(map, origin + new IntVec3(48, 0, 17), lightDef);
+                PlaceSimpleThing(map, origin + new IntVec3(55, 0, 17), lightDef);
+
+                // Hospital Funeral Hall & Faction Rental Venue (x: 47..56, z: 0..16)
+                BuildRoom(map, origin, 47, 0, 56, 16, wallDef, stoneStuff, sterileFloor, new IntVec3(47, 0, 12), doorDef);
+                PlaceDoorAt(map, origin + new IntVec3(51, 0, 0), doorDef); // South entrance for visiting funeral processions
+                PlaceRotatedThing(map, origin + new IntVec3(51, 0, 12), bierDef, Rot4.South);
+                PlaceRotatedThing(map, origin + new IntVec3(49, 0, 8), pewDef, Rot4.North);
+                PlaceRotatedThing(map, origin + new IntVec3(53, 0, 8), pewDef, Rot4.North);
+                PlaceRotatedThing(map, origin + new IntVec3(49, 0, 5), pewDef, Rot4.North);
+                PlaceRotatedThing(map, origin + new IntVec3(53, 0, 5), pewDef, Rot4.North);
+                PlaceSimpleThing(map, origin + new IntVec3(49, 0, 13), candlesDef);
+                PlaceSimpleThing(map, origin + new IntVec3(54, 0, 13), candlesDef);
+                PlaceStuffedArt(map, origin + new IntVec3(48, 0, 14), sculptureDef, marbleStuff);
+                PlaceStuffedArt(map, origin + new IntVec3(55, 0, 14), sculptureDef, marbleStuff);
+                PlaceSimpleThing(map, origin + new IntVec3(48, 0, 2), lightDef);
+                PlaceSimpleThing(map, origin + new IntVec3(55, 0, 2), lightDef);
+
+                // Powered Crematorium Room (x: 47..56, z: 28..34) for real physical cremation & Funeral Urn delivery
+                for (int x = 48; x <= 56; x++)
+                {
+                    for (int z = 28; z <= 34; z++)
+                    {
+                        IntVec3 c = origin + new IntVec3(x, 0, z);
+                        List<Thing> things = new List<Thing>(c.GetThingList(map));
+                        for (int i = 0; i < things.Count; i++)
+                        {
+                            if (!(things[i] is Pawn) && things[i].def.destroyable)
+                            {
+                                things[i].Destroy();
+                            }
+                        }
+                    }
+                }
+                BuildRoom(map, origin, 47, 28, 56, 34, wallDef, stoneStuff, sterileFloor, new IntVec3(51, 0, 28), doorDef);
+                ThingDef crematoriumDef = DefDatabase<ThingDef>.GetNamedSilentFail("ElectricCrematorium");
+                PlaceRotatedThing(map, origin + new IntVec3(51, 0, 32), crematoriumDef, Rot4.South);
+                PlaceSimpleThing(map, origin + new IntVec3(48, 0, 33), lightDef);
+            }
+
+            // Full clean electrical grid (hidden conduits along main walls + 4 Vanometric Power Cells = 4,000W)
+            BuildHospitalPowerGrid(map, origin, origin.x + 56 < map.Size.x ? 56 : (origin.x + 47 < map.Size.x ? 47 : width), origin.z + 40 < map.Size.z ? 40 : height);
+
+            // Spawn 7 extra skilled colonists (all skills level 20) so the full test hospital has 10 staff ready
+            SpawnMaxSkillTestColonists(map, origin + new IntVec3(31, 0, 30), 7, hospital);
+
+            // Enable Phase 5 DLC integration modules for immediate testing
+            HospitalMod.Settings.EnableSanctuaryWing = true;
+            HospitalMod.Settings.EnableHospitalFunerals = true;
+            HospitalMod.Settings.EnableFuneralRentals = true;
+            if (ModsConfig.RoyaltyActive)
+            {
+                HospitalMod.Settings.EnableRoyaltySuites = true;
+            }
+
             // Open hospital 24h & enable modules for immediate testing
             if (hospital != null)
             {
@@ -275,8 +406,145 @@ namespace Hospital.Utilities
                 hospital.RoomOverlay?.MarkDirty();
             }
 
-            Messages.Message("[Hospital Debug] Built full hospital complex including Modular Therapeutic Garden, Medical Spa (3x3 Hot Tub + Ofuro), Standalone Sauna, and Clandestine Room behind Restricted Access door!",
+            Messages.Message("[Hospital Debug] Built full hospital complex with 10 staff bedrooms, +7 level-20 colonists, Royal Suite, Modular Rooms, Clandestine Room, Sanctuary Chapel, Funeral Hall & Powered Crematorium!",
                 new LookTargets(origin + new IntVec3(22, 0, 13), map), MessageTypeDefOf.PositiveEvent, false);
+        }
+
+        private static void BuildHospitalPowerGrid(Map map, IntVec3 origin, int maxX, int maxZ)
+        {
+            ThingDef conduitDef = DefDatabase<ThingDef>.GetNamedSilentFail("HiddenConduit")
+                ?? DefDatabase<ThingDef>.GetNamedSilentFail("PowerConduit");
+            ThingDef powerCellDef = DefDatabase<ThingDef>.GetNamedSilentFail("VanometricPowerCell")
+                ?? DefDatabase<ThingDef>.GetNamedSilentFail("ChemfuelPoweredGenerator");
+
+            if (conduitDef != null)
+            {
+                int[] horizRows = { 0, 12, 15, 26, 28, 34, 40 };
+                for (int r = 0; r < horizRows.Length; r++)
+                {
+                    int z = horizRows[r];
+                    if (z > maxZ) continue;
+                    for (int x = 0; x <= maxX; x++)
+                    {
+                        PlaceConduitSafe(map, origin + new IntVec3(x, 0, z), conduitDef);
+                    }
+                }
+
+                int[] vertCols = { 0, 10, 20, 32, 38, 47, 56 };
+                for (int c = 0; c < vertCols.Length; c++)
+                {
+                    int x = vertCols[c];
+                    if (x > maxX) continue;
+                    for (int z = 0; z <= maxZ; z++)
+                    {
+                        PlaceConduitSafe(map, origin + new IntVec3(x, 0, z), conduitDef);
+                    }
+                }
+            }
+
+            // Place 4 Vanometric Power Cells (4,000W clean continuous power) connected to the main grid
+            if (powerCellDef != null)
+            {
+                IntVec3[] powerCells =
+                {
+                    new IntVec3(1, 0, 13),
+                    new IntVec3(37, 0, 13),
+                    new IntVec3(26, 0, 29),
+                    new IntVec3(55, 0, 33)
+                };
+                for (int i = 0; i < powerCells.Length; i++)
+                {
+                    IntVec3 cell = origin + powerCells[i];
+                    if (cell.InBounds(map) && powerCells[i].x <= maxX && powerCells[i].z <= maxZ)
+                    {
+                        PlaceSimpleThing(map, cell, powerCellDef);
+                        if (conduitDef != null)
+                        {
+                            PlaceConduitSafe(map, cell, conduitDef);
+                            // Connect down/up 1 cell to nearest wall conduit spine
+                            PlaceConduitSafe(map, cell + IntVec3.South, conduitDef);
+                            PlaceConduitSafe(map, cell + IntVec3.North, conduitDef);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void PlaceConduitSafe(Map map, IntVec3 cell, ThingDef conduitDef)
+        {
+            if (conduitDef == null || !cell.InBounds(map)) return;
+            List<Thing> list = cell.GetThingList(map);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].def == conduitDef || list[i].def.EverTransmitsPower) return;
+            }
+            Thing t = ThingMaker.MakeThing(conduitDef);
+            if (t.def.CanHaveFaction) t.SetFactionDirect(Faction.OfPlayer);
+            GenSpawn.Spawn(t, cell, map);
+        }
+
+        private static void SpawnMaxSkillTestColonists(Map map, IntVec3 center, int count, HospitalMapComponent hospital)
+        {
+            if (map == null || count <= 0) return;
+
+            for (int i = 0; i < count; i++)
+            {
+                Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(
+                    PawnKindDefOf.Colonist,
+                    Faction.OfPlayer,
+                    PawnGenerationContext.NonPlayer,
+                    map.Tile,
+                    forceGenerateNewPawn: true,
+                    allowDead: false,
+                    allowDowned: false,
+                    canGeneratePawnRelations: false,
+                    mustBeCapableOfViolence: true,
+                    allowAddictions: false,
+                    fixedBiologicalAge: 28f));
+
+                if (pawn == null) continue;
+
+                // Ensure all 12 skills are maxed at level 20 with full passion and healthy body
+                FullHealPawnInternal(pawn);
+                if (pawn.skills?.skills != null)
+                {
+                    for (int s = 0; s < pawn.skills.skills.Count; s++)
+                    {
+                        SkillRecord rec = pawn.skills.skills[s];
+                        if (rec == null || rec.TotallyDisabled) continue;
+                        rec.Level = 20;
+                        rec.passion = Passion.Major;
+                    }
+                }
+                if (pawn.workSettings != null)
+                {
+                    pawn.workSettings.EnableAndInitialize();
+                }
+
+                IntVec3 spawnCell = CellFinder.RandomClosewalkCellNear(center, map, 4);
+                GenSpawn.Spawn(pawn, spawnCell, map);
+            }
+
+            // Auto-assign balanced 24h staff roles across all colonists if Staff Schedule is active
+            if (hospital?.StaffSchedule != null)
+            {
+                HospitalStaffRole[] roles =
+                {
+                    HospitalStaffRole.Doctor,
+                    HospitalStaffRole.Nurse,
+                    HospitalStaffRole.Receptionist,
+                    HospitalStaffRole.Janitor,
+                    HospitalStaffRole.Security
+                };
+                int idx = 0;
+                foreach (Pawn c in map.mapPawns.FreeColonistsSpawned)
+                {
+                    if (c == null || c.Dead) continue;
+                    HospitalStaffRole role = roles[idx % roles.Length];
+                    hospital.StaffSchedule.FillRange(c, 0, 24, role);
+                    idx++;
+                }
+            }
         }
 
         private static void PlaceColonistBed(Map map, IntVec3 cell, ThingDef bedDef, Rot4 rot)

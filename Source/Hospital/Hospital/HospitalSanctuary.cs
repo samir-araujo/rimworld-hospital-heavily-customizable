@@ -147,6 +147,43 @@ namespace Hospital
             return true;
         }
 
+        public static IntVec3 FindFreeSeatCellInRoom(Room room, Map map, Pawn seeker)
+        {
+            if (room == null || map == null || seeker == null) return IntVec3.Invalid;
+
+            List<Thing> things = room.ContainedAndAdjacentThings;
+            List<IntVec3> candidateCells = new List<IntVec3>();
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing t = things[i];
+                if (t == null || !t.Spawned || t.GetRoom() != room) continue;
+                bool isPewOrSeat = t.def.defName == "Hospital_ChapelPew"
+                    || (t.def.building != null && t.def.building.isSittable);
+                if (!isPewOrSeat) continue;
+
+                foreach (IntVec3 cell in t.OccupiedRect())
+                {
+                    if (!cell.InBounds(map) || !cell.Standable(map)) continue;
+                    if (!seeker.CanReach(cell, PathEndMode.OnCell, Danger.None)) continue;
+                    if (IsSeatCellOccupied(cell, map, seeker)) continue;
+                    candidateCells.Add(cell);
+                }
+            }
+
+            return candidateCells.Count > 0 ? candidateCells.RandomElement() : IntVec3.Invalid;
+        }
+
+        private static bool IsSeatCellOccupied(IntVec3 cell, Map map, Pawn seeker)
+        {
+            List<Thing> list = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] is Pawn p && p != seeker && !p.Dead) return true;
+            }
+            if (map.reservationManager.IsReservedByAnyoneOf(cell, seeker.Faction)) return true;
+            return false;
+        }
+
         public static Job TryMakePrayJob(Pawn pawn)
         {
             if (pawn == null || pawn.Map == null || !IsEnabled) return null;
@@ -154,16 +191,22 @@ namespace Hospital
             prayJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_PrayAtSanctuary");
             if (prayJobDef == null) return null;
 
-            IntVec3 standCell = anchor.def.hasInteractionCell
-                ? anchor.InteractionCell
-                : CellFinder.RandomClosewalkCellNear(anchor.Position, pawn.Map, 2);
+            // Prioritize sitting on a free Chapel Pew / bench inside the Sanctuary room
+            Room room = anchor.GetRoom();
+            IntVec3 seatCell = FindFreeSeatCellInRoom(room, pawn.Map, pawn);
 
-            if (!standCell.IsValid || !standCell.Standable(pawn.Map))
+            if (!seatCell.IsValid)
             {
-                standCell = CellFinder.RandomClosewalkCellNear(anchor.Position, pawn.Map, 2);
+                seatCell = anchor.def.hasInteractionCell
+                    ? anchor.InteractionCell
+                    : CellFinder.RandomClosewalkCellNear(anchor.Position, pawn.Map, 2);
+                if (!seatCell.IsValid || !seatCell.Standable(pawn.Map))
+                {
+                    seatCell = CellFinder.RandomClosewalkCellNear(anchor.Position, pawn.Map, 2);
+                }
             }
 
-            return JobMaker.MakeJob(prayJobDef, anchor, standCell);
+            return JobMaker.MakeJob(prayJobDef, anchor, seatCell);
         }
 
         public static void ApplySanctuaryPrayerOutcome(Pawn pawn, Thing anchor)
@@ -208,11 +251,16 @@ namespace Hospital
 
     public class JobDriver_PrayAtSanctuary : JobDriver
     {
-        private const int PrayerDurationTicks = 240;
+        private const int MinPrayerDurationTicks = 480;
+        private const int MaxPrayerDurationTicks = 720;
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            // Multiple visitors can pray in the sanctuary simultaneously; no exclusive reservation needed
+            // Reserve the specific pew/seat cell so two visitors don't sit on top of each other
+            if (TargetB.IsValid && TargetB.Cell.IsValid)
+            {
+                pawn.Reserve(TargetB, job, 1, -1, null, errorOnFailed: false);
+            }
             return true;
         }
 
@@ -229,14 +277,20 @@ namespace Hospital
             };
             pray.tickAction = delegate
             {
+                pawn.pather?.StopDead();
                 pawn.rotationTracker?.FaceTarget(TargetA);
                 if (pawn.needs?.joy != null)
                 {
                     pawn.needs.joy.GainJoy(0.00045f, JoyKindDefOf.Meditative);
                 }
+                if (pawn.IsHashIntervalTick(180))
+                {
+                    HospitalVisualOverlay.TryEmitBubble(pawn, HospitalBubbleType.Sanctuary);
+                }
             };
+            pray.handlingFacing = true;
             pray.defaultCompleteMode = ToilCompleteMode.Delay;
-            pray.defaultDuration = PrayerDurationTicks;
+            pray.defaultDuration = Rand.RangeInclusive(MinPrayerDurationTicks, MaxPrayerDurationTicks);
             pray.AddFinishAction(delegate
             {
                 if (pawn != null && !pawn.Dead && pawn.Spawned)

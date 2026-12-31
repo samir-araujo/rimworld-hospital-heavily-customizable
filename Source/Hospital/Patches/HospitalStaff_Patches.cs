@@ -68,7 +68,9 @@ namespace Hospital.Patches
                         || defName == "Hospital_RestockVending"
                         || defName == "Hospital_CollectVendingCash"
                         || defName == "Hospital_VipRoomService"
-                        || defName == "Hospital_StaffReceptionPost";
+                        || defName == "Hospital_StaffReceptionPost"
+                        || defName == "Hospital_CarryCorpseToBier"
+                        || defName == "Hospital_CremateAndDeliverUrn";
 
                 case HospitalStaffRole.Janitor:
                     return wtName == "Cleaning"
@@ -82,6 +84,35 @@ namespace Hospital.Patches
                 default:
                     return true;
             }
+        }
+    }
+
+    /// <summary>
+    /// Prevents on-duty Hospital Security staff from fleeing threats (patient outbursts,
+    /// manhunting/predator animals hunting patients, or raiders) while healthy and capable of violence,
+    /// so Security steps in to protect the hospital instead of running away.
+    /// </summary>
+    [HarmonyPatch(typeof(SelfDefenseUtility), nameof(SelfDefenseUtility.ShouldStartFleeing))]
+    public static class HospitalSecurity_NoFleeOutburst_Patch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(Pawn pawn, ref bool __result)
+        {
+            if (pawn == null || !pawn.IsColonist || pawn.Map == null || pawn.Drafted) return true;
+            if (!HospitalStaffSchedule.IsEnabled) return true;
+            if (pawn.WorkTagIsDisabled(WorkTags.Violent)) return true;
+
+            HospitalMapComponent hospital = pawn.Map.GetComponent<HospitalMapComponent>();
+            if (hospital?.StaffSchedule == null) return true;
+            if (hospital.StaffSchedule.GetCurrentRole(pawn, pawn.Map) != HospitalStaffRole.Security) return true;
+
+            // On-duty Security holds their ground to protect patients and staff
+            if (pawn.health == null || pawn.health.summaryHealth.SummaryHealthPercent >= 0.35f)
+            {
+                __result = false;
+                return false;
+            }
+            return true;
         }
     }
 }

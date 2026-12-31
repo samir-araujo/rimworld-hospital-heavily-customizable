@@ -189,4 +189,30 @@
     </requiredCapacities>
     <prioritizeSustains>true</prioritizeSustains>
   </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_CarryCorpseToBier</defName>
+    <label>prepare deceased at funeral bier</label>
+    <giverClass>Hospital.WorkGiver_CarryCorpseToBier</giverClass>
+    <workType>Hauling</workType>
+    <verb>carry to funeral bier</verb>
+    <gerund>carrying to funeral bier</gerund>
+    <priorityInType>92</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+      <li>Moving</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>Hospital_CremateAndDeliverUrn</defName>
+    <label>cremate deceased and deliver funeral urn</label>
+    <giverClass>Hospital.WorkGiver_CremateAndDeliverUrn</giverClass>
+    <workType>Hauling</workType>
+    <verb>cremate and deliver urn</verb>
+    <gerund>cremating and delivering urn</gerund>
+    <priorityInType>91</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+      <li>Moving</li>
+    </requiredCapacities>
+  </WorkGiverDef>
 </Defs>

@@ -18,7 +18,14 @@
   <Hospital_SubdueAndRestrain.reportString>contendo TargetA de forma não-letal.</Hospital_SubdueAndRestrain.reportString>
   <Hospital_AdministerImmunitySerum.reportString>aplicando soro de imunidade em TargetA.</Hospital_AdministerImmunitySerum.reportString>
   <Hospital_PourSaunaWater.reportString>jogando água nas pedras de TargetA.</Hospital_PourSaunaWater.reportString>
+  <Hospital_UseSpaBath.reportString>relaxando em TargetA.</Hospital_UseSpaBath.reportString>
+  <Hospital_RelaxInSauna.reportString>relaxando na sauna clínica.</Hospital_RelaxInSauna.reportString>
   <Hospital_InspectorGuidedTour.reportString>conduzindo tour guiado para TargetA.</Hospital_InspectorGuidedTour.reportString>
   <Hospital_InspectorBribe.reportString>subornando TargetA.</Hospital_InspectorBribe.reportString>
   <Hospital_PrayAtSanctuary.reportString>orando no santuário do hospital.</Hospital_PrayAtSanctuary.reportString>
+  <Hospital_CarryCorpseToBier.reportString>levando TargetA para o catafalco TargetB.</Hospital_CarryCorpseToBier.reportString>
+  <Hospital_AttendFuneralVigil.reportString>participando do velório em TargetA.</Hospital_AttendFuneralVigil.reportString>
+  <Hospital_CremateAndDeliverUrn.reportString>cremando TargetA e entregando a urna funerária.</Hospital_CremateAndDeliverUrn.reportString>
+  <Hospital_DeliverRemainsToBier.reportString>colocando TargetA no catafalco TargetB.</Hospital_DeliverRemainsToBier.reportString>
+  <Hospital_PickUpFuneralRemains.reportString>recolhendo TargetA após o velório.</Hospital_PickUpFuneralRemains.reportString>
 </LanguageData>

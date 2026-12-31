@@ -128,6 +128,13 @@ namespace Hospital
                 }
             }
 
+            // Medical Spa (Hot Tub / Ofuro) & Clinical Sauna relaxation for ambulatory waiting/recovering/VIP patients
+            if (data != null && data.RestraintState == RestraintState.None && Rand.Chance(0.22f))
+            {
+                Job spaOrSauna = HospitalSpaUtility.TryMakeSpaOrSaunaJob(pawn);
+                if (spaOrSauna != null) return spaOrSauna;
+            }
+
             // Phase 2: Specialized Waiting Rooms (with profile/case filters and automatic overflow)
             Building nearestSpot = WaitingRoomUtility.FindBestWaitingSpotFor(pawn, data);
             if (nearestSpot == null) return null;

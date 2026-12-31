@@ -110,6 +110,18 @@
     <casualInterruptible>true</casualInterruptible>
   </JobDef>
   <JobDef>
+    <defName>Hospital_UseSpaBath</defName>
+    <driverClass>Hospital.JobDriver_UseSpaBath</driverClass>
+    <reportString>soaking in TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_RelaxInSauna</defName>
+    <driverClass>Hospital.JobDriver_RelaxInSauna</driverClass>
+    <reportString>relaxing in clinical sauna.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
     <defName>Hospital_InspectorGuidedTour</defName>
     <driverClass>Hospital.JobDriver_InspectorGuidedTour</driverClass>
     <reportString>giving guided tour to TargetA.</reportString>
@@ -126,5 +138,35 @@
     <driverClass>Hospital.JobDriver_PrayAtSanctuary</driverClass>
     <reportString>praying in hospital sanctuary.</reportString>
     <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_CarryCorpseToBier</defName>
+    <driverClass>Hospital.JobDriver_CarryCorpseToBier</driverClass>
+    <reportString>carrying TargetA to TargetB for funeral.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_AttendFuneralVigil</defName>
+    <driverClass>Hospital.JobDriver_AttendFuneralVigil</driverClass>
+    <reportString>attending funeral vigil at TargetA.</reportString>
+    <casualInterruptible>true</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_CremateAndDeliverUrn</defName>
+    <driverClass>Hospital.JobDriver_CremateAndDeliverUrn</driverClass>
+    <reportString>cremating TargetA and delivering urn.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_DeliverRemainsToBier</defName>
+    <driverClass>Hospital.JobDriver_DeliverRemainsToBier</driverClass>
+    <reportString>placing TargetA on funeral bier TargetB.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>Hospital_PickUpFuneralRemains</defName>
+    <driverClass>Hospital.JobDriver_PickUpFuneralRemains</driverClass>
+    <reportString>collecting funeral remains TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
   </JobDef>
 </Defs>

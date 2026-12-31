@@ -175,4 +175,28 @@
       <li>ExoticMisc</li>
     </tradeTags>
   </ThingDef>
+
+  <!-- Phase 5: Memorial Funeral Urn -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>Hospital_FuneralUrn</defName>
+    <label>memorial funeral urn</label>
+    <description>A solemn marble-and-gold urn holding cremated remains prepared by the hospital's funeral service, ready to be handed over to the grieving family or faction representative.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Hospital/FuneralUrn</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.85</drawSize>
+    </graphicData>
+    <stackLimit>1</stackLimit>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <MarketValue>40</MarketValue>
+      <Mass>1.5</Mass>
+      <Flammability>0.0</Flammability>
+      <DeteriorationRate>0.0</DeteriorationRate>
+      <Beauty>6</Beauty>
+    </statBases>
+    <thingCategories>
+      <li>ItemsMisc</li>
+    </thingCategories>
+  </ThingDef>
 </Defs>

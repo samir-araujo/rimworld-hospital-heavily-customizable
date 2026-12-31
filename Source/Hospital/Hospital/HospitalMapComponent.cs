@@ -212,6 +212,14 @@ namespace Hospital
                 StaffSchedule?.CleanupInvalidPawns(map);
                 HospitalBeautyUtility.SampleHospitalBeauty(map, this, out CachedHospitalBeauty, out CachedCorridorBeauty);
             }
+            if (ticks % 120 == 0)
+            {
+                if (Funerals != null && Funerals.HasActiveCeremony)
+                {
+                    Funerals.TickActiveCeremony(map, this);
+                }
+                PsychiatricContainmentUtility.DispatchSecurityToOutbursts(map, this);
+            }
             if (ticks % 500 == 0)
             {
                 if (AlliedDefenseUtility.IsEnabled && ticks <= AlliedDefenseActiveUntilTick)

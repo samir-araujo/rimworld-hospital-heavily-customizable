@@ -1153,4 +1153,10 @@
 
     <HospitalAnatomyCannotLearn>não pode aprender Medicina</HospitalAnatomyCannotLearn>
     <HospitalAnatomyMaxLevel>já atingiu o nível máximo de treinamento</HospitalAnatomyMaxLevel>
+    <HospitalFuneralBodyPreparedFloat>Corpo colocado no catafalco</HospitalFuneralBodyPreparedFloat>
+    <HospitalFuneralCrematedFloat>Cremado ✓</HospitalFuneralCrematedFloat>
+    <HospitalFuneralUrnDeliveredFloat>Urna Funerária entregue ✓</HospitalFuneralUrnDeliveredFloat>
+    <HospitalFuneralPreparingMsg>Preparando funeral de {0}: a equipe levará o corpo ao Catafalco enquanto {1} pessoas se reúnem na Sala Funerária.</HospitalFuneralPreparingMsg>
+    <HospitalFuneralVigilStartedMsg>O velório de {0} ({1}) começou na Sala Funerária.</HospitalFuneralVigilStartedMsg>
+    <HospitalFuneralNoCrematoriumFallbackMsg>Nenhum Crematório energizado encontrado no mapa — a Urna Funerária foi preparada diretamente na Sala Funerária.</HospitalFuneralNoCrematoriumFallbackMsg>
 </LanguageData>

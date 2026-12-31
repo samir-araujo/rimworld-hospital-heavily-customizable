@@ -149,8 +149,8 @@ namespace Hospital
 
             if (candidate != null)
             {
-                Job job = JobMaker.MakeJob(pourJob, this);
-                candidate.jobs?.TryTakeOrderedJob(job, JobTag.Misc);
+                Job relaxJob = HospitalSpaUtility.TryMakeSaunaRelaxJob(candidate) ?? JobMaker.MakeJob(pourJob, this);
+                candidate.jobs?.TryTakeOrderedJob(relaxJob, JobTag.Misc);
             }
         }
 
@@ -165,6 +165,240 @@ namespace Hospital
             string fx = "HospitalSaunaEffectsHint".Translate();
             string combined = steamStr + "\n" + fx;
             return string.IsNullOrEmpty(baseStr) ? combined : baseStr + "\n" + combined;
+        }
+    }
+
+    /// <summary>
+    /// Enables ambulatory patients (waiting/recovering/VIP/Rehab) and companions to physically
+    /// step inside the Hydrotherapy Hot Tub or Ofuro Bath, or sit on benches inside the Sauna,
+    /// relaxing for several seconds before gaining mood/joy bonuses.
+    /// </summary>
+    public static class HospitalSpaUtility
+    {
+        private static JobDef spaJobDef;
+        private static JobDef saunaJobDef;
+        private static ThoughtDef spaThoughtDef;
+        private static ThoughtDef saunaThoughtDef;
+
+        public static Job TryMakeSpaOrSaunaJob(Pawn pawn)
+        {
+            if (pawn == null || pawn.Map == null || pawn.Downed || pawn.InMentalState) return null;
+            if ((pawn.health?.HasHediffsNeedingTend() ?? false) || (pawn.health?.hediffSet?.BleedRateTotal ?? 0f) > 0.05f)
+            {
+                return null;
+            }
+
+            // Pick randomly whether to try Spa first or Sauna first so both rooms get lively traffic
+            if (Rand.Bool)
+            {
+                return TryMakeSpaBathJob(pawn) ?? TryMakeSaunaRelaxJob(pawn);
+            }
+            return TryMakeSaunaRelaxJob(pawn) ?? TryMakeSpaBathJob(pawn);
+        }
+
+        public static Job TryMakeSpaBathJob(Pawn pawn)
+        {
+            if (pawn?.Map == null) return null;
+            spaJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_UseSpaBath");
+            if (spaJobDef == null) return null;
+
+            List<Building> tubs = new List<Building>();
+            List<Building> all = pawn.Map.listerBuildings.allBuildingsColonist;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Building b = all[i];
+                if (b == null || !b.Spawned || b.IsBurning()) continue;
+                if (b.def.defName == "Hospital_HotTub" || b.def.defName == "Hospital_OfuroBath")
+                {
+                    tubs.Add(b);
+                }
+            }
+            if (tubs.Count == 0) return null;
+
+            tubs.Shuffle();
+            for (int i = 0; i < tubs.Count; i++)
+            {
+                Building tub = tubs[i];
+                List<IntVec3> freeCells = new List<IntVec3>();
+                foreach (IntVec3 c in tub.OccupiedRect())
+                {
+                    if (!c.InBounds(pawn.Map) || !c.Standable(pawn.Map)) continue;
+                    if (!pawn.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
+                    if (IsCellOccupiedOrReserved(c, pawn.Map, pawn)) continue;
+                    freeCells.Add(c);
+                }
+                if (freeCells.Count > 0)
+                {
+                    IntVec3 chosenCell = freeCells.RandomElement();
+                    return JobMaker.MakeJob(spaJobDef, tub, chosenCell);
+                }
+            }
+            return null;
+        }
+
+        public static Job TryMakeSaunaRelaxJob(Pawn pawn)
+        {
+            if (pawn?.Map == null) return null;
+            saunaJobDef ??= DefDatabase<JobDef>.GetNamedSilentFail("Hospital_RelaxInSauna");
+            if (saunaJobDef == null) return null;
+
+            List<Building> all = pawn.Map.listerBuildings.allBuildingsColonist;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (!(all[i] is Building_HospitalSaunaHeater heater) || !heater.Spawned || heater.IsBurning()) continue;
+                Room room = heater.GetRoom();
+                if (room == null || room.PsychologicallyOutdoors) continue;
+
+                IntVec3 seat = HospitalSanctuaryUtility.FindFreeSeatCellInRoom(room, pawn.Map, pawn);
+                if (!seat.IsValid)
+                {
+                    seat = CellFinder.RandomClosewalkCellNear(heater.Position, pawn.Map, 2);
+                }
+                if (seat.IsValid && pawn.CanReach(seat, PathEndMode.OnCell, Danger.None))
+                {
+                    return JobMaker.MakeJob(saunaJobDef, heater, seat);
+                }
+            }
+            return null;
+        }
+
+        private static bool IsCellOccupiedOrReserved(IntVec3 cell, Map map, Pawn seeker)
+        {
+            List<Thing> list = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] is Pawn p && p != seeker && !p.Dead) return true;
+            }
+            return map.reservationManager.IsReservedByAnyoneOf(cell, seeker.Faction);
+        }
+
+        public static void ApplySpaRelaxedBonus(Pawn pawn)
+        {
+            if (pawn == null || pawn.Dead) return;
+            spaThoughtDef ??= DefDatabase<ThoughtDef>.GetNamedSilentFail("Hospital_SpaRelaxed");
+            if (spaThoughtDef != null && pawn.needs?.mood?.thoughts?.memories != null)
+            {
+                pawn.needs.mood.thoughts.memories.TryGainMemory(spaThoughtDef);
+            }
+            if (pawn.needs?.joy != null)
+            {
+                pawn.needs.joy.GainJoy(0.28f, JoyKindDefOf.Meditative);
+            }
+            Hospital.Utilities.HospitalVisualOverlay.TryEmitBubble(pawn, Hospital.Utilities.HospitalBubbleType.Beauty, bypassCooldown: true);
+        }
+
+        public static void ApplySaunaRelaxedBonus(Pawn pawn)
+        {
+            if (pawn == null || pawn.Dead) return;
+            saunaThoughtDef ??= DefDatabase<ThoughtDef>.GetNamedSilentFail("Hospital_SaunaRelaxed");
+            if (saunaThoughtDef != null && pawn.needs?.mood?.thoughts?.memories != null)
+            {
+                pawn.needs.mood.thoughts.memories.TryGainMemory(saunaThoughtDef);
+            }
+            if (pawn.needs?.joy != null)
+            {
+                pawn.needs.joy.GainJoy(0.24f, JoyKindDefOf.Meditative);
+            }
+            Hospital.Utilities.HospitalVisualOverlay.TryEmitBubble(pawn, Hospital.Utilities.HospitalBubbleType.Happy, bypassCooldown: true);
+        }
+    }
+
+    public class JobDriver_UseSpaBath : JobDriver
+    {
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            if (TargetB.IsValid && TargetB.Cell.IsValid)
+            {
+                pawn.Reserve(TargetB, job, 1, -1, null, errorOnFailed: false);
+            }
+            return true;
+        }
+
+        public override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDestroyedOrNull(TargetIndex.A);
+            yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+
+            Toil soak = ToilMaker.MakeToil("HospitalSoakInSpaBath");
+            soak.initAction = delegate
+            {
+                pawn.pather?.StopDead();
+            };
+            soak.tickAction = delegate
+            {
+                pawn.pather?.StopDead();
+                if (pawn.IsHashIntervalTick(55) && Map != null)
+                {
+                    FleckMaker.ThrowAirPuffUp(pawn.DrawPos, Map);
+                }
+                if (pawn.IsHashIntervalTick(160) && Map != null)
+                {
+                    FleckMaker.ThrowSmoke(pawn.DrawPos, Map, 0.7f);
+                }
+                if (pawn.needs?.joy != null)
+                {
+                    pawn.needs.joy.GainJoy(0.0005f, JoyKindDefOf.Meditative);
+                }
+            };
+            soak.defaultCompleteMode = ToilCompleteMode.Delay;
+            soak.defaultDuration = Rand.RangeInclusive(500, 720);
+            soak.AddFinishAction(delegate
+            {
+                if (pawn != null && !pawn.Dead && pawn.Spawned)
+                {
+                    HospitalSpaUtility.ApplySpaRelaxedBonus(pawn);
+                }
+            });
+            yield return soak;
+        }
+    }
+
+    public class JobDriver_RelaxInSauna : JobDriver
+    {
+        public override bool TryMakePreToilReservations(bool errorOnFailed)
+        {
+            if (TargetB.IsValid && TargetB.Cell.IsValid)
+            {
+                pawn.Reserve(TargetB, job, 1, -1, null, errorOnFailed: false);
+            }
+            return true;
+        }
+
+        public override IEnumerable<Toil> MakeNewToils()
+        {
+            this.FailOnDestroyedOrNull(TargetIndex.A);
+            yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
+
+            Toil relax = ToilMaker.MakeToil("HospitalRelaxInSauna");
+            relax.initAction = delegate
+            {
+                pawn.pather?.StopDead();
+                pawn.rotationTracker?.FaceTarget(TargetA);
+                if (TargetA.Thing is Building_HospitalSaunaHeater heater && heater.NeedsWater)
+                {
+                    heater.PourWater(pawn);
+                }
+            };
+            relax.tickAction = delegate
+            {
+                pawn.pather?.StopDead();
+                pawn.rotationTracker?.FaceTarget(TargetA);
+                if (pawn.needs?.joy != null)
+                {
+                    pawn.needs.joy.GainJoy(0.00045f, JoyKindDefOf.Meditative);
+                }
+            };
+            relax.handlingFacing = true;
+            relax.defaultCompleteMode = ToilCompleteMode.Delay;
+            relax.defaultDuration = Rand.RangeInclusive(500, 720);
+            relax.AddFinishAction(delegate
+            {
+                if (pawn != null && !pawn.Dead && pawn.Spawned)
+                {
+                    HospitalSpaUtility.ApplySaunaRelaxedBonus(pawn);
+                }
+            });
+            yield return relax;
         }
     }
 }

@@ -37,6 +37,18 @@
     </stages>
   </ThoughtDef>
   <ThoughtDef>
+    <defName>Hospital_SpaRelaxed</defName>
+    <durationDays>1.0</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>soothed in medical spa</label>
+        <description>Soaking in the warm mineral water of the hospital's hydrotherapy spa left me deeply refreshed.</description>
+        <baseMoodEffect>10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+  <ThoughtDef>
     <defName>Hospital_SanctuaryPeace</defName>
     <durationDays>1.0</durationDays>
     <stackLimit>1</stackLimit>

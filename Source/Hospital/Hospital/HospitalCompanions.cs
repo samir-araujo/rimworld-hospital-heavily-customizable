@@ -392,6 +392,25 @@ namespace Hospital
             int now = Find.TickManager.TicksGame;
             Pawn patient = data.Patient;
 
+            // 0. Phase 5: If attending an active Hospital Funeral ceremony, follow the funeral vigil & reception!
+            HospitalFuneralCeremony activeFuneral = hospital.Funerals?.ActiveCeremony;
+            if (activeFuneral != null && activeFuneral.IsActive && activeFuneral.Attendees.Contains(pawn) && activeFuneral.Bier != null && activeFuneral.Bier.Spawned)
+            {
+                if (activeFuneral.Stage == FuneralCeremonyStage.PreparingBody
+                    || activeFuneral.Stage == FuneralCeremonyStage.WaitingForAttendees
+                    || activeFuneral.Stage == FuneralCeremonyStage.VigilInProgress
+                    || activeFuneral.Stage == FuneralCeremonyStage.PostVigilDisposition)
+                {
+                    JobDef vigilJob = DefDatabase<JobDef>.GetNamedSilentFail("Hospital_AttendFuneralVigil");
+                    if (vigilJob != null)
+                    {
+                        IntVec3 seat = HospitalSanctuaryUtility.FindFreeSeatCellInRoom(activeFuneral.Bier.GetRoom(), pawn.Map, pawn);
+                        if (!seat.IsValid) seat = CellFinder.RandomClosewalkCellNear(activeFuneral.Bier.Position, pawn.Map, 3);
+                        return JobMaker.MakeJob(vigilJob, activeFuneral.Bier, seat);
+                    }
+                }
+            }
+
             // 1. Hunger: buy snack/drink from Vending Machine (works for both standard and strolling VIP companions!)
             if (pawn.needs?.food != null && pawn.needs.food.CurLevelPercentage < 0.72f && now - data.LastVendingTick > 6000)
             {
@@ -415,6 +434,17 @@ namespace Hospital
                 {
                     data.LastStrollTick = now;
                     return pray;
+                }
+            }
+
+            // 1c. Companions strolling the hospital can also soak in the Medical Spa (Hot Tub/Ofuro) or relax in the Sauna!
+            if (now - data.LastStrollTick > 8000 && Rand.Chance(0.24f))
+            {
+                Job spaOrSauna = HospitalSpaUtility.TryMakeSpaOrSaunaJob(pawn);
+                if (spaOrSauna != null)
+                {
+                    data.LastStrollTick = now;
+                    return spaOrSauna;
                 }
             }
 
